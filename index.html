@@ -39,9 +39,9 @@ body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); pa
 .barra button { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 0.5); }
 .barra small { opacity: 0.8; font-size: 0.7rem; }
 main { max-width: 760px; margin: 0 auto; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; }
-.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--panel); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--panel); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
-.tabs a { text-align: center; padding: 10px 4px; color: var(--muted); text-decoration: none; font-weight: 700; font-size: 0.85rem; border-radius: 8px; }
+.tabs a { text-align: center; padding: 10px 2px; color: var(--muted); text-decoration: none; font-weight: 700; font-size: 0.85rem; border-radius: 8px; }
 .tabs a.on { color: var(--jade); background: var(--jade-2); }
 h2 { font-size: 1.05rem; margin: 0; }
 h3 { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
@@ -102,18 +102,23 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 .cab-punto .big { font: 700 1.6rem var(--mono); color: var(--jade); }
 .cab-punto .zh { font-size: 1.4rem; }
 .marca { color: var(--oro); font-weight: 700; }
+.texto-guia { white-space: pre-wrap; line-height: 1.55; margin: 0; overflow-wrap: anywhere; }
+.ref { border-left: 4px solid var(--jade); background: var(--jade-2); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
+.ref b { color: var(--jade); }
+.aviso { color: var(--rojo); }
 </style>
 </head>
 <body>
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v1</small>
+  <small>v2</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
   <a href="#pacientes" data-tab="pacientes">Pacientes</a>
   <a href="#puntos" data-tab="puntos">Puntos</a>
+  <a href="#guia" data-tab="guia">Guía</a>
   <a href="#biblioteca" data-tab="biblioteca">Biblioteca</a>
   <a href="#copia" data-tab="copia">Copia</a>
 </nav>
@@ -235,6 +240,11 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
   let PUNTOS = [];
   const PUNTO = {};
   const cargarPuntos = fetch("puntos.json").then(r => r.json()).then(l => { PUNTOS = l; for (const p of l) PUNTO[p.c] = p; }).catch(() => {});
+  let GUIA = [], REF = {};
+  const cargarGuia = Promise.all([
+    fetch("guia.json").then(r => r.json()).then(g => { GUIA = g; }).catch(() => {}),
+    fetch("puntos_ref.json").then(r => r.json()).then(x => { REF = x; }).catch(() => {})
+  ]);
   const nombrePunto = c => { const p = PUNTO[c]; return p ? c + " " + p.pinyin : c; };
 
   // ================= base de datos local (solo en este celular)
@@ -574,7 +584,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 
   async function pantallaPuntos() {
     titulo("Puntos de acupuntura", false);
-    await cargarPuntos;
+    await cargarPuntos; await cargarGuia;
     const notas = await DB.todos("notasPuntos"), conNota = {};
     for (const n of notas) conNota[n.c] = (n.texto || "").toLowerCase();
     const buscar = el("input", { type: "search", placeholder: "Buscar: código, pinyin, chino o en tus notas", "aria-label": "Buscar punto" });
@@ -590,7 +600,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       if (!l.length) { lista.append(el("p", { class: "vacio" }, "No hay puntos con esa búsqueda.")); return; }
       for (const p of l.slice(0, 400)) lista.append(el("a", { class: "item", href: "#punto/" + p.c },
         el("div", null, el("div", { class: "t" }, el("span", { class: "cod" }, p.c), " (" + MER[p.m][1] + p.n + ") · " + p.pinyin + " ", el("span", null, p.zh)),
-          el("div", { class: "s" }, MER[p.m][0] + (p.en ? " · " + p.en : ""))),
+          el("div", { class: "s" }, MER[p.m][0] + (p.en ? " · " + p.en : "") + (REF[p.c] ? " · con referencia" : ""))),
         conNota[p.c] != null ? el("span", { class: "marca", title: "Tiene notas tuyas" }, "★") : el("span", { "aria-hidden": "true" }, "›")));
     };
     buscar.addEventListener("input", dibujar);
@@ -599,7 +609,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
   }
 
   async function pantallaPunto(c) {
-    await cargarPuntos;
+    await cargarPuntos; await cargarGuia;
     const p = PUNTO[c]; if (!p) { location.hash = "#puntos"; return; }
     titulo(c + " · " + p.pinyin, true);
     const n = (await DB.get("notasPuntos", c)) || { c, texto: "", ubicacion: "", fotos: [] };
@@ -610,6 +620,10 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       el("div", { class: "panel cab-punto" }, el("div", { class: "big" }, c + "  ·  " + MER[p.m][1] + p.n),
         el("div", { class: "zh" }, p.zh + "  " + p.pinyin + (p.py ? " (" + p.py + ")" : "")), el("div", { class: "nota" }, MER[p.m][0] + (p.en ? " · «" + p.en + "»" : "")),
         el("div", { class: "nota" }, "Usado en " + usos + " sesiones.")),
+      REF[c] ? el("div", { class: "panel" }, el("h2", null, "Referencia"), el("div", { class: "ref" },
+        el("div", null, el("b", null, "Ubicación: "), REF[c].ubicacion), el("div", null, el("b", null, "Indicaciones: "), REF[c].indicaciones),
+        REF[c].precaucion ? el("div", { class: "aviso" }, el("b", null, "Precaución: "), REF[c].precaucion) : null),
+        el("p", { class: "nota" }, "Resumen general de MTC. Verifíquelo y amplíelo con su formación en «Mis notas».")) : null,
       el("div", { class: "panel" }, el("h2", null, "Mis notas"), campo("Ubicación", ubic), campo("Funciones, indicaciones, técnica, combinaciones…", texto),
         el("h3", null, "Fotos / esquemas"), galeria(fotos),
         el("div", { class: "acciones" }, el("button", { type: "button", class: "prim", onclick: async () => {
@@ -617,6 +631,29 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
           catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar."; }
         } }, "Guardar notas"), msg))
     );
+  }
+
+  async function pantallaGuia() {
+    titulo("Guía de MTC", false);
+    await cargarGuia;
+    const buscar = el("input", { type: "search", placeholder: "Buscar en la guía (ej. moxa, embarazo, pulso)", "aria-label": "Buscar en la guía" });
+    const lista = el("div", { class: "lista" });
+    const dibujar = () => {
+      const q = buscar.value.trim().toLowerCase(); lista.textContent = "";
+      const l = GUIA.filter(a => !q || (a.t + " " + a.cat + " " + a.x).toLowerCase().includes(q));
+      if (!l.length) { lista.append(el("p", { class: "vacio" }, "Nada con esa búsqueda.")); return; }
+      for (const a of l) lista.append(el("a", { class: "item", href: "#articulo/" + a.id }, el("div", null, el("div", { class: "t" }, a.t), el("div", { class: "s" }, a.cat)), el("span", { "aria-hidden": "true" }, "›")));
+    };
+    buscar.addEventListener("input", dibujar);
+    vista.append(el("div", { class: "panel" }, buscar, lista),
+      el("p", { class: "nota" }, "Textos propios de la app con conocimiento general de MTC y acupuntura. Lo de sus cursos y libros cárguelo en la Biblioteca."));
+    dibujar();
+  }
+  async function pantallaArticulo(id) {
+    await cargarGuia;
+    const a = GUIA.find(x => x.id === id); if (!a) { location.hash = "#guia"; return; }
+    titulo(a.t, true);
+    vista.append(el("div", { class: "panel" }, el("h2", null, a.t), el("p", { class: "nota" }, a.cat), el("p", { class: "texto-guia" }, a.x)));
   }
 
   async function pantallaBiblioteca() {
@@ -742,13 +779,15 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
   async function mostrar() {
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca" }[r] || r;
+    const tab = { paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
       if (r === "paciente") await pantallaPaciente(a);
       else if (r === "sesion") await pantallaSesion(a, b);
       else if (r === "puntos") await pantallaPuntos();
       else if (r === "punto") await pantallaPunto(a);
+      else if (r === "guia") await pantallaGuia();
+      else if (r === "articulo") await pantallaArticulo(a);
       else if (r === "biblioteca") await pantallaBiblioteca();
       else if (r === "item") await pantallaItem(a);
       else if (r === "copia") await pantallaCopia();
