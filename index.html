@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#166858">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MTC">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Acupuntura y MTC</title>
+<style>
+/* Layout: app de consultorio de una columna — barra superior, contenido por pantallas y pestañas fijas abajo (Pacientes · Puntos · Biblioteca · Copia) */
+:root {
+  --bg: #f1f5f3; --panel: #ffffff; --ink: #142420; --muted: #5b6e68; --border: #d4e0db;
+  --jade: #166858; --jade-2: #e3f0ec; --oro: #b9821c; --rojo: #c0392b; --ok: #1f8a4c;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1614; --panel: #17211e; --ink: #e3ece8; --muted: #93a69f; --border: #263430;
+    --jade: #5cc0a6; --jade-2: #1d2e29; --oro: #e2b45a; --rojo: #ff6b5c; --ok: #5bd08d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1614; --panel: #17211e; --ink: #e3ece8; --muted: #93a69f; --border: #263430;
+  --jade: #5cc0a6; --jade-2: #1d2e29; --oro: #e2b45a; --rojo: #ff6b5c; --ok: #5bd08d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.barra { position: sticky; top: 0; z-index: 10; background: var(--jade); color: #fff;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  display: flex; align-items: center; gap: 10px; }
+.barra h1 { margin: 0; font-size: 1.1rem; font-weight: 700; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra button { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 0.5); }
+.barra small { opacity: 0.8; font-size: 0.7rem; }
+main { max-width: 760px; margin: 0 auto; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--panel); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+.tabs a { text-align: center; padding: 10px 4px; color: var(--muted); text-decoration: none; font-weight: 700; font-size: 0.85rem; border-radius: 8px; }
+.tabs a.on { color: var(--jade); background: var(--jade-2); }
+h2 { font-size: 1.05rem; margin: 0; }
+h3 { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.fila-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fila-top > input[type=search] { flex: 1; min-width: 160px; }
+button, .boton { font: 600 0.9rem var(--font); color: var(--ink); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; position: relative; }
+button.prim, .boton.prim { background: var(--jade); color: #fff; border-color: var(--jade); }
+button.peligro { color: var(--rojo); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+.boton input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+label.campo { display: grid; gap: 4px; font-size: 0.82rem; color: var(--muted); font-weight: 600; min-width: 0; }
+input[type=text], input[type=search], input[type=date], input[type=number], input[type=tel], select, textarea {
+  font: 500 1rem var(--font); color: var(--ink); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; width: 100%; min-width: 0; }
+textarea { resize: vertical; min-height: 64px; line-height: 1.4; }
+.grid2 { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.lista { display: grid; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 11px 2px; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; cursor: pointer; }
+.item:last-child { border-bottom: 0; }
+.item .t { font-weight: 700; overflow-wrap: anywhere; }
+.item .s { font-size: 0.84rem; color: var(--muted); overflow-wrap: anywhere; }
+.item .cod { font-family: var(--mono); font-weight: 700; color: var(--jade); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 600 0.84rem var(--font); border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+.chip.on { background: var(--jade); color: #fff; border-color: var(--jade); }
+.chip.punto { font-family: var(--mono); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 8px 10px; font-size: 0.85rem; }
+.seg button.on { background: var(--jade); color: #fff; }
+.principios { display: grid; gap: 8px; }
+.principios .p { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+details { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; background: var(--panel); }
+details > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+details[open] > summary { margin-bottom: 8px; }
+.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.fotos figure { margin: 0; position: relative; }
+.fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: zoom-in; display: block; }
+.fotos .x { position: absolute; top: 4px; right: 4px; padding: 2px 8px; font-size: 0.8rem; }
+.neuro { border: 1px dashed var(--border); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
+.acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.msg { font-size: 0.88rem; }
+.msg.ok { color: var(--ok); } .msg.mal { color: var(--rojo); }
+.vacio { color: var(--muted); margin: 6px 0; }
+.nota { color: var(--muted); font-size: 0.82rem; margin: 0; }
+.eva { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.eva output { font: 700 1.1rem var(--mono); min-width: 2ch; text-align: right; color: var(--oro); }
+input[type=range] { accent-color: var(--jade); width: 100%; }
+.sug { display: grid; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.sug button { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; justify-content: flex-start; text-align: left; }
+.sug button:last-child { border-bottom: 0; }
+.adj { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.adj:last-child { border-bottom: 0; }
+.adj .n { overflow-wrap: anywhere; }
+.visor { position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px)); }
+.visor[hidden] { display: none !important; }
+.visor img { max-width: 100%; max-height: calc(100vh - 120px); border-radius: 8px; }
+.cab-punto { display: grid; gap: 2px; }
+.cab-punto .big { font: 700 1.6rem var(--mono); color: var(--jade); }
+.cab-punto .zh { font-size: 1.4rem; }
+.marca { color: var(--oro); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="barra">
+  <button id="atras" type="button" hidden aria-label="Volver">◀</button>
+  <h1 id="titulo">Acupuntura y MTC</h1>
+  <small>v1</small>
+</header>
+<main id="vista" aria-live="polite"></main>
+<nav class="tabs" aria-label="Secciones">
+  <a href="#pacientes" data-tab="pacientes">Pacientes</a>
+  <a href="#puntos" data-tab="puntos">Puntos</a>
+  <a href="#biblioteca" data-tab="biblioteca">Biblioteca</a>
+  <a href="#copia" data-tab="copia">Copia</a>
+</nav>
+<div class="visor" id="visor" hidden><img id="visor-img" alt=""><button type="button" id="visor-cerrar">Cerrar</button></div>
+
+<script>
+(function () {
+  "use strict";
+  // ================= utilidades
+  const $ = id => document.getElementById(id);
+  function el(tag, attrs, ...hijos) {             // crea nodos de forma segura (texto siempre como texto)
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (k === "value") n.value = v;
+      else if (k === "checked") n.checked = !!v;
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const h of hijos.flat()) if (h != null && h !== false) n.append(h.nodeType ? h : String(h));
+    return n;
+  }
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const fechaTxt = f => f ? f.split("-").reverse().join("/") : "";
+  const vista = $("vista");
+  function titulo(t, atras) { $("titulo").textContent = t; $("atras").hidden = !atras; }
+  $("atras").addEventListener("click", () => history.back());
+
+  // ================= datos de referencia
+  const MER = {
+    LU: ["Pulmón", "P"], LI: ["Intestino Grueso", "IG"], ST: ["Estómago", "E"], SP: ["Bazo-Páncreas", "BP"], HT: ["Corazón", "C"],
+    SI: ["Intestino Delgado", "ID"], BL: ["Vejiga", "V"], KI: ["Riñón", "R"], PC: ["Pericardio", "PC"], TE: ["Triple Calentador", "TC"],
+    GB: ["Vesícula Biliar", "VB"], LR: ["Hígado", "H"], GV: ["Du Mai · Vaso Gobernador", "DM"], CV: ["Ren Mai · Vaso Concepción", "RM"]
+  };
+  const INTERROGATORIO = [
+    ["frio", "Frío y calor"], ["sudor", "Sudoración"], ["cabeza", "Cabeza, cuerpo y dolor"], ["torax", "Tórax y abdomen"],
+    ["apetito", "Apetito, alimentación y sabores"], ["sed", "Sed y bebidas"], ["heces", "Heces"], ["orina", "Orina"],
+    ["sueno", "Sueño"], ["emociones", "Emociones"], ["sentidos", "Oídos, ojos y sentidos"], ["gineco", "Menstruación / ginecología"]
+  ];
+  const SINTOMAS = {
+    frio: ["Aversión al frío", "Fiebre", "Manos y pies fríos", "Calor en las 5 palmas", "Fiebre o calor por la tarde", "Sensación de calor", "Escalofríos y fiebre alternantes"],
+    sudor: ["Sudor espontáneo", "Sudor nocturno", "Sin sudor", "Sudor en la cabeza", "Sudor en manos y pies", "Sudor abundante"],
+    cabeza: ["Cefalea frontal", "Cefalea temporal", "Cefalea occipital", "Cefalea en el vértex", "Mareo / vértigo", "Lumbalgia", "Cervicalgia", "Dolor articular", "Pesadez corporal", "Entumecimiento / hormigueo", "Debilidad de rodillas"],
+    torax: ["Opresión torácica", "Palpitaciones", "Distensión abdominal", "Dolor en hipocondrio", "Dolor epigástrico", "Tos", "Disnea", "Suspiros frecuentes", "Nudo en la garganta"],
+    apetito: ["Poco apetito", "Hambre excesiva", "Sabor amargo", "Sabor dulce o pegajoso", "Náuseas", "Vómitos", "Eructos", "Reflujo / acidez", "Pesadez después de comer"],
+    sed: ["Sed intensa", "Sin sed", "Prefiere bebidas frías", "Prefiere bebidas calientes", "Boca seca sin ganas de beber", "Boca seca de noche"],
+    heces: ["Heces blandas", "Diarrea", "Diarrea al amanecer", "Estreñimiento", "Heces secas", "Alimento sin digerir", "Alterna estreñimiento y diarrea", "Moco en heces"],
+    orina: ["Orina abundante y clara", "Orina escasa y oscura", "Micción frecuente", "Nicturia", "Ardor al orinar", "Incontinencia / goteo"],
+    sueno: ["Dificultad para dormirse", "Despertares nocturnos", "Despertar temprano", "Sueños abundantes", "Somnolencia diurna", "Sueño no reparador"],
+    emociones: ["Irritabilidad", "Ira", "Ansiedad", "Tristeza", "Preocupación excesiva", "Miedo", "Estrés", "Cambios de humor"],
+    sentidos: ["Acúfenos", "Hipoacusia", "Visión borrosa", "Ojos secos", "Ojos rojos", "Moscas volantes", "Congestión nasal"],
+    gineco: ["Ciclo adelantado", "Ciclo atrasado", "Ciclo irregular", "Dismenorrea", "Sangrado abundante", "Sangrado escaso", "Coágulos", "Amenorrea", "Leucorrea", "Síndrome premenstrual", "Sofocos"]
+  };
+  const SINDROMES = ["Deficiencia de Qi de Bazo", "Deficiencia de Yang de Bazo", "Humedad invadiendo el Bazo", "Bazo no controla la Sangre",
+    "Estancamiento de Qi de Hígado", "Ascenso de Yang de Hígado", "Fuego de Hígado", "Viento interno de Hígado", "Deficiencia de Sangre de Hígado", "Humedad-Calor en Hígado y Vesícula Biliar", "Desarmonía Hígado-Bazo",
+    "Deficiencia de Yin de Riñón", "Deficiencia de Yang de Riñón", "Deficiencia de Esencia (Jing) de Riñón", "Riñón no recibe el Qi", "Corazón y Riñón no comunicados",
+    "Deficiencia de Qi de Pulmón", "Deficiencia de Yin de Pulmón", "Flema-Humedad en Pulmón", "Invasión de Viento-Frío", "Invasión de Viento-Calor",
+    "Deficiencia de Sangre de Corazón", "Deficiencia de Yin de Corazón", "Fuego de Corazón", "Estasis de Sangre de Corazón",
+    "Deficiencia de Yin de Estómago", "Fuego de Estómago", "Retención de alimentos", "Humedad-Calor en Vejiga",
+    "Estancamiento de Qi", "Estasis de Sangre", "Deficiencia de Qi y Sangre", "Flema", "Síndrome Bi (Viento-Frío-Humedad)", "Síndrome Bi por Calor"];
+  const PRINCIPIOS_TRAT = ["Tonificar el Qi", "Nutrir la Sangre", "Nutrir el Yin", "Tonificar el Yang", "Mover el Qi", "Movilizar la Sangre", "Eliminar la Humedad",
+    "Transformar la Flema", "Aclarar el Calor", "Calentar y dispersar el Frío", "Expulsar el Viento", "Calmar el Shen", "Someter el Yang de Hígado", "Armonizar Hígado y Bazo",
+    "Fortalecer el Bazo", "Tonificar el Riñón", "Abrir los canales y aliviar el dolor"];
+  const LENGUA = {
+    color: ["Pálida", "Rosada (normal)", "Roja", "Roja oscura / carmesí", "Púrpura", "Azulada"],
+    forma: ["Hinchada", "Delgada", "Marcas dentales", "Fisuras", "Puntos rojos", "Desviada", "Temblorosa", "Rígida"],
+    saburra: ["Blanca", "Amarilla", "Gris", "Negra", "Fina", "Gruesa", "Sin saburra", "Pelada / geográfica"],
+    humedad: ["Seca", "Normal", "Húmeda", "Pegajosa / grasosa"]
+  };
+  const PULSOS = ["Flotante (Fu)", "Profundo (Chen)", "Lento (Chi)", "Rápido (Shu)", "Vacío (Xu)", "Lleno (Shi)", "Resbaladizo (Hua)", "Rugoso (Se)",
+    "Desbordante (Hong)", "Fino (Xi)", "Blando (Ru)", "Débil (Ruo)", "De cuerda (Xian)", "Tenso (Jin)", "Largo (Chang)", "Corto (Duan)",
+    "Hueco (Kou)", "De cuero (Ge)", "Firme (Lao)", "Escondido (Fu)", "Móvil (Dong)", "Apresurado (Cu)", "Anudado (Jie)", "Intermitente (Dai)",
+    "Disperso (San)", "Moderado (Huan)", "Diminuto (Wei)", "Muy rápido (Ji)"];
+  const PRINCIPIOS = [["yin", "Yin", "Yang"], ["ext", "Interior", "Exterior"], ["frio", "Frío", "Calor"], ["vacio", "Vacío", "Plenitud"]];
+  const TECNICAS = ["Tonificación", "Dispersión", "Neutra", "Moxibustión", "Ventosas", "Electroacupuntura", "Auriculoterapia", "Gua sha", "Acupresión", "Neuromodulación"];
+  const NERVIOS = ["Nervio mediano", "Nervio cubital", "Nervio radial", "Nervio musculocutáneo", "Nervio axilar", "Nervio supraescapular",
+    "Nervio dorsal de la escápula", "Nervio torácico largo", "Nervio accesorio espinal", "Nervio occipital mayor", "Nervio frénico",
+    "Nervio supraorbitario", "Nervio infraorbitario", "Nervios intercostales", "Nervio femoral", "Nervio safeno", "Nervio obturador",
+    "Nervio cutáneo femoral lateral", "Nervio ciático", "Nervio tibial", "Nervio peroneo común", "Nervio peroneo superficial",
+    "Nervio peroneo profundo", "Nervio sural", "Nervio plantar medial", "Nervio plantar lateral", "Nervio genitofemoral", "Nervio pudendo"];
+  const CATEGORIAS = ["Punto", "Meridiano", "Nervio", "Neuromodulación", "Ecografía", "Técnica", "Protocolo", "Diagnóstico", "Fórmula / hierbas", "Curso", "Otro"];
+  let PUNTOS = [];
+  const PUNTO = {};
+  const cargarPuntos = fetch("puntos.json").then(r => r.json()).then(l => { PUNTOS = l; for (const p of l) PUNTO[p.c] = p; }).catch(() => {});
+  const nombrePunto = c => { const p = PUNTO[c]; return p ? c + " " + p.pinyin : c; };
+
+  // ================= base de datos local (solo en este celular)
+  const DB = {
+    db: null,
+    abrir() {
+      if (this.db) return Promise.resolve(this.db);
+      return new Promise((ok, mal) => {
+        const r = indexedDB.open("mtc-app", 1);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          d.createObjectStore("pacientes", { keyPath: "id" });
+          d.createObjectStore("sesiones", { keyPath: "id" }).createIndex("pac", "pacienteId");
+          d.createObjectStore("biblioteca", { keyPath: "id" });
+          d.createObjectStore("notasPuntos", { keyPath: "c" });
+        };
+        r.onsuccess = () => { this.db = r.result; ok(this.db); };
+        r.onerror = () => mal(r.error);
+      });
+    },
+    async tx(store, modo, fn) {
+      const d = await this.abrir();
+      return new Promise((ok, mal) => {
+        const t = d.transaction(store, modo), req = fn(t.objectStore(store));
+        t.oncomplete = () => ok(req ? req.result : undefined); t.onerror = () => mal(t.error); t.onabort = () => mal(t.error);
+      });
+    },
+    get(s, id) { return this.tx(s, "readonly", st => st.get(id)); },
+    todos(s) { return this.tx(s, "readonly", st => st.getAll()); },
+    poner(s, o) { return this.tx(s, "readwrite", st => st.put(o)); },
+    borrar(s, id) { return this.tx(s, "readwrite", st => st.delete(id)); },
+    sesionesDe(pid) { return this.tx("sesiones", "readonly", st => st.index("pac").getAll(pid)); }
+  };
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+  // ================= fotos y archivos
+  function comprimir(file, max = 1600) {
+    return new Promise((ok, mal) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+        const cv = document.createElement("canvas"); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+        cv.toBlob(b => b ? ok(b) : mal(new Error("foto")), "image/jpeg", 0.85);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); mal(new Error("foto")); };
+      im.src = url;
+    });
+  }
+  const urls = [];
+  function urlDe(blob) { const u = URL.createObjectURL(blob); urls.push(u); return u; }
+  function liberarUrls() { while (urls.length) URL.revokeObjectURL(urls.pop()); }
+  function verFoto(blob) { $("visor-img").src = urlDe(blob); $("visor").hidden = false; }
+  $("visor-cerrar").addEventListener("click", () => { $("visor").hidden = true; });
+  $("visor").addEventListener("click", ev => { if (ev.target === $("visor")) $("visor").hidden = true; });
+  function galeria(lista, alCambiar) {          // fotos editables: tomar, subir, ver, quitar
+    const cont = el("div", { class: "fotos" });
+    const dibujar = () => {
+      cont.textContent = "";
+      lista.forEach((b, i) => cont.append(el("figure", null,
+        el("img", { src: urlDe(b), alt: "Foto " + (i + 1), onclick: () => verFoto(b) }),
+        el("button", { type: "button", class: "x", "aria-label": "Quitar foto", onclick: () => { lista.splice(i, 1); dibujar(); alCambiar && alCambiar(); } }, "✕"))));
+    };
+    const agregar = async ev => {
+      const fs = [...(ev.target.files || [])]; ev.target.value = "";
+      for (const f of fs) { try { lista.push(await comprimir(f)); } catch (e) {} }
+      dibujar(); alCambiar && alCambiar();
+    };
+    const idc = "c" + uid(), ids = "s" + uid();
+    dibujar();
+    return el("div", { class: "fotos-caja" }, cont, el("div", { class: "acciones", style: "margin-top:8px" },
+      el("label", { class: "boton", for: idc }, "Tomar foto", el("input", { id: idc, type: "file", accept: "image/*", capture: "environment", onchange: agregar })),
+      el("label", { class: "boton", for: ids }, "Subir fotos", el("input", { id: ids, type: "file", accept: "image/*", multiple: true, onchange: agregar }))));
+  }
+  function chipsSel(opciones, sel) {            // chips de selección múltiple sobre un Set
+    return el("div", { class: "chips" }, opciones.map(o => {
+      const b = el("button", { type: "button", class: "chip" + (sel.has(o) ? " on" : ""), "aria-pressed": sel.has(o) }, o);
+      b.addEventListener("click", () => { sel.has(o) ? sel.delete(o) : sel.add(o); b.classList.toggle("on"); b.setAttribute("aria-pressed", sel.has(o)); });
+      return b;
+    }));
+  }
+  function confirmarEn(caja, texto, alSi) {
+    const antes = [...caja.childNodes];
+    caja.textContent = "";
+    const no = el("button", { type: "button" }, "No");
+    caja.append(el("span", { class: "msg mal" }, texto), el("button", { type: "button", class: "peligro", onclick: alSi }, "Sí"), no);
+    no.addEventListener("click", () => { caja.textContent = ""; caja.append(...antes); });
+    no.focus();
+  }
+  const campo = (etq, input) => el("label", { class: "campo" }, etq, input);
+  function ayudas(ta, opciones) {                // botones que agregan o quitan el texto en el campo
+    const marcar = () => [...cont.children].forEach(b => b.classList.toggle("on", ta.value.includes(b.textContent)));
+    const cont = el("div", { class: "chips", style: "margin-top:4px" }, opciones.map(o => el("button", { type: "button", class: "chip", onclick: () => {
+      const t = ta.value;
+      if (t.includes(o)) ta.value = t.replace(new RegExp("(^|[,;\\n]\\s*)" + o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=[,;\\n]|$)"), "").replace(/^[,;\s]+/, "").replace(/,\s*,/g, ",").trim();
+      else ta.value = t.trim() ? t.trim().replace(/[,;]$/, "") + ", " + o : o;
+      marcar();
+    } }, o)));
+    ta.addEventListener("input", marcar); marcar();
+    return cont;
+  }
+
+  // ================= pantallas
+  async function pantallaPacientes() {
+    titulo("Pacientes", false);
+    const buscar = el("input", { type: "search", placeholder: "Buscar paciente", "aria-label": "Buscar paciente" });
+    const lista = el("div", { class: "lista" });
+    vista.append(el("div", { class: "panel" },
+      el("div", { class: "fila-top" }, buscar, el("button", { type: "button", class: "prim", onclick: () => location.hash = "#paciente/nuevo" }, "+ Nuevo paciente")),
+      lista));
+    const [pacs, ses] = await Promise.all([DB.todos("pacientes"), DB.todos("sesiones")]);
+    const ultima = {}, cuenta = {};
+    for (const s of ses) { cuenta[s.pacienteId] = (cuenta[s.pacienteId] || 0) + 1; if (!ultima[s.pacienteId] || s.fecha > ultima[s.pacienteId]) ultima[s.pacienteId] = s.fecha; }
+    const dibujar = () => {
+      const q = buscar.value.trim().toLowerCase(); lista.textContent = "";
+      const l = pacs.filter(p => !q || (p.nombre + " " + p.apellido).toLowerCase().includes(q)).sort((a, b) => (a.apellido + a.nombre).localeCompare(b.apellido + b.nombre));
+      if (!l.length) { lista.append(el("p", { class: "vacio" }, pacs.length ? "No hay pacientes con ese nombre." : "Todavía no hay pacientes. Toque «+ Nuevo paciente».")); return; }
+      for (const p of l) lista.append(el("a", { class: "item", href: "#paciente/" + p.id },
+        el("div", null, el("div", { class: "t" }, p.apellido + ", " + p.nombre),
+          el("div", { class: "s" }, (cuenta[p.id] || 0) + " sesiones" + (ultima[p.id] ? " · última " + fechaTxt(ultima[p.id]) : ""))), el("span", { "aria-hidden": "true" }, "›")));
+    };
+    buscar.addEventListener("input", dibujar); dibujar();
+  }
+
+  async function pantallaPaciente(id) {
+    const nuevo = id === "nuevo";
+    const p = nuevo ? { id: uid(), creado: Date.now(), historia: {} } : await DB.get("pacientes", id);
+    if (!p) { location.hash = "#pacientes"; return; }
+    const h = p.historia = p.historia || {};
+    h.interrogatorio = h.interrogatorio || {}; h.lengua = h.lengua || {}; h.pulso = h.pulso || {}; h.principios = h.principios || {};
+    titulo(nuevo ? "Nuevo paciente" : p.apellido + ", " + p.nombre, true);
+    const inp = (v, extra) => el("input", Object.assign({ type: "text", value: v || "" }, extra || {}));
+    const ta = (v, rows) => el("textarea", { rows: rows || 2 }, v || "");
+    const f = {
+      nombre: inp(p.nombre, { autocapitalize: "words" }), apellido: inp(p.apellido, { autocapitalize: "words" }), nac: el("input", { type: "date", value: p.nacimiento || "" }),
+      tel: el("input", { type: "tel", value: p.telefono || "" }), ocup: inp(p.ocupacion),
+      motivo: ta(h.motivo, 3), antec: ta(h.antecedentes), medic: ta(h.medicacion), alerg: ta(h.alergias),
+      sindrome: ta(h.sindrome, 3), trat: ta(h.tratamiento, 2), notas: ta(p.notas, 3),
+      pulsoIzq: ta(h.pulso.izq), pulsoDer: ta(h.pulso.der), lenguaNota: ta(h.lengua.nota)
+    };
+    const interr = {};
+    for (const [k] of INTERROGATORIO) interr[k] = ta(h.interrogatorio[k]);
+    const lenguaSel = {}; for (const k in LENGUA) lenguaSel[k] = new Set(h.lengua[k] || []);
+    const pulsoSel = new Set(h.pulso.tipos || []);
+    const fotosLengua = (h.lengua.fotos || []).slice();
+    const principiosSel = Object.assign({}, h.principios);
+    const msg = el("span", { class: "msg", role: "status" });
+
+    const principios = el("div", { class: "principios" }, PRINCIPIOS.map(([k, a, b]) => {
+      const seg = el("div", { class: "seg" });
+      for (const v of [a, "Mixto", b]) {
+        const bt = el("button", { type: "button", class: principiosSel[k] === v ? "on" : "" }, v);
+        bt.addEventListener("click", () => { principiosSel[k] = principiosSel[k] === v ? "" : v; [...seg.children].forEach(c => c.classList.toggle("on", c.textContent === principiosSel[k])); });
+        seg.append(bt);
+      }
+      return el("div", { class: "p" }, el("span", null, a + " / " + b), seg);
+    }));
+
+    async function guardar() {
+      if (!f.nombre.value.trim() || !f.apellido.value.trim()) { msg.className = "msg mal"; msg.textContent = "Complete nombre y apellido."; return; }
+      Object.assign(p, { nombre: f.nombre.value.trim(), apellido: f.apellido.value.trim(), nacimiento: f.nac.value, telefono: f.tel.value.trim(), ocupacion: f.ocup.value.trim(), notas: f.notas.value, editado: Date.now() });
+      Object.assign(h, { motivo: f.motivo.value, antecedentes: f.antec.value, medicacion: f.medic.value, alergias: f.alerg.value, sindrome: f.sindrome.value, tratamiento: f.trat.value });
+      for (const [k] of INTERROGATORIO) h.interrogatorio[k] = interr[k].value;
+      for (const k in LENGUA) h.lengua[k] = [...lenguaSel[k]];
+      h.lengua.nota = f.lenguaNota.value; h.lengua.fotos = fotosLengua;
+      h.pulso = { tipos: [...pulsoSel], izq: f.pulsoIzq.value, der: f.pulsoDer.value };
+      h.principios = principiosSel;
+      try { await DB.poner("pacientes", p); msg.className = "msg ok"; msg.textContent = "Guardado ✓"; if (nuevo) history.replaceState(null, "", "#paciente/" + p.id); titulo(p.apellido + ", " + p.nombre, true); }
+      catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar. Revise el espacio libre del celular."; }
+    }
+    const accBorrar = el("span", { class: "acciones" });
+    accBorrar.append(el("button", { type: "button", class: "peligro", onclick: () => confirmarEn(accBorrar, "¿Eliminar paciente y todas sus sesiones?", async () => {
+      const ss = await DB.sesionesDe(p.id); for (const s of ss) await DB.borrar("sesiones", s.id);
+      await DB.borrar("pacientes", p.id); location.hash = "#pacientes";
+    }) }, "Eliminar paciente"));
+
+    const sesiones = el("div", { class: "lista" });
+    vista.append(
+      el("div", { class: "panel" }, el("h2", null, "Datos"),
+        el("div", { class: "grid2" }, campo("Nombre", f.nombre), campo("Apellido", f.apellido), campo("Fecha de nacimiento", f.nac), campo("Teléfono", f.tel), campo("Ocupación", f.ocup))),
+      el("div", { class: "panel" }, el("div", { class: "fila-top" }, el("h2", { style: "flex:1" }, "Sesiones"), el("button", { type: "button", class: "prim", onclick: async () => { await guardar(); if (msg.classList.contains("ok")) location.hash = "#sesion/nueva/" + p.id; } }, "+ Nueva sesión")), sesiones),
+      el("div", { class: "panel" }, el("h2", null, "Historia clínica"),
+        campo("Motivo de consulta", f.motivo), campo("Antecedentes", f.antec),
+        el("div", { class: "grid2" }, campo("Medicación", f.medic), campo("Alergias", f.alerg)),
+        el("details", null, el("summary", null, "Interrogatorio (Wen)"), el("p", { class: "nota" }, "Toque los síntomas para agregarlos o quitarlos; también puede escribir."), el("div", { style: "display:grid;gap:12px" }, INTERROGATORIO.map(([k, t]) => el("div", null, campo(t, interr[k]), ayudas(interr[k], SINTOMAS[k] || [])))))),
+        el("details", null, el("summary", null, "Lengua"),
+          Object.entries({ color: "Color del cuerpo", forma: "Forma", saburra: "Saburra", humedad: "Humedad" }).map(([k, t]) => el("div", null, el("h3", null, t), chipsSel(LENGUA[k], lenguaSel[k]))),
+          campo("Observaciones", f.lenguaNota), el("h3", null, "Fotos de la lengua"), galeria(fotosLengua)),
+        el("details", null, el("summary", null, "Pulso"), chipsSel(PULSOS, pulsoSel),
+          el("div", { class: "grid2", style: "margin-top:8px" }, campo("Izquierda (cun · guan · chi)", f.pulsoIzq), campo("Derecha (cun · guan · chi)", f.pulsoDer))),
+        el("details", null, el("summary", null, "Ocho principios"), principios),
+        el("div", null, campo("Síndrome / diagnóstico MTC", f.sindrome), el("details", null, el("summary", null, "Síndromes frecuentes"), ayudas(f.sindrome, SINDROMES))),
+        el("div", null, campo("Principio de tratamiento", f.trat), el("details", null, el("summary", null, "Principios frecuentes"), ayudas(f.trat, PRINCIPIOS_TRAT))),
+        campo("Notas", f.notas)),
+      el("div", { class: "panel" }, el("div", { class: "acciones" }, el("button", { type: "button", class: "prim", onclick: guardar }, "Guardar paciente"), msg), nuevo ? null : accBorrar)
+    );
+    if (nuevo) sesiones.append(el("p", { class: "vacio" }, "Guarde el paciente para agregar sesiones."));
+    else {
+      const ss = (await DB.sesionesDe(p.id)).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+      if (!ss.length) sesiones.append(el("p", { class: "vacio" }, "Sin sesiones todavía."));
+      for (const s of ss) sesiones.append(el("a", { class: "item", href: "#sesion/" + s.id },
+        el("div", null, el("div", { class: "t" }, fechaTxt(s.fecha) + (s.motivo ? " · " + s.motivo.split("\n")[0].slice(0, 60) : "")),
+          el("div", { class: "s" }, [(s.puntos || []).length + " puntos", (s.neuro || []).length ? (s.neuro.length + " neuromod.") : "", s.evaPre != null && s.evaPost != null ? "EVA " + s.evaPre + "→" + s.evaPost : ""].filter(Boolean).join(" · "))),
+        el("span", { "aria-hidden": "true" }, "›")));
+    }
+  }
+
+  async function pantallaSesion(id, pacId) {
+    await cargarPuntos;
+    const nueva = id === "nueva";
+    const s = nueva ? { id: uid(), pacienteId: pacId, fecha: hoy(), puntos: [], tecnicas: [], neuro: [], fotos: [], creado: Date.now() } : await DB.get("sesiones", id);
+    if (!s) { location.hash = "#pacientes"; return; }
+    const pac = await DB.get("pacientes", s.pacienteId);
+    titulo("Sesión · " + (pac ? pac.apellido + ", " + pac.nombre : ""), true);
+    const fecha = el("input", { type: "date", value: s.fecha || hoy() });
+    const motivo = el("textarea", { rows: 3 }, s.motivo || "");
+    const notas = el("textarea", { rows: 3 }, s.notas || "");
+    const eva = (v, etq) => { const r = el("input", { type: "range", min: 0, max: 10, step: 1, value: v ?? 0, "aria-label": etq }), o = el("output", null, String(v ?? 0)); r.addEventListener("input", () => o.textContent = r.value); return { r, nodo: campo(etq, el("div", { class: "eva" }, r, o)) }; };
+    const evaPre = eva(s.evaPre, "Dolor antes (EVA 0–10)"), evaPost = eva(s.evaPost, "Dolor después (EVA 0–10)");
+    const puntos = (s.puntos || []).slice();
+    const tecnicas = new Set(s.tecnicas || []);
+    const neuro = (s.neuro || []).map(n => Object.assign({}, n));
+    const fotos = (s.fotos || []).slice();
+    const msg = el("span", { class: "msg", role: "status" });
+
+    // puntos usados
+    const chipsP = el("div", { class: "chips" }), buscarP = el("input", { type: "search", placeholder: "Agregar punto: código o nombre (ej. ST36, Zusanli)", "aria-label": "Buscar punto" }), sug = el("div", { class: "sug", hidden: true });
+    const dibujarP = () => { chipsP.textContent = ""; if (!puntos.length) chipsP.append(el("span", { class: "nota" }, "Ningún punto todavía.")); puntos.forEach((c, i) => chipsP.append(el("button", { type: "button", class: "chip punto on", title: "Quitar", onclick: () => { puntos.splice(i, 1); dibujarP(); } }, nombrePunto(c) + " ✕"))); };
+    buscarP.addEventListener("input", () => {
+      const q = buscarP.value.trim().toLowerCase().replace(/[-\s]/g, ""); sug.textContent = "";
+      if (!q) { sug.hidden = true; return; }
+      const r = PUNTOS.filter(p => p.c.toLowerCase().startsWith(q) || p.pinyin.toLowerCase().replace(/\s/g, "").includes(q) || (MER[p.m][1] + p.n).toLowerCase() === q).slice(0, 8);
+      sug.hidden = !r.length;
+      for (const p of r) sug.append(el("button", { type: "button", onclick: () => { if (!puntos.includes(p.c)) puntos.push(p.c); buscarP.value = ""; sug.hidden = true; dibujarP(); buscarP.focus(); } },
+        el("span", { class: "cod" }, p.c), " " + p.pinyin + " · " + MER[p.m][0]));
+    });
+    dibujarP();
+
+    // neuromodulación
+    const caja = el("div", { style: "display:grid;gap:10px" });
+    const dl = el("datalist", { id: "lista-nervios" }, NERVIOS.map(n => el("option", { value: n })));
+    const dibujarN = () => {
+      caja.textContent = "";
+      if (!neuro.length) caja.append(el("p", { class: "nota" }, "Sin neuromodulación en esta sesión."));
+      neuro.forEach((n, i) => {
+        const inp = (k, tipo, extra) => { const x = el("input", Object.assign({ type: tipo || "text", value: n[k] ?? "" }, extra || {})); x.addEventListener("input", () => n[k] = x.value); return x; };
+        const sel = (k, ops) => { const x = el("select", null, ops.map(o => el("option", { value: o }, o))); x.value = n[k] || ops[0]; n[k] = x.value; x.addEventListener("change", () => n[k] = x.value); return x; };
+        const tx = k => { const x = el("textarea", { rows: 2 }, n[k] || ""); x.addEventListener("input", () => n[k] = x.value); return x; };
+        caja.append(el("div", { class: "neuro" },
+          el("div", { class: "grid2" }, campo("Nervio", inp("nervio", "text", { list: "lista-nervios" })), campo("Lado", sel("lado", ["Derecho", "Izquierdo", "Bilateral"])),
+            campo("Abordaje", sel("abordaje", ["Percutáneo ecoguiado", "Percutáneo", "Transcutáneo"]))),
+          el("div", { class: "grid2" }, campo("Frecuencia (Hz)", inp("hz", "number", { inputmode: "decimal" })), campo("Ancho de pulso (µs)", inp("us", "number", { inputmode: "decimal" })),
+            campo("Intensidad (mA)", inp("ma", "number", { inputmode: "decimal", step: "0.1" })), campo("Tiempo (min)", inp("min", "number", { inputmode: "decimal" })), campo("N.º de estímulos", inp("estimulos", "number"))),
+          el("div", { class: "grid2" }, campo("Test neurofuncional antes", tx("testPre")), campo("Test neurofuncional después", tx("testPost"))),
+          campo("Notas (ecografía, estructuras a evitar, respuesta)", tx("notas")),
+          el("div", null, el("button", { type: "button", class: "peligro", onclick: () => { neuro.splice(i, 1); dibujarN(); } }, "Quitar este nervio"))));
+      });
+    };
+    dibujarN();
+
+    async function guardar() {
+      Object.assign(s, { fecha: fecha.value || hoy(), motivo: motivo.value, notas: notas.value, evaPre: +evaPre.r.value, evaPost: +evaPost.r.value, puntos: puntos.slice(), tecnicas: [...tecnicas], neuro, fotos, editado: Date.now() });
+      try { await DB.poner("sesiones", s); msg.className = "msg ok"; msg.textContent = "Sesión guardada ✓"; if (nueva) history.replaceState(null, "", "#sesion/" + s.id); }
+      catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar. Revise el espacio libre del celular."; }
+    }
+    const accBorrar = el("span", { class: "acciones" });
+    accBorrar.append(el("button", { type: "button", class: "peligro", onclick: () => confirmarEn(accBorrar, "¿Eliminar esta sesión?", async () => { await DB.borrar("sesiones", s.id); history.back(); }) }, "Eliminar sesión"));
+    vista.append(
+      el("div", { class: "panel" }, el("div", { class: "grid2" }, campo("Fecha", fecha)), campo("Motivo / evolución", motivo), evaPre.nodo, evaPost.nodo),
+      el("div", { class: "panel" }, el("h2", null, "Puntos de acupuntura"), buscarP, sug, chipsP),
+      el("div", { class: "panel" }, el("h2", null, "Técnica"), chipsSel(TECNICAS, tecnicas)),
+      el("div", { class: "panel" }, el("div", { class: "fila-top" }, el("h2", { style: "flex:1" }, "Neuromodulación"), el("button", { type: "button", onclick: () => { neuro.push({}); dibujarN(); } }, "+ Agregar nervio")), dl, caja),
+      el("div", { class: "panel" }, el("h2", null, "Fotos"), galeria(fotos)),
+      el("div", { class: "panel" }, campo("Notas", notas), el("div", { class: "acciones" }, el("button", { type: "button", class: "prim", onclick: guardar }, "Guardar sesión"), msg), nueva ? null : accBorrar)
+    );
+  }
+
+  async function pantallaPuntos() {
+    titulo("Puntos de acupuntura", false);
+    await cargarPuntos;
+    const notas = await DB.todos("notasPuntos"), conNota = {};
+    for (const n of notas) conNota[n.c] = (n.texto || "").toLowerCase();
+    const buscar = el("input", { type: "search", placeholder: "Buscar: código, pinyin, chino o en tus notas", "aria-label": "Buscar punto" });
+    let filtro = "";
+    const chips = el("div", { class: "chips" }, el("button", { type: "button", class: "chip on", "data-m": "" }, "Todos"),
+      Object.entries(MER).map(([m, [n, ab]]) => el("button", { type: "button", class: "chip", "data-m": m, title: n }, ab + " · " + n.split(" ·")[0])));
+    const lista = el("div", { class: "lista" });
+    chips.addEventListener("click", ev => { const b = ev.target.closest(".chip"); if (!b) return; filtro = b.dataset.m; [...chips.children].forEach(c => c.classList.toggle("on", c === b)); dibujar(); });
+    const dibujar = () => {
+      const q = buscar.value.trim().toLowerCase(), qc = q.replace(/[-\s]/g, ""); lista.textContent = "";
+      const l = PUNTOS.filter(p => (!filtro || p.m === filtro) && (!q || p.c.toLowerCase().startsWith(qc) || (MER[p.m][1] + p.n).toLowerCase() === qc ||
+        p.pinyin.toLowerCase().includes(q) || p.zh.includes(q) || (p.en || "").toLowerCase().includes(q) || (conNota[p.c] || "").includes(q)));
+      if (!l.length) { lista.append(el("p", { class: "vacio" }, "No hay puntos con esa búsqueda.")); return; }
+      for (const p of l.slice(0, 400)) lista.append(el("a", { class: "item", href: "#punto/" + p.c },
+        el("div", null, el("div", { class: "t" }, el("span", { class: "cod" }, p.c), " (" + MER[p.m][1] + p.n + ") · " + p.pinyin + " ", el("span", null, p.zh)),
+          el("div", { class: "s" }, MER[p.m][0] + (p.en ? " · " + p.en : ""))),
+        conNota[p.c] != null ? el("span", { class: "marca", title: "Tiene notas tuyas" }, "★") : el("span", { "aria-hidden": "true" }, "›")));
+    };
+    buscar.addEventListener("input", dibujar);
+    vista.append(el("div", { class: "panel" }, buscar, chips, lista), el("p", { class: "nota" }, "Lista de 361 puntos (códigos OMS, nombres chinos y pinyin) tomada de Wikipedia, «List of acupuncture points», licencia CC BY-SA 4.0. Ubicación, funciones e indicaciones las cargás vos en cada punto."));
+    dibujar();
+  }
+
+  async function pantallaPunto(c) {
+    await cargarPuntos;
+    const p = PUNTO[c]; if (!p) { location.hash = "#puntos"; return; }
+    titulo(c + " · " + p.pinyin, true);
+    const n = (await DB.get("notasPuntos", c)) || { c, texto: "", ubicacion: "", fotos: [] };
+    const ubic = el("textarea", { rows: 3 }, n.ubicacion || ""), texto = el("textarea", { rows: 8 }, n.texto || "");
+    const fotos = (n.fotos || []).slice(), msg = el("span", { class: "msg", role: "status" });
+    const usos = (await DB.todos("sesiones")).filter(s => (s.puntos || []).includes(c)).length;
+    vista.append(
+      el("div", { class: "panel cab-punto" }, el("div", { class: "big" }, c + "  ·  " + MER[p.m][1] + p.n),
+        el("div", { class: "zh" }, p.zh + "  " + p.pinyin + (p.py ? " (" + p.py + ")" : "")), el("div", { class: "nota" }, MER[p.m][0] + (p.en ? " · «" + p.en + "»" : "")),
+        el("div", { class: "nota" }, "Usado en " + usos + " sesiones.")),
+      el("div", { class: "panel" }, el("h2", null, "Mis notas"), campo("Ubicación", ubic), campo("Funciones, indicaciones, técnica, combinaciones…", texto),
+        el("h3", null, "Fotos / esquemas"), galeria(fotos),
+        el("div", { class: "acciones" }, el("button", { type: "button", class: "prim", onclick: async () => {
+          try { await DB.poner("notasPuntos", { c, ubicacion: ubic.value, texto: texto.value, fotos, editado: Date.now() }); msg.className = "msg ok"; msg.textContent = "Guardado ✓"; }
+          catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar."; }
+        } }, "Guardar notas"), msg))
+    );
+  }
+
+  async function pantallaBiblioteca() {
+    titulo("Mi biblioteca", false);
+    const items = await DB.todos("biblioteca");
+    const buscar = el("input", { type: "search", placeholder: "Buscar en tu biblioteca", "aria-label": "Buscar en la biblioteca" });
+    let cat = "";
+    const chips = el("div", { class: "chips" }, el("button", { type: "button", class: "chip on", "data-c": "" }, "Todo"), CATEGORIAS.map(c => el("button", { type: "button", class: "chip", "data-c": c }, c)));
+    chips.addEventListener("click", ev => { const b = ev.target.closest(".chip"); if (!b) return; cat = b.dataset.c; [...chips.children].forEach(x => x.classList.toggle("on", x === b)); dibujar(); });
+    const lista = el("div", { class: "lista" });
+    const dibujar = () => {
+      const q = buscar.value.trim().toLowerCase(); lista.textContent = "";
+      const l = items.filter(i => (!cat || i.categoria === cat) && (!q || (i.titulo + " " + (i.etiquetas || "") + " " + (i.texto || "")).toLowerCase().includes(q)))
+        .sort((a, b) => (b.editado || 0) - (a.editado || 0));
+      if (!l.length) { lista.append(el("p", { class: "vacio" }, items.length ? "Nada con esa búsqueda." : "Tu biblioteca está vacía. Cargá apuntes, fotos, PDF o videos con «+ Nuevo».")); return; }
+      for (const i of l) lista.append(el("a", { class: "item", href: "#item/" + i.id },
+        el("div", null, el("div", { class: "t" }, i.titulo || "Sin título"), el("div", { class: "s" }, [i.categoria, i.etiquetas, (i.adjuntos || []).length ? (i.adjuntos.length + " adjuntos") : ""].filter(Boolean).join(" · "))),
+        el("span", { "aria-hidden": "true" }, "›")));
+    };
+    buscar.addEventListener("input", dibujar);
+    vista.append(el("div", { class: "panel" }, el("div", { class: "fila-top" }, buscar, el("button", { type: "button", class: "prim", onclick: () => location.hash = "#item/nuevo" }, "+ Nuevo")), chips, lista),
+      el("p", { class: "nota" }, "Todo lo que cargás acá queda solo en este celular, para tu uso personal."));
+    dibujar();
+  }
+
+  async function pantallaItem(id) {
+    const nuevo = id === "nuevo";
+    const it = nuevo ? { id: uid(), creado: Date.now(), adjuntos: [] } : await DB.get("biblioteca", id);
+    if (!it) { location.hash = "#biblioteca"; return; }
+    titulo(nuevo ? "Nuevo apunte" : (it.titulo || "Apunte"), true);
+    const tit = el("input", { type: "text", value: it.titulo || "" }), etq = el("input", { type: "text", value: it.etiquetas || "", placeholder: "ej. lumbalgia, ciático, ST36" });
+    const cat = el("select", null, CATEGORIAS.map(c => el("option", { value: c }, c))); cat.value = it.categoria || "Otro";
+    const texto = el("textarea", { rows: 12 }, it.texto || "");
+    const adj = (it.adjuntos || []).slice(), cajaAdj = el("div"), msg = el("span", { class: "msg", role: "status" });
+    const tam = b => b.size > 1048576 ? (b.size / 1048576).toFixed(1) + " MB" : Math.ceil(b.size / 1024) + " KB";
+    const dibujarA = () => {
+      cajaAdj.textContent = "";
+      if (!adj.length) cajaAdj.append(el("p", { class: "nota" }, "Sin adjuntos."));
+      adj.forEach((a, i) => {
+        const esImg = (a.tipo || "").startsWith("image/");
+        cajaAdj.append(el("div", { class: "adj" }, el("div", { class: "n" }, a.nombre + " · " + tam(a.datos)),
+          el("div", { class: "acciones" },
+            esImg ? el("button", { type: "button", onclick: () => verFoto(a.datos) }, "Ver") : el("a", { class: "boton", href: urlDe(a.datos), target: "_blank", rel: "noopener" }, "Abrir"),
+            el("button", { type: "button", class: "peligro", onclick: () => { adj.splice(i, 1); dibujarA(); } }, "Quitar"))));
+      });
+    };
+    const idA = "a" + uid();
+    const entrada = el("input", { id: idA, type: "file", multiple: true, onchange: async ev => {
+      for (const f of [...(ev.target.files || [])]) {
+        if (f.size > 200 * 1048576) { msg.className = "msg mal"; msg.textContent = f.name + " pesa más de 200 MB: no se agregó."; continue; }
+        adj.push({ nombre: f.name, tipo: f.type, datos: f.type.startsWith("image/") && f.size > 2 * 1048576 ? await comprimir(f, 2200).catch(() => f) : f });
+      }
+      ev.target.value = ""; dibujarA();
+    } });
+    dibujarA();
+    const accBorrar = el("span", { class: "acciones" });
+    accBorrar.append(el("button", { type: "button", class: "peligro", onclick: () => confirmarEn(accBorrar, "¿Eliminar este apunte?", async () => { await DB.borrar("biblioteca", it.id); location.hash = "#biblioteca"; }) }, "Eliminar"));
+    vista.append(el("div", { class: "panel" }, campo("Título", tit), el("div", { class: "grid2" }, campo("Categoría", cat), campo("Etiquetas", etq)), campo("Texto", texto),
+      el("h3", null, "Adjuntos (fotos, PDF, videos, audios)"), cajaAdj, el("div", null, el("label", { class: "boton", for: idA }, "+ Agregar archivos", entrada)),
+      el("div", { class: "acciones" }, el("button", { type: "button", class: "prim", onclick: async () => {
+        if (!tit.value.trim()) { msg.className = "msg mal"; msg.textContent = "Escriba un título."; tit.focus(); return; }
+        Object.assign(it, { titulo: tit.value.trim(), categoria: cat.value, etiquetas: etq.value.trim(), texto: texto.value, adjuntos: adj, editado: Date.now() });
+        try { await DB.poner("biblioteca", it); msg.className = "msg ok"; msg.textContent = "Guardado ✓"; if (nuevo) history.replaceState(null, "", "#item/" + it.id); titulo(it.titulo, true); }
+        catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar. Puede faltar espacio en el celular."; }
+      } }, "Guardar"), msg), nuevo ? null : accBorrar));
+  }
+
+  // ================= copia de seguridad
+  const blobADato = b => new Promise((ok, mal) => { const l = new FileReader(); l.onload = () => ok({ __blob: l.result, tipo: b.type }); l.onerror = () => mal(l.error); l.readAsDataURL(b); });
+  async function serializar(v) {
+    if (v instanceof Blob) return blobADato(v);
+    if (Array.isArray(v)) return Promise.all(v.map(serializar));
+    if (v && typeof v === "object") { const o = {}; for (const [k, x] of Object.entries(v)) o[k] = await serializar(x); return o; }
+    return v;
+  }
+  async function deserializar(v) {
+    if (v && typeof v === "object" && typeof v.__blob === "string") return (await fetch(v.__blob)).blob();
+    if (Array.isArray(v)) return Promise.all(v.map(deserializar));
+    if (v && typeof v === "object") { const o = {}; for (const [k, x] of Object.entries(v)) o[k] = await deserializar(x); return o; }
+    return v;
+  }
+  async function pantallaCopia() {
+    titulo("Copia de seguridad", false);
+    const [pa, se, bi, no] = await Promise.all(["pacientes", "sesiones", "biblioteca", "notasPuntos"].map(s => DB.todos(s)));
+    let usado = "";
+    try { const e = await navigator.storage.estimate(); usado = (e.usage / 1048576).toFixed(1) + " MB usados"; } catch (e) {}
+    const msg = el("p", { class: "msg", role: "status" });
+    const idI = "i" + uid();
+    vista.append(
+      el("div", { class: "panel" }, el("h2", null, "En este celular"),
+        el("p", { style: "margin:0" }, pa.length + " pacientes · " + se.length + " sesiones · " + bi.length + " apuntes · " + no.length + " puntos con notas" + (usado ? " · " + usado : "")),
+        el("p", { class: "nota" }, "Todo se guarda solo en este celular. Si se desinstala la app, se borran los datos de Chrome o se pierde el teléfono, se pierde todo. Haga una copia seguido y guárdela en Drive o en la computadora.")),
+      el("div", { class: "panel" }, el("h2", null, "Hacer copia"),
+        el("p", { class: "nota" }, "Descarga un archivo con todo: pacientes, sesiones, fotos y biblioteca. Contiene datos de pacientes: guárdelo en un lugar seguro."),
+        el("div", null, el("button", { type: "button", class: "prim", onclick: async ev => {
+          const b = ev.currentTarget; b.disabled = true; msg.className = "msg"; msg.textContent = "Preparando la copia…";
+          try {
+            const datos = await serializar({ app: "mtc", version: 1, fecha: new Date().toISOString(), pacientes: pa, sesiones: se, biblioteca: bi, notasPuntos: no });
+            const blob = new Blob([JSON.stringify(datos)], { type: "application/json" });
+            const a = el("a", { href: URL.createObjectURL(blob), download: "copia-mtc-" + hoy() + ".json" }); document.body.append(a); a.click(); a.remove();
+            msg.className = "msg ok"; msg.textContent = "Copia descargada (" + (blob.size / 1048576).toFixed(1) + " MB). Búsquela en Descargas.";
+          } catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo armar la copia."; }
+          b.disabled = false;
+        } }, "Descargar copia"))),
+      el("div", { class: "panel" }, el("h2", null, "Recuperar copia"),
+        el("p", { class: "nota" }, "Agrega lo que hay en una copia. Lo que tenga el mismo registro se reemplaza por la versión de la copia."),
+        el("div", null, el("label", { class: "boton", for: idI }, "Elegir archivo de copia", el("input", { id: idI, type: "file", accept: "application/json,.json", onchange: async ev => {
+          const f = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (!f) return;
+          msg.className = "msg"; msg.textContent = "Recuperando…";
+          try {
+            const d = await deserializar(JSON.parse(await f.text()));
+            if (d.app !== "mtc") throw new Error("no es una copia de esta app");
+            let n = 0;
+            for (const s of ["pacientes", "sesiones", "biblioteca", "notasPuntos"]) for (const o of d[s] || []) { await DB.poner(s, o); n++; }
+            msg.className = "msg ok"; msg.textContent = "Listo: se recuperaron " + n + " registros.";
+          } catch (e) { msg.className = "msg mal"; msg.textContent = "Ese archivo no es una copia válida de esta app."; }
+        } }))), msg),
+      el("p", { class: "nota" }, "Lista de puntos: Wikipedia, «List of acupuncture points», CC BY-SA 4.0.")
+    );
+  }
+
+  // ================= navegación
+  async function mostrar() {
+    liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
+    const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
+    const tab = { paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca" }[r] || r;
+    document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
+    try {
+      if (r === "paciente") await pantallaPaciente(a);
+      else if (r === "sesion") await pantallaSesion(a, b);
+      else if (r === "puntos") await pantallaPuntos();
+      else if (r === "punto") await pantallaPunto(a);
+      else if (r === "biblioteca") await pantallaBiblioteca();
+      else if (r === "item") await pantallaItem(a);
+      else if (r === "copia") await pantallaCopia();
+      else await pantallaPacientes();
+    } catch (e) {
+      vista.append(el("div", { class: "panel" }, el("p", { class: "msg mal" }, "Algo falló al abrir esta pantalla: " + (e && e.message ? e.message : e)), el("a", { href: "#pacientes" }, "Volver a Pacientes")));
+    }
+  }
+  window.addEventListener("hashchange", mostrar);
+  mostrar();
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+    let recargada = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (!recargada) { recargada = true; location.reload(); } });
+  }
+})();
+</script>
+</body>
+</html>
