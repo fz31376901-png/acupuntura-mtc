@@ -158,7 +158,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
   const SINTOMAS = {
     frio: ["Aversión al frío", "Fiebre", "Manos y pies fríos", "Calor en las 5 palmas", "Fiebre o calor por la tarde", "Sensación de calor", "Escalofríos y fiebre alternantes"],
     sudor: ["Sudor espontáneo", "Sudor nocturno", "Sin sudor", "Sudor en la cabeza", "Sudor en manos y pies", "Sudor abundante"],
-    cabeza: ["Cefalea frontal", "Cefalea temporal", "Cefalea occipital", "Cefalea en el vértex", "Mareo / vértigo", "Lumbalgia", "Cervicalgia", "Dolor articular", "Pesadez corporal", "Entumecimiento / hormigueo", "Debilidad de rodillas"],
+    cabeza: ["Cefalea frontal", "Cefalea temporal", "Cefalea occipital", "Cefalea en el vértex", "Mareo / vértigo", "Lumbalgia", "Cervicalgia", "Dolor articular", "Pesadez corporal", "Entumecimiento / hormigueo", "Debilidad de rodillas", "Cansancio / fatiga", "Dolor punzante fijo", "Dolor que empeora con frío o humedad", "Articulación roja, caliente e inflamada"],
     torax: ["Opresión torácica", "Palpitaciones", "Distensión abdominal", "Dolor en hipocondrio", "Dolor epigástrico", "Tos", "Disnea", "Suspiros frecuentes", "Nudo en la garganta"],
     apetito: ["Poco apetito", "Hambre excesiva", "Sabor amargo", "Sabor dulce o pegajoso", "Náuseas", "Vómitos", "Eructos", "Reflujo / acidez", "Pesadez después de comer"],
     sed: ["Sed intensa", "Sin sed", "Prefiere bebidas frías", "Prefiere bebidas calientes", "Boca seca sin ganas de beber", "Boca seca de noche"],
@@ -178,7 +178,42 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     "Estancamiento de Qi", "Estasis de Sangre", "Deficiencia de Qi y Sangre", "Flema", "Síndrome Bi (Viento-Frío-Humedad)", "Síndrome Bi por Calor"];
   const PRINCIPIOS_TRAT = ["Tonificar el Qi", "Nutrir la Sangre", "Nutrir el Yin", "Tonificar el Yang", "Mover el Qi", "Movilizar la Sangre", "Eliminar la Humedad",
     "Transformar la Flema", "Aclarar el Calor", "Calentar y dispersar el Frío", "Expulsar el Viento", "Calmar el Shen", "Someter el Yang de Hígado", "Armonizar Hígado y Bazo",
-    "Fortalecer el Bazo", "Tonificar el Riñón", "Abrir los canales y aliviar el dolor"];
+    "Fortalecer el Bazo", "Tonificar el Riñón", "Abrir los canales y aliviar el dolor", "Digerir los alimentos retenidos"];
+  // Patrones clásicos de MTC para el asistente (orientativo; el diagnóstico lo decide el profesional).
+  // s = síntomas, l = lengua, p = pulso, pr = 8 principios esperados, t = principios de tratamiento, pts = puntos frecuentes en los libros
+  const PATRONES = [
+    { n: "Deficiencia de Qi de Bazo", s: ["Poco apetito", "Heces blandas", "Pesadez después de comer", "Distensión abdominal", "Cansancio / fatiga"], l: ["Pálida", "Hinchada", "Marcas dentales"], p: ["Vacío (Xu)", "Débil (Ruo)"], pr: { vacio: "Vacío" }, t: ["Fortalecer el Bazo", "Tonificar el Qi"], pts: ["ST36", "SP3", "SP6", "BL20", "CV12"] },
+    { n: "Deficiencia de Yang de Bazo", s: ["Manos y pies fríos", "Diarrea", "Alimento sin digerir", "Poco apetito", "Cansancio / fatiga", "Prefiere bebidas calientes"], l: ["Pálida", "Hinchada", "Húmeda"], p: ["Profundo (Chen)", "Lento (Chi)", "Débil (Ruo)"], pr: { frio: "Frío", vacio: "Vacío" }, t: ["Tonificar el Yang", "Fortalecer el Bazo"], pts: ["ST36", "SP3", "BL20", "CV12", "CV6"] },
+    { n: "Humedad invadiendo el Bazo", s: ["Pesadez corporal", "Poco apetito", "Sabor dulce o pegajoso", "Heces blandas", "Distensión abdominal", "Sin sed"], l: ["Gruesa", "Pegajosa / grasosa", "Hinchada"], p: ["Resbaladizo (Hua)", "Blando (Ru)"], pr: { vacio: "Plenitud" }, t: ["Eliminar la Humedad", "Fortalecer el Bazo"], pts: ["SP9", "ST36", "SP6", "CV12", "BL20"] },
+    { n: "Estancamiento de Qi de Hígado", s: ["Distensión abdominal", "Dolor en hipocondrio", "Suspiros frecuentes", "Nudo en la garganta", "Irritabilidad", "Cambios de humor", "Estrés", "Síndrome premenstrual", "Ciclo irregular", "Alterna estreñimiento y diarrea"], l: ["Rosada (normal)"], p: ["De cuerda (Xian)"], pr: { vacio: "Plenitud" }, t: ["Mover el Qi"], pts: ["LR3", "LI4", "PC6", "GB34", "LR14"] },
+    { n: "Ascenso de Yang de Hígado", s: ["Cefalea temporal", "Cefalea en el vértex", "Mareo / vértigo", "Irritabilidad", "Ira", "Acúfenos", "Despertares nocturnos"], l: ["Roja"], p: ["De cuerda (Xian)"], pr: { yin: "Yang" }, t: ["Someter el Yang de Hígado", "Nutrir el Yin"], pts: ["LR3", "GB20", "KI3", "GV20", "LI4"] },
+    { n: "Fuego de Hígado", s: ["Ira", "Irritabilidad", "Cefalea temporal", "Ojos rojos", "Sabor amargo", "Sed intensa", "Estreñimiento", "Orina escasa y oscura", "Acúfenos", "Dificultad para dormirse"], l: ["Roja", "Amarilla", "Seca"], p: ["De cuerda (Xian)", "Rápido (Shu)", "Lleno (Shi)"], pr: { frio: "Calor", vacio: "Plenitud" }, t: ["Aclarar el Calor"], pts: ["LR2", "LR3", "GB20", "LI11", "GB43"] },
+    { n: "Deficiencia de Sangre de Hígado", s: ["Visión borrosa", "Ojos secos", "Moscas volantes", "Entumecimiento / hormigueo", "Sangrado escaso", "Ciclo atrasado", "Mareo / vértigo"], l: ["Pálida", "Delgada"], p: ["Fino (Xi)"], pr: { vacio: "Vacío" }, t: ["Nutrir la Sangre"], pts: ["LR8", "SP6", "ST36", "BL18", "BL17"] },
+    { n: "Humedad-Calor en Hígado y Vesícula Biliar", s: ["Sabor amargo", "Dolor en hipocondrio", "Náuseas", "Orina escasa y oscura", "Leucorrea", "Ardor al orinar"], l: ["Roja", "Amarilla", "Gruesa", "Pegajosa / grasosa"], p: ["Resbaladizo (Hua)", "De cuerda (Xian)", "Rápido (Shu)"], pr: { frio: "Calor", vacio: "Plenitud" }, t: ["Eliminar la Humedad", "Aclarar el Calor"], pts: ["GB34", "LR14", "SP9", "GB24", "LR5"] },
+    { n: "Desarmonía Hígado-Bazo", s: ["Distensión abdominal", "Alterna estreñimiento y diarrea", "Irritabilidad", "Poco apetito", "Heces blandas", "Estrés"], l: [], p: ["De cuerda (Xian)"], pr: {}, t: ["Armonizar Hígado y Bazo"], pts: ["LR13", "LR3", "ST36", "SP6", "CV12"] },
+    { n: "Deficiencia de Yin de Riñón", s: ["Sudor nocturno", "Calor en las 5 palmas", "Fiebre o calor por la tarde", "Boca seca de noche", "Acúfenos", "Lumbalgia", "Debilidad de rodillas", "Mareo / vértigo", "Sofocos", "Despertares nocturnos"], l: ["Roja", "Sin saburra", "Pelada / geográfica", "Fisuras", "Seca"], p: ["Fino (Xi)", "Rápido (Shu)"], pr: { frio: "Calor", vacio: "Vacío" }, t: ["Nutrir el Yin", "Tonificar el Riñón"], pts: ["KI3", "KI6", "SP6", "CV4", "BL23"] },
+    { n: "Deficiencia de Yang de Riñón", s: ["Manos y pies fríos", "Aversión al frío", "Lumbalgia", "Debilidad de rodillas", "Orina abundante y clara", "Nicturia", "Diarrea al amanecer", "Cansancio / fatiga"], l: ["Pálida", "Hinchada", "Húmeda"], p: ["Profundo (Chen)", "Lento (Chi)", "Débil (Ruo)"], pr: { frio: "Frío", vacio: "Vacío" }, t: ["Tonificar el Yang", "Tonificar el Riñón"], pts: ["BL23", "GV4", "KI3", "CV4", "CV6"] },
+    { n: "Riñón no recibe el Qi", s: ["Disnea", "Tos", "Sudor espontáneo", "Lumbalgia", "Orina abundante y clara"], l: ["Pálida"], p: ["Profundo (Chen)", "Débil (Ruo)"], pr: { vacio: "Vacío" }, t: ["Tonificar el Riñón", "Tonificar el Qi"], pts: ["KI3", "BL23", "CV17", "LU9", "CV6"] },
+    { n: "Corazón y Riñón no comunicados", s: ["Dificultad para dormirse", "Despertares nocturnos", "Palpitaciones", "Sueños abundantes", "Sudor nocturno", "Acúfenos", "Lumbalgia", "Ansiedad"], l: ["Roja", "Sin saburra"], p: ["Fino (Xi)", "Rápido (Shu)"], pr: { frio: "Calor", vacio: "Vacío" }, t: ["Nutrir el Yin", "Calmar el Shen"], pts: ["HT7", "KI3", "KI6", "PC6", "BL15"] },
+    { n: "Deficiencia de Qi de Pulmón", s: ["Disnea", "Tos", "Sudor espontáneo", "Cansancio / fatiga", "Tristeza"], l: ["Pálida"], p: ["Vacío (Xu)", "Débil (Ruo)"], pr: { vacio: "Vacío" }, t: ["Tonificar el Qi"], pts: ["LU9", "ST36", "BL13", "CV17", "CV6"] },
+    { n: "Deficiencia de Yin de Pulmón", s: ["Tos", "Boca seca de noche", "Sudor nocturno", "Fiebre o calor por la tarde", "Calor en las 5 palmas"], l: ["Roja", "Sin saburra", "Seca"], p: ["Fino (Xi)", "Rápido (Shu)"], pr: { frio: "Calor", vacio: "Vacío" }, t: ["Nutrir el Yin"], pts: ["LU7", "KI6", "LU5", "BL13", "SP6"] },
+    { n: "Flema-Humedad en Pulmón", s: ["Tos", "Opresión torácica", "Disnea", "Pesadez corporal"], l: ["Blanca", "Gruesa", "Pegajosa / grasosa"], p: ["Resbaladizo (Hua)"], pr: { vacio: "Plenitud" }, t: ["Transformar la Flema"], pts: ["ST40", "LU5", "CV12", "CV17", "LU7"] },
+    { n: "Invasión de Viento-Frío", s: ["Aversión al frío", "Escalofríos y fiebre alternantes", "Sin sudor", "Cefalea occipital", "Cervicalgia", "Congestión nasal", "Tos"], l: ["Blanca", "Fina"], p: ["Flotante (Fu)", "Tenso (Jin)"], pr: { ext: "Exterior", frio: "Frío" }, t: ["Expulsar el Viento", "Calentar y dispersar el Frío"], pts: ["LU7", "LI4", "GB20", "BL12", "GV16"] },
+    { n: "Invasión de Viento-Calor", s: ["Fiebre", "Sed intensa", "Sudor abundante", "Congestión nasal", "Tos", "Cefalea frontal"], l: ["Roja", "Amarilla", "Fina"], p: ["Flotante (Fu)", "Rápido (Shu)"], pr: { ext: "Exterior", frio: "Calor" }, t: ["Expulsar el Viento", "Aclarar el Calor"], pts: ["LI4", "LI11", "GV14", "TE5", "LU11"] },
+    { n: "Deficiencia de Sangre de Corazón", s: ["Palpitaciones", "Dificultad para dormirse", "Sueños abundantes", "Ansiedad", "Mareo / vértigo", "Cansancio / fatiga"], l: ["Pálida", "Delgada"], p: ["Fino (Xi)", "Débil (Ruo)"], pr: { vacio: "Vacío" }, t: ["Nutrir la Sangre", "Calmar el Shen"], pts: ["HT7", "PC6", "BL15", "BL17", "SP6"] },
+    { n: "Deficiencia de Yin de Corazón", s: ["Palpitaciones", "Dificultad para dormirse", "Despertares nocturnos", "Sudor nocturno", "Ansiedad", "Calor en las 5 palmas", "Boca seca de noche"], l: ["Roja", "Sin saburra"], p: ["Fino (Xi)", "Rápido (Shu)"], pr: { frio: "Calor", vacio: "Vacío" }, t: ["Nutrir el Yin", "Calmar el Shen"], pts: ["HT7", "HT6", "KI6", "PC6", "SP6"] },
+    { n: "Fuego de Corazón", s: ["Palpitaciones", "Dificultad para dormirse", "Sed intensa", "Sabor amargo", "Ardor al orinar", "Ansiedad", "Irritabilidad"], l: ["Roja", "Amarilla"], p: ["Rápido (Shu)", "Desbordante (Hong)"], pr: { frio: "Calor", vacio: "Plenitud" }, t: ["Aclarar el Calor", "Calmar el Shen"], pts: ["HT8", "HT7", "PC7", "SP6", "LI11"] },
+    { n: "Estasis de Sangre de Corazón", s: ["Opresión torácica", "Palpitaciones", "Dolor punzante fijo"], l: ["Púrpura"], p: ["Rugoso (Se)", "Anudado (Jie)"], pr: { vacio: "Plenitud" }, t: ["Movilizar la Sangre"], pts: ["PC6", "HT7", "CV17", "BL17", "PC4"] },
+    { n: "Deficiencia de Yin de Estómago", s: ["Boca seca sin ganas de beber", "Poco apetito", "Dolor epigástrico", "Estreñimiento", "Heces secas"], l: ["Roja", "Sin saburra", "Fisuras"], p: ["Fino (Xi)", "Rápido (Shu)"], pr: { frio: "Calor", vacio: "Vacío" }, t: ["Nutrir el Yin"], pts: ["CV12", "ST36", "SP6", "KI3", "PC6"] },
+    { n: "Fuego de Estómago", s: ["Hambre excesiva", "Sed intensa", "Prefiere bebidas frías", "Dolor epigástrico", "Reflujo / acidez", "Estreñimiento", "Sabor amargo"], l: ["Roja", "Amarilla", "Seca"], p: ["Rápido (Shu)", "Lleno (Shi)"], pr: { frio: "Calor", vacio: "Plenitud" }, t: ["Aclarar el Calor"], pts: ["ST44", "ST21", "CV12", "LI4", "LI11"] },
+    { n: "Retención de alimentos", s: ["Pesadez después de comer", "Eructos", "Reflujo / acidez", "Náuseas", "Vómitos", "Distensión abdominal"], l: ["Gruesa"], p: ["Resbaladizo (Hua)", "Lleno (Shi)"], pr: { vacio: "Plenitud" }, t: ["Digerir los alimentos retenidos"], pts: ["CV10", "ST21", "ST44", "ST36", "PC6"] },
+    { n: "Humedad-Calor en Vejiga", s: ["Ardor al orinar", "Micción frecuente", "Orina escasa y oscura", "Fiebre"], l: ["Amarilla", "Gruesa", "Pegajosa / grasosa"], p: ["Resbaladizo (Hua)", "Rápido (Shu)"], pr: { frio: "Calor", vacio: "Plenitud" }, t: ["Eliminar la Humedad", "Aclarar el Calor"], pts: ["CV3", "SP9", "SP6", "BL28", "BL22"] },
+    { n: "Estasis de Sangre", s: ["Dolor punzante fijo", "Coágulos", "Dismenorrea", "Amenorrea"], l: ["Púrpura"], p: ["Rugoso (Se)"], pr: { vacio: "Plenitud" }, t: ["Movilizar la Sangre"], pts: ["SP10", "BL17", "SP6", "LI4", "LR3"] },
+    { n: "Deficiencia de Qi y Sangre", s: ["Cansancio / fatiga", "Mareo / vértigo", "Palpitaciones", "Visión borrosa", "Sangrado escaso", "Ciclo atrasado", "Sudor espontáneo"], l: ["Pálida"], p: ["Fino (Xi)", "Débil (Ruo)", "Vacío (Xu)"], pr: { vacio: "Vacío" }, t: ["Tonificar el Qi", "Nutrir la Sangre"], pts: ["ST36", "SP6", "CV4", "BL20", "BL17"] },
+    { n: "Síndrome Bi (Viento-Frío-Humedad)", s: ["Dolor articular", "Pesadez corporal", "Entumecimiento / hormigueo", "Dolor que empeora con frío o humedad"], l: ["Blanca"], p: ["Tenso (Jin)", "Lento (Chi)"], pr: { frio: "Frío" }, t: ["Abrir los canales y aliviar el dolor", "Expulsar el Viento", "Eliminar la Humedad"], pts: ["GB34", "SP9", "ST36", "LI4"] },
+    { n: "Síndrome Bi por Calor", s: ["Dolor articular", "Articulación roja, caliente e inflamada", "Fiebre", "Sed intensa"], l: ["Roja", "Amarilla"], p: ["Rápido (Shu)", "Resbaladizo (Hua)"], pr: { frio: "Calor" }, t: ["Aclarar el Calor", "Abrir los canales y aliviar el dolor"], pts: ["LI11", "LI4", "GV14", "SP9"] }
+  ];
+  const OPUESTO = { "Vacío": "Plenitud", "Plenitud": "Vacío", "Frío": "Calor", "Calor": "Frío", "Interior": "Exterior", "Exterior": "Interior", "Yin": "Yang", "Yang": "Yin" };
   const LENGUA = {
     color: ["Pálida", "Rosada (normal)", "Roja", "Roja oscura / carmesí", "Púrpura", "Azulada"],
     forma: ["Hinchada", "Delgada", "Marcas dentales", "Fisuras", "Puntos rojos", "Desviada", "Temblorosa", "Rígida"],
@@ -276,7 +311,8 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
   }
   function chipsSel(opciones, sel) {            // chips de selección múltiple sobre un Set
     return el("div", { class: "chips" }, opciones.map(o => {
-      const b = el("button", { type: "button", class: "chip" + (sel.has(o) ? " on" : ""), "aria-pressed": sel.has(o) }, o);
+      const b = el("button", { type: "button", class: "chip" + (sel.has(o) ? " on" : ""), "aria-pressed": sel.has(o), "data-op": o }, o);
+      sel.botones = sel.botones || {}; sel.botones[o] = b;
       b.addEventListener("click", () => { sel.has(o) ? sel.delete(o) : sel.add(o); b.classList.toggle("on"); b.setAttribute("aria-pressed", sel.has(o)); });
       return b;
     }));
@@ -325,6 +361,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
   }
 
   async function pantallaPaciente(id) {
+    await cargarPuntos;
     const nuevo = id === "nuevo";
     const p = nuevo ? { id: uid(), creado: Date.now(), historia: {} } : await DB.get("pacientes", id);
     if (!p) { location.hash = "#pacientes"; return; }
@@ -366,9 +403,63 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       for (const k in LENGUA) h.lengua[k] = [...lenguaSel[k]];
       h.lengua.nota = f.lenguaNota.value; h.lengua.fotos = fotosLengua;
       h.pulso = { tipos: [...pulsoSel], izq: f.pulsoIzq.value, der: f.pulsoDer.value };
-      h.principios = principiosSel;
+      h.principios = principiosSel; h.descartados = [...descartados];
       try { await DB.poner("pacientes", p); msg.className = "msg ok"; msg.textContent = "Guardado ✓"; if (nuevo) history.replaceState(null, "", "#paciente/" + p.id); titulo(p.apellido + ", " + p.nombre, true); }
       catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar. Revise el espacio libre del celular."; }
+    }
+    // ---------- asistente de diagnóstico
+    const descartados = new Set(h.descartados || []);
+    const asist = el("div", { style: "display:grid;gap:10px" });
+    function donde(sig) {
+      for (const [k] of INTERROGATORIO) if ((SINTOMAS[k] || []).includes(sig)) return { tipo: "s", k };
+      for (const k in LENGUA) if (LENGUA[k].includes(sig)) return { tipo: "l", k };
+      if (PULSOS.includes(sig)) return { tipo: "p" };
+      return null;
+    }
+    function tiene(sig) {
+      const d = donde(sig); if (!d) return false;
+      if (d.tipo === "s") return interr[d.k].value.includes(sig);
+      if (d.tipo === "l") return lenguaSel[d.k].has(sig);
+      return pulsoSel.has(sig);
+    }
+    function marcar(sig) {
+      const d = donde(sig); if (!d) return;
+      if (d.tipo === "s") { const ta = interr[d.k]; if (!ta.value.includes(sig)) { ta.value = ta.value.trim() ? ta.value.trim().replace(/[,;]$/, "") + ", " + sig : sig; ta.dispatchEvent(new Event("input")); } }
+      else { const set = d.tipo === "l" ? lenguaSel[d.k] : pulsoSel; set.add(sig); const b = set.botones && set.botones[sig]; if (b) { b.classList.add("on"); b.setAttribute("aria-pressed", "true"); } }
+    }
+    function analizar() {
+      asist.textContent = "";
+      const res = PATRONES.map(pt => {
+        const signos = [...pt.s, ...pt.l, ...pt.p];
+        const si = signos.filter(tiene), no = signos.filter(x => descartados.has(x) && !tiene(x));
+        let puntaje = si.length - 0.5 * no.length;
+        for (const [k, v] of Object.entries(pt.pr)) { if (principiosSel[k] === v) puntaje += 1; else if (principiosSel[k] === OPUESTO[v]) puntaje -= 1.5; }
+        const faltan = signos.filter(x => !tiene(x) && !descartados.has(x));
+        return { pt, si, no, faltan, puntaje, pct: Math.max(0, Math.round(100 * si.length / signos.length)) };
+      }).filter(r => r.si.length > 0).sort((a, b) => b.puntaje - a.puntaje || b.pct - a.pct).slice(0, 5);
+      if (!res.length) { asist.append(el("p", { class: "vacio" }, "Marque síntomas del interrogatorio, la lengua y el pulso: acá aparecerán los síndromes posibles y las preguntas para confirmarlos.")); return; }
+      res.forEach((r, i) => {
+        const preguntas = el("div", { style: "display:grid;gap:6px" }, r.faltan.slice(0, 4).map(sig => {
+          const d = donde(sig), quien = d.tipo === "s" ? "¿Tiene «" + sig + "»?" : d.tipo === "l" ? "¿Lengua: «" + sig + "»?" : "¿Pulso «" + sig + "»?";
+          return el("div", { class: "fila-top" }, el("span", { style: "flex:1;min-width:160px" }, quien),
+            el("button", { type: "button", onclick: () => { descartados.delete(sig); marcar(sig); analizar(); } }, "Sí"),
+            el("button", { type: "button", onclick: () => { descartados.add(sig); analizar(); } }, "No"));
+        }));
+        asist.append(el("div", { class: "neuro" },
+          el("div", { class: "fila-top" }, el("strong", { style: "flex:1" }, (i + 1) + ". " + r.pt.n), el("span", { class: "marca" }, r.pct + " %")),
+          el("div", { class: "nota" }, "Coincide: " + r.si.join(", ")),
+          r.no.length ? el("div", { class: "nota" }, "Descartado: " + r.no.join(", ")) : null,
+          r.faltan.length ? el("div", null, el("h3", null, "Para confirmar"), preguntas) : null,
+          el("div", { class: "nota" }, "Tratamiento: " + r.pt.t.join(", ") + " · Puntos frecuentes: " + r.pt.pts.map(nombrePunto).join(", ")),
+          el("div", null, el("button", { type: "button", class: "prim", onclick: () => {
+            if (!f.sindrome.value.includes(r.pt.n)) f.sindrome.value = f.sindrome.value.trim() ? f.sindrome.value.trim() + ", " + r.pt.n : r.pt.n;
+            for (const t of r.pt.t) if (!f.trat.value.includes(t)) f.trat.value = f.trat.value.trim() ? f.trat.value.trim() + ", " + t : t;
+            h.puntosSugeridos = [...new Set([...(h.puntosSugeridos || []), ...r.pt.pts])];
+            f.sindrome.dispatchEvent(new Event("input")); f.trat.dispatchEvent(new Event("input"));
+            msg.className = "msg ok"; msg.textContent = "Diagnóstico agregado. Revíselo y toque «Guardar paciente».";
+            f.sindrome.scrollIntoView({ behavior: "smooth", block: "center" });
+          } }, "Usar este diagnóstico"))));
+      });
     }
     const accBorrar = el("span", { class: "acciones" });
     accBorrar.append(el("button", { type: "button", class: "peligro", onclick: () => confirmarEn(accBorrar, "¿Eliminar paciente y todas sus sesiones?", async () => {
@@ -384,18 +475,22 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       el("div", { class: "panel" }, el("h2", null, "Historia clínica"),
         campo("Motivo de consulta", f.motivo), campo("Antecedentes", f.antec),
         el("div", { class: "grid2" }, campo("Medicación", f.medic), campo("Alergias", f.alerg)),
-        el("details", null, el("summary", null, "Interrogatorio (Wen)"), el("p", { class: "nota" }, "Toque los síntomas para agregarlos o quitarlos; también puede escribir."), el("div", { style: "display:grid;gap:12px" }, INTERROGATORIO.map(([k, t]) => el("div", null, campo(t, interr[k]), ayudas(interr[k], SINTOMAS[k] || [])))))),
+        el("details", null, el("summary", null, "Interrogatorio (Wen)"), el("p", { class: "nota" }, "Toque los síntomas para agregarlos o quitarlos; también puede escribir."), el("div", { style: "display:grid;gap:12px" }, INTERROGATORIO.map(([k, t]) => el("div", null, campo(t, interr[k]), ayudas(interr[k], SINTOMAS[k] || []))))),
         el("details", null, el("summary", null, "Lengua"),
           Object.entries({ color: "Color del cuerpo", forma: "Forma", saburra: "Saburra", humedad: "Humedad" }).map(([k, t]) => el("div", null, el("h3", null, t), chipsSel(LENGUA[k], lenguaSel[k]))),
           campo("Observaciones", f.lenguaNota), el("h3", null, "Fotos de la lengua"), galeria(fotosLengua)),
         el("details", null, el("summary", null, "Pulso"), chipsSel(PULSOS, pulsoSel),
           el("div", { class: "grid2", style: "margin-top:8px" }, campo("Izquierda (cun · guan · chi)", f.pulsoIzq), campo("Derecha (cun · guan · chi)", f.pulsoDer))),
         el("details", null, el("summary", null, "Ocho principios"), principios),
+        el("div", { class: "panel", style: "background:var(--jade-2)" }, el("div", { class: "fila-top" }, el("h2", { style: "flex:1" }, "Asistente de diagnóstico"), el("button", { type: "button", class: "prim", onclick: analizar }, "Analizar")),
+          el("p", { class: "nota" }, "Orientativo, según los patrones clásicos de MTC. Responda las preguntas para afinar; el diagnóstico lo decide usted."), asist),
         el("div", null, campo("Síndrome / diagnóstico MTC", f.sindrome), el("details", null, el("summary", null, "Síndromes frecuentes"), ayudas(f.sindrome, SINDROMES))),
         el("div", null, campo("Principio de tratamiento", f.trat), el("details", null, el("summary", null, "Principios frecuentes"), ayudas(f.trat, PRINCIPIOS_TRAT))),
         campo("Notas", f.notas)),
       el("div", { class: "panel" }, el("div", { class: "acciones" }, el("button", { type: "button", class: "prim", onclick: guardar }, "Guardar paciente"), msg), nuevo ? null : accBorrar)
     );
+    analizar();
+    for (const k in interr) interr[k].addEventListener("change", analizar);
     if (nuevo) sesiones.append(el("p", { class: "vacio" }, "Guarde el paciente para agregar sesiones."));
     else {
       const ss = (await DB.sesionesDe(p.id)).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
