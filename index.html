@@ -30,6 +30,7 @@
   --jade: #5cc0a6; --jade-2: #1d2e29; --oro: #e2b45a; --rojo: #ff6b5c; --ok: #5bd08d; color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 .barra { position: sticky; top: 0; z-index: 10; background: var(--jade); color: #fff;
@@ -1405,6 +1406,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     const barra = el("div", { class: "progreso" }, el("span"));
     const contador = el("span", { class: "contador" });
     const btnAnt = el("button", { type: "button" }, "‹ Anterior"), btnSig = el("button", { type: "button", class: "prim" }, "Siguiente ›");
+    const navBar = el("div", { class: "panel guardar-fijo acciones nav-bg" }, btnAnt, btnSig);
     btnAnt.addEventListener("click", () => { if (paso > 0) { paso--; dibujar(); } else history.back(); });
     btnSig.addEventListener("click", () => { paso++; dibujar(); });
     function dibujar() {
@@ -1417,10 +1419,10 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
         ...ops.map(([t], i) => { const b = el("button", { type: "button", class: "opcion" + (resp[paso] === i ? " on" : ""), "aria-pressed": resp[paso] === i }, el("span", { class: "radio" }), t);
           b.addEventListener("click", () => { resp[paso] = i; paso++; dibujar(); }); return b; }));
       btnSig.textContent = paso === BAGANG.length - 1 ? "Ver resultado ›" : (resp[paso] == null ? "Saltar ›" : "Siguiente ›");
-      btnSig.hidden = false;
+      navBar.hidden = false;
     }
     function resultado() {
-      contador.textContent = "Resultado"; btnSig.hidden = true;
+      contador.textContent = "Resultado"; navBar.hidden = true;
       const r = calcularBagang(resp), contestadas = resp.filter(x => x != null).length;
       const eje = ([k, a, b]) => { const v = r.pct[k], fuerza = Math.abs(v) < 15 ? "equilibrado" : Math.abs(v) < 45 ? "leve" : "marcado";
         return el("div", { class: "eje" }, el("div", { class: "eje-tit" }, el("span", null, a), el("b", null, Math.abs(v) < 15 ? "Equilibrio" : (v < 0 ? a : b) + " " + fuerza), el("span", null, b)),
@@ -1443,7 +1445,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
           el("button", { type: "button", onclick: () => { paso = 0; dibujar(); } }, "Revisar respuestas"), msg),
         el("p", { class: "nota" }, "Orientativo: los ocho principios ordenan la información, no reemplazan el diagnóstico."));
     }
-    vista.append(el("div", { class: "fila-top" }, barra, contador), caja, el("div", { class: "panel guardar-fijo acciones nav-bg" }, btnAnt, btnSig));
+    vista.append(el("div", { class: "fila-top" }, barra, contador), caja, navBar);
     dibujar();
   }
 
@@ -1483,6 +1485,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     let paso = 0;
     const caja = el("div", { style: "display:grid;gap:12px" }), barra = el("div", { class: "progreso" }, el("span")), contador = el("span", { class: "contador" });
     const btnAnt = el("button", { type: "button" }, "‹ Anterior"), btnSig = el("button", { type: "button", class: "prim" }, "Siguiente ›");
+    const navBar = el("div", { class: "panel guardar-fijo acciones nav-bg" }, btnAnt, btnSig);
     btnAnt.addEventListener("click", () => { if (paso > 0) { paso--; dibujar(); } else history.back(); });
     btnSig.addEventListener("click", () => { paso++; dibujar(); });
     function dibujar() {
@@ -1497,10 +1500,10 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
             el("span", { class: "radio" }), colores && i >= 0 ? el("span", { class: "muestra", style: "background:" + colores[i] }) : null, t);
           b.addEventListener("click", () => { resp[paso] = i; paso++; dibujar(); }); return b; }));
       btnSig.textContent = paso === CINCO.length - 1 ? "Ver resultado ›" : (resp[paso] == null ? "Saltar ›" : "Siguiente ›");
-      btnSig.hidden = false;
+      navBar.hidden = false;
     }
     function resultado() {
-      contador.textContent = "Resultado"; btnSig.hidden = true;
+      contador.textContent = "Resultado"; navBar.hidden = true;
       const pts = Object.fromEntries(ELEM5.map(e => [e, 0]));
       resp.forEach(r => { if (r != null && r >= 0) pts[ELEM5[r]]++; });
       const orden = ELEM5.slice().sort((a, b) => pts[b] - pts[a]), maxi = Math.max(1, pts[orden[0]]);
@@ -1535,7 +1538,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
           el("button", { type: "button", onclick: () => { paso = 0; dibujar(); } }, "Revisar respuestas"), msg),
         el("p", { class: "nota" }, "Orientativo: las correspondencias de los 5 elementos ayudan a ordenar la información, no reemplazan el diagnóstico."));
     }
-    vista.append(el("div", { class: "fila-top" }, barra, contador), caja, el("div", { class: "panel guardar-fijo acciones nav-bg" }, btnAnt, btnSig));
+    vista.append(el("div", { class: "fila-top" }, barra, contador), caja, navBar);
     dibujar();
   }
 
@@ -1686,7 +1689,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     const W = () => Math.max(1, lienzo.clientWidth), H = () => Math.max(1, lienzo.clientHeight);
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.setSize(W(), H());
-    lienzo.textContent = ""; lienzo.append(renderer.domElement, etiqueta);
+    lienzo.textContent = ""; lienzo.append(renderer.domElement);
     const escena = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(35, W() / H(), 10, 12000);
     escena.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.0));
@@ -1738,6 +1741,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     }
     const etiqueta = el("button", { type: "button", class: "etq3d", hidden: true });
     etiqueta.addEventListener("click", () => abrirMenu());
+    lienzo.append(etiqueta);
     function mostrarInfo(c, nota) {
       const d = datos(c); info.textContent = ""; if (!d) { etiqueta.hidden = true; return; }
       etiqueta.textContent = "";
