@@ -106,13 +106,23 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 .ref { border-left: 4px solid var(--jade); background: var(--jade-2); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
 .ref b { color: var(--jade); }
 .aviso { color: var(--rojo); }
+.preg { display: flex; justify-content: space-between; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.preg > span { flex: 1; min-width: 170px; }
+.preg.col { display: grid; justify-content: stretch; }
+.preg.al > span::before { content: "⚠ "; color: var(--rojo); }
+.sn button { min-width: 52px; justify-content: center; padding: 9px 10px; }
+.sn button.si.on { background: var(--jade); color: #fff; }
+.sn button.no.on { background: var(--ink); color: var(--panel); }
+.sn button.ns.on { background: var(--oro); color: #fff; }
+.alerta { border: 1px solid var(--rojo); border-left-width: 4px; border-radius: 10px; padding: 10px 12px; color: var(--rojo); background: var(--panel); font-weight: 600; }
+.guardar-fijo { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 -4px 14px rgb(0 0 0 / 0.08); }
 </style>
 </head>
 <body>
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v2</small>
+  <small>v3</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -354,7 +364,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     const buscar = el("input", { type: "search", placeholder: "Buscar paciente", "aria-label": "Buscar paciente" });
     const lista = el("div", { class: "lista" });
     vista.append(el("div", { class: "panel" },
-      el("div", { class: "fila-top" }, buscar, el("button", { type: "button", class: "prim", onclick: () => location.hash = "#paciente/nuevo" }, "+ Nuevo paciente")),
+      el("div", { class: "fila-top" }, buscar, el("button", { type: "button", class: "prim", onclick: () => location.hash = "#consulta/nuevo" }, "+ Primera consulta"), el("button", { type: "button", onclick: () => location.hash = "#paciente/nuevo" }, "+ Ficha rápida")),
       lista));
     const [pacs, ses] = await Promise.all([DB.todos("pacientes"), DB.todos("sesiones")]);
     const ultima = {}, cuenta = {};
@@ -362,7 +372,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     const dibujar = () => {
       const q = buscar.value.trim().toLowerCase(); lista.textContent = "";
       const l = pacs.filter(p => !q || (p.nombre + " " + p.apellido).toLowerCase().includes(q)).sort((a, b) => (a.apellido + a.nombre).localeCompare(b.apellido + b.nombre));
-      if (!l.length) { lista.append(el("p", { class: "vacio" }, pacs.length ? "No hay pacientes con ese nombre." : "Todavía no hay pacientes. Toque «+ Nuevo paciente».")); return; }
+      if (!l.length) { lista.append(el("p", { class: "vacio" }, pacs.length ? "No hay pacientes con ese nombre." : "Todavía no hay pacientes. Toque «+ Primera consulta».")); return; }
       for (const p of l) lista.append(el("a", { class: "item", href: "#paciente/" + p.id },
         el("div", null, el("div", { class: "t" }, p.apellido + ", " + p.nombre),
           el("div", { class: "s" }, (cuenta[p.id] || 0) + " sesiones" + (ultima[p.id] ? " · última " + fechaTxt(ultima[p.id]) : ""))), el("span", { "aria-hidden": "true" }, "›")));
@@ -479,6 +489,8 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 
     const sesiones = el("div", { class: "lista" });
     vista.append(
+      (h.alertas || []).length ? el("div", { class: "alerta" }, "⚠ Precauciones: " + h.alertas.join(", ")) : null,
+      nuevo ? null : el("div", { class: "acciones" }, el("button", { type: "button", onclick: () => location.hash = "#consulta/" + p.id }, h.consulta ? "Ver / editar cuestionario de primera consulta" : "Hacer cuestionario de primera consulta")),
       el("div", { class: "panel" }, el("h2", null, "Datos"),
         el("div", { class: "grid2" }, campo("Nombre", f.nombre), campo("Apellido", f.apellido), campo("Fecha de nacimiento", f.nac), campo("Teléfono", f.tel), campo("Ocupación", f.ocup))),
       el("div", { class: "panel" }, el("div", { class: "fila-top" }, el("h2", { style: "flex:1" }, "Sesiones"), el("button", { type: "button", class: "prim", onclick: async () => { await guardar(); if (msg.classList.contains("ok")) location.hash = "#sesion/nueva/" + p.id; } }, "+ Nueva sesión")), sesiones),
@@ -674,7 +686,26 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
         el("span", { "aria-hidden": "true" }, "›")));
     };
     buscar.addEventListener("input", dibujar);
-    vista.append(el("div", { class: "panel" }, el("div", { class: "fila-top" }, buscar, el("button", { type: "button", class: "prim", onclick: () => location.hash = "#item/nuevo" }, "+ Nuevo")), chips, lista),
+    const modulo = el("input", { type: "text", placeholder: "Módulo o tema (opcional)", "aria-label": "Módulo o tema de los PDF" });
+    const msgPdf = el("span", { class: "msg", role: "status" });
+    const idPdf = "p" + uid();
+    const entradaPdf = el("input", { id: idPdf, type: "file", multiple: true, accept: "application/pdf,.pdf", onchange: async ev => {
+      const fs = [...(ev.target.files || [])]; let n = 0;
+      msgPdf.className = "msg"; msgPdf.textContent = "Guardando " + fs.length + " archivo(s)…";
+      for (const f of fs) {
+        if (f.size > 200 * 1048576) continue;
+        const it = { id: uid(), creado: Date.now(), editado: Date.now(), titulo: f.name.replace(/\.pdf$/i, ""), categoria: "Curso",
+          etiquetas: modulo.value.trim(), texto: "", adjuntos: [{ nombre: f.name, tipo: f.type || "application/pdf", datos: f }] };
+        try { await DB.poner("biblioteca", it); items.push(it); n++; } catch (e) { msgPdf.className = "msg mal"; msgPdf.textContent = "No hay espacio para " + f.name; break; }
+      }
+      ev.target.value = "";
+      if (n) { msgPdf.className = "msg ok"; msgPdf.textContent = n + " PDF guardado(s) en «Curso» ✓"; }
+      dibujar();
+    } });
+    vista.append(el("div", { class: "panel" }, el("h2", null, "Subir PDF del curso"),
+        el("p", { class: "nota" }, "Elegí uno o varios PDF a la vez. Cada uno queda como un apunte en la categoría «Curso»; después podés abrirlo, agregarle notas o etiquetas."),
+        el("div", { class: "fila-top" }, modulo, el("label", { class: "boton prim", for: idPdf }, "Elegir PDF", entradaPdf)), msgPdf),
+      el("div", { class: "panel" }, el("div", { class: "fila-top" }, buscar, el("button", { type: "button", class: "prim", onclick: () => location.hash = "#item/nuevo" }, "+ Nuevo")), chips, lista),
       el("p", { class: "nota" }, "Todo lo que cargás acá queda solo en este celular, para tu uso personal."));
     dibujar();
   }
@@ -775,14 +806,221 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     );
   }
 
+  // ================= primera consulta (cuestionario para hablar con el paciente; nada es obligatorio salvo nombre y apellido)
+  // Tipos: sn = Sí / No / No sabe (se marca); tx = texto; op = opciones para marcar (varias); eva = 0 a 10.
+  // sig = síntoma del interrogatorio (lo usa el asistente de diagnóstico); al = precaución (aparece en rojo en la ficha).
+  const sn = (q, sig, al) => ({ t: "sn", q, sig, al });
+  const CONSULTA = [
+    { id: "motivo", titulo: "Motivo de consulta", preg: [
+      { t: "tx", id: "que", q: "¿Qué lo trae a la consulta?" },
+      { t: "tx", id: "desde", q: "¿Desde cuándo?" },
+      { t: "tx", id: "como", q: "¿Cómo empezó?" },
+      { t: "op", id: "mejora", q: "¿Qué lo mejora?", op: ["Calor", "Frío", "Reposo", "Movimiento", "Masaje / presión", "Comer", "Dormir", "Nada"] },
+      { t: "op", id: "empeora", q: "¿Qué lo empeora?", op: ["Frío", "Calor", "Humedad", "Reposo", "Movimiento", "Estrés", "Comer", "De noche", "A la mañana", "Cambios de clima"] },
+      { t: "eva", id: "eva", q: "Del 0 al 10, ¿cuánto le molesta hoy?" }] },
+    { id: "antec", titulo: "Antecedentes y precauciones", preg: [
+      { t: "tx", id: "enf", q: "Enfermedades, cirugías o accidentes importantes" },
+      { t: "tx", id: "fam", q: "Enfermedades en la familia" },
+      { t: "tx", id: "medic", q: "¿Qué medicamentos toma?" },
+      { t: "tx", id: "alerg", q: "¿Tiene alergias? ¿A qué?" },
+      sn("¿Toma anticoagulantes o algo para la sangre?", null, "Anticoagulantes"),
+      sn("¿Sangra fácil o tiene problemas de coagulación?", null, "Problemas de coagulación"),
+      sn("¿Está embarazada o puede estarlo?", null, "Embarazo"),
+      sn("¿Tiene marcapasos u otro implante eléctrico?", null, "Marcapasos / implante eléctrico"),
+      sn("¿Tiene diabetes?", null, "Diabetes"),
+      sn("¿Tiene presión alta?", null, "Hipertensión"),
+      sn("¿Tiene epilepsia o tuvo convulsiones?", null, "Epilepsia"),
+      sn("¿Tiene o tuvo cáncer?", null, "Cáncer"),
+      sn("¿Tiene alguna infección o herida en la piel?", null, "Infección o herida en la piel"),
+      sn("¿Se desmayó alguna vez con agujas o sangre?", null, "Desmayos con agujas"),
+      sn("¿Tiene miedo a las agujas?", null, "Miedo a las agujas"),
+      Object.assign(sn("¿Hizo acupuntura antes?"), { id: "acup" })] },
+    { id: "frio", titulo: "Frío y calor", preg: [
+      sn("¿Es friolento? ¿Le molesta mucho el frío?", "Aversión al frío"), sn("¿Tiene fiebre?", "Fiebre"),
+      sn("¿Tiene manos y pies fríos?", "Manos y pies fríos"), sn("¿Siente calor en palmas, plantas o pecho?", "Calor en las 5 palmas"),
+      sn("¿Siente calor o fiebre por la tarde?", "Fiebre o calor por la tarde"), sn("¿Es caluroso? ¿Siente calor seguido?", "Sensación de calor"),
+      sn("¿Tiene escalofríos y fiebre que se alternan?", "Escalofríos y fiebre alternantes")] },
+    { id: "sudor", titulo: "Sudoración", preg: [
+      sn("¿Suda sin hacer esfuerzo?", "Sudor espontáneo"), sn("¿Suda de noche, mientras duerme?", "Sudor nocturno"),
+      sn("¿Casi nunca suda?", "Sin sudor"), sn("¿Le suda mucho la cabeza?", "Sudor en la cabeza"),
+      sn("¿Le sudan las manos y los pies?", "Sudor en manos y pies"), sn("¿Suda mucho en general?", "Sudor abundante")] },
+    { id: "cabeza", titulo: "Cabeza, cuerpo y dolor", preg: [
+      sn("¿Le duele la cabeza en la frente?", "Cefalea frontal"), sn("¿Le duele la cabeza a los costados (sienes)?", "Cefalea temporal"),
+      sn("¿Le duele la nuca?", "Cefalea occipital"), sn("¿Le duele arriba de la cabeza?", "Cefalea en el vértex"),
+      sn("¿Tiene mareos o vértigo?", "Mareo / vértigo"), sn("¿Le duele la cintura (zona lumbar)?", "Lumbalgia"),
+      sn("¿Le duele el cuello?", "Cervicalgia"), sn("¿Le duelen las articulaciones?", "Dolor articular"),
+      sn("¿Siente el cuerpo pesado?", "Pesadez corporal"), sn("¿Tiene adormecimiento u hormigueo?", "Entumecimiento / hormigueo"),
+      sn("¿Siente las rodillas débiles?", "Debilidad de rodillas"), sn("¿Se cansa fácilmente?", "Cansancio / fatiga"),
+      sn("¿El dolor es punzante y siempre en el mismo lugar?", "Dolor punzante fijo"),
+      sn("¿El dolor empeora con frío o humedad?", "Dolor que empeora con frío o humedad"),
+      sn("¿Alguna articulación está roja, caliente e hinchada?", "Articulación roja, caliente e inflamada")] },
+    { id: "torax", titulo: "Pecho y abdomen", preg: [
+      sn("¿Siente opresión en el pecho?", "Opresión torácica"), sn("¿Tiene palpitaciones?", "Palpitaciones"),
+      sn("¿Se le hincha la panza?", "Distensión abdominal"), sn("¿Le duele debajo de las costillas?", "Dolor en hipocondrio"),
+      sn("¿Le duele la boca del estómago?", "Dolor epigástrico"), sn("¿Tiene tos?", "Tos"), sn("¿Le falta el aire?", "Disnea"),
+      sn("¿Suspira seguido?", "Suspiros frecuentes"), sn("¿Siente un nudo en la garganta?", "Nudo en la garganta")] },
+    { id: "apetito", titulo: "Apetito y sabores", preg: [
+      sn("¿Tiene poco apetito?", "Poco apetito"), sn("¿Tiene hambre todo el tiempo?", "Hambre excesiva"),
+      sn("¿Siente sabor amargo en la boca?", "Sabor amargo"), sn("¿Siente sabor dulce o pegajoso?", "Sabor dulce o pegajoso"),
+      sn("¿Tiene náuseas?", "Náuseas"), sn("¿Tiene vómitos?", "Vómitos"), sn("¿Eructa seguido?", "Eructos"),
+      sn("¿Tiene acidez o reflujo?", "Reflujo / acidez"), sn("¿Siente pesadez después de comer?", "Pesadez después de comer")] },
+    { id: "sed", titulo: "Sed", preg: [
+      sn("¿Tiene mucha sed?", "Sed intensa"), sn("¿Casi nunca tiene sed?", "Sin sed"),
+      sn("¿Prefiere bebidas frías?", "Prefiere bebidas frías"), sn("¿Prefiere bebidas calientes?", "Prefiere bebidas calientes"),
+      sn("¿Tiene la boca seca pero sin ganas de beber?", "Boca seca sin ganas de beber"), sn("¿Se le seca la boca de noche?", "Boca seca de noche")] },
+    { id: "heces", titulo: "Heces", preg: [
+      { t: "tx", id: "frecuencia", q: "¿Cada cuánto va de cuerpo?" },
+      sn("¿Las heces son blandas?", "Heces blandas"), sn("¿Tiene diarrea?", "Diarrea"), sn("¿Tiene diarrea al levantarse?", "Diarrea al amanecer"),
+      sn("¿Tiene estreñimiento?", "Estreñimiento"), sn("¿Las heces son secas o duras?", "Heces secas"),
+      sn("¿Ve restos de comida sin digerir?", "Alimento sin digerir"), sn("¿Alterna estreñimiento y diarrea?", "Alterna estreñimiento y diarrea"),
+      sn("¿Tiene moco en las heces?", "Moco en heces")] },
+    { id: "orina", titulo: "Orina", preg: [
+      sn("¿Orina mucho y clara?", "Orina abundante y clara"), sn("¿Orina poco y oscura?", "Orina escasa y oscura"),
+      sn("¿Orina muy seguido?", "Micción frecuente"), sn("¿Se levanta de noche a orinar?", "Nicturia"),
+      sn("¿Siente ardor al orinar?", "Ardor al orinar"), sn("¿Tiene pérdidas o goteo de orina?", "Incontinencia / goteo")] },
+    { id: "sueno", titulo: "Sueño", preg: [
+      sn("¿Le cuesta dormirse?", "Dificultad para dormirse"), sn("¿Se despierta de noche?", "Despertares nocturnos"),
+      { t: "tx", id: "hora", q: "¿A qué hora se despierta?" },
+      sn("¿Se despierta muy temprano?", "Despertar temprano"), sn("¿Sueña mucho?", "Sueños abundantes"),
+      sn("¿Tiene sueño de día?", "Somnolencia diurna"), sn("¿Se levanta cansado?", "Sueño no reparador")] },
+    { id: "emociones", titulo: "Emociones", preg: [
+      sn("¿Se irrita fácil?", "Irritabilidad"), sn("¿Siente enojo seguido?", "Ira"), sn("¿Tiene ansiedad?", "Ansiedad"),
+      sn("¿Se siente triste?", "Tristeza"), sn("¿Se preocupa demasiado?", "Preocupación excesiva"), sn("¿Tiene miedos?", "Miedo"),
+      sn("¿Está con estrés?", "Estrés"), sn("¿Tiene cambios de humor?", "Cambios de humor")] },
+    { id: "sentidos", titulo: "Oídos, ojos y nariz", preg: [
+      sn("¿Tiene zumbidos en los oídos?", "Acúfenos"), sn("¿Oye menos que antes?", "Hipoacusia"), sn("¿Ve borroso?", "Visión borrosa"),
+      sn("¿Tiene los ojos secos?", "Ojos secos"), sn("¿Tiene los ojos rojos?", "Ojos rojos"),
+      sn("¿Ve manchitas que flotan?", "Moscas volantes"), sn("¿Tiene la nariz tapada?", "Congestión nasal")] },
+    { id: "gineco", titulo: "Menstruación (si corresponde)", preg: [
+      sn("¿El ciclo se adelanta?", "Ciclo adelantado"), sn("¿El ciclo se atrasa?", "Ciclo atrasado"), sn("¿El ciclo es irregular?", "Ciclo irregular"),
+      sn("¿Tiene dolor menstrual?", "Dismenorrea"), sn("¿El sangrado es abundante?", "Sangrado abundante"), sn("¿El sangrado es escaso?", "Sangrado escaso"),
+      sn("¿Tiene coágulos?", "Coágulos"), sn("¿Dejó de menstruar (sin menopausia)?", "Amenorrea"), sn("¿Tiene flujo?", "Leucorrea"),
+      sn("¿Tiene síntomas antes de menstruar?", "Síndrome premenstrual"), sn("¿Tiene sofocos?", "Sofocos")] }
+  ];
+  CONSULTA.forEach(s => s.preg.forEach((p, i) => { if (!p.id) p.id = "q" + i; p.key = s.id + "." + p.id; }));
+  CONSULTA.forEach(s => { if (s.id !== "motivo") s.preg.push({ t: "tx", id: "otros", key: s.id + ".otros", q: "Otros detalles" }); });
+  const SECC_INTERR = new Set(INTERROGATORIO.map(([k]) => k));
+
+  function agregarTexto(t, o) { t = (t || "").trim(); return t.includes(o) ? t : (t ? t.replace(/[,;]$/, "") + ", " + o : o); }
+  function quitarTexto(t, o) {
+    return (t || "").replace(new RegExp("(^|[,;\\n]\\s*)" + o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=[,;\\n]|$)"), "").replace(/^[,;\s]+/, "").replace(/,\s*,/g, ",").trim();
+  }
+
+  async function pantallaConsulta(id) {
+    const nuevo = id === "nuevo";
+    const p = nuevo ? { id: uid(), creado: Date.now(), historia: {} } : await DB.get("pacientes", id);
+    if (!p) { location.hash = "#pacientes"; return; }
+    const h = p.historia = p.historia || {};
+    h.interrogatorio = h.interrogatorio || {};
+    const r = Object.assign({}, h.consulta || {});          // respuestas: key → "si" | "no" | "ns" | texto | [opciones] | número
+    titulo("Primera consulta" + (nuevo ? "" : " · " + p.nombre), true);
+    const msg = el("span", { class: "msg", role: "status" });
+    const inp = (v, extra) => el("input", Object.assign({ type: "text", value: v || "" }, extra || {}));
+    const d = { nombre: inp(p.nombre, { autocapitalize: "words" }), apellido: inp(p.apellido, { autocapitalize: "words" }),
+      nac: el("input", { type: "date", value: p.nacimiento || "" }), tel: el("input", { type: "tel", value: p.telefono || "" }), ocup: inp(p.ocupacion) };
+    const contadores = {};
+    const contar = s => { const n = s.preg.filter(q => { const v = r[q.key]; return Array.isArray(v) ? v.length : v !== undefined && v !== ""; }).length; contadores[s.id].textContent = n ? n + " de " + s.preg.length : ""; };
+
+    function pregunta(s, q) {
+      if (q.t === "sn") {
+        const seg = el("div", { class: "seg sn" });
+        for (const [v, t] of [["si", "Sí"], ["no", "No"], ["ns", "No sabe"]]) {
+          const b = el("button", { type: "button", class: (r[q.key] === v ? "on " : "") + v, "aria-pressed": r[q.key] === v }, t);
+          b.addEventListener("click", () => {
+            r[q.key] = r[q.key] === v ? undefined : v;                  // tocar de nuevo = sin respuesta
+            [...seg.children].forEach((c, i) => { const on = r[q.key] === ["si", "no", "ns"][i]; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
+            contar(s);
+          });
+          seg.append(b);
+        }
+        return el("div", { class: "preg" + (q.al ? " al" : "") }, el("span", null, q.q), seg);
+      }
+      if (q.t === "op") {
+        const sel = new Set(r[q.key] || []);
+        const chips = chipsSel(q.op, sel);
+        chips.addEventListener("click", () => { r[q.key] = [...sel]; contar(s); });
+        return el("div", { class: "preg col" }, el("span", null, q.q), chips);
+      }
+      if (q.t === "eva") {
+        const out = el("output", null, r[q.key] ?? "–");
+        const rg = el("input", { type: "range", min: 0, max: 10, step: 1, value: r[q.key] ?? 0, "aria-label": q.q });
+        rg.addEventListener("input", () => { r[q.key] = +rg.value; out.textContent = rg.value; contar(s); });
+        return el("div", { class: "preg col" }, el("span", null, q.q), el("div", { class: "eva" }, rg, out));
+      }
+      const ta = el("textarea", { rows: q.id === "otros" ? 1 : 2 }, r[q.key] || "");
+      ta.addEventListener("input", () => { r[q.key] = ta.value; contar(s); });
+      return el("label", { class: "campo" }, q.q, ta);
+    }
+
+    const secciones = CONSULTA.map((s, i) => {
+      contadores[s.id] = el("span", { class: "marca", style: "float:right;font-size:0.8rem" });
+      const det = el("details", i < 2 ? { open: true } : null, el("summary", null, s.titulo, contadores[s.id]),
+        el("div", { style: "display:grid;gap:8px" }, s.preg.map(q => pregunta(s, q))));
+      contar(s);
+      return det;
+    });
+
+    async function guardar(despues) {
+      if (!d.nombre.value.trim() || !d.apellido.value.trim()) { msg.className = "msg mal"; msg.textContent = "Escriba al menos nombre y apellido."; d.nombre.focus(); return false; }
+      Object.assign(p, { nombre: d.nombre.value.trim(), apellido: d.apellido.value.trim(), nacimiento: d.nac.value, telefono: d.tel.value.trim(), ocupacion: d.ocup.value.trim(), editado: Date.now() });
+      for (const k in r) if (r[k] === undefined || r[k] === "" || (Array.isArray(r[k]) && !r[k].length)) delete r[k];
+      h.consulta = r; h.consultaFecha = h.consultaFecha || hoy();
+      // los síntomas marcados pasan al interrogatorio y al asistente de diagnóstico
+      const desc = new Set(h.descartados || []), alertas = [];
+      for (const s of CONSULTA) for (const q of s.preg) {
+        if (q.t !== "sn") continue;
+        const v = r[q.key];
+        if (q.al && v === "si") alertas.push(q.al);
+        if (!q.sig || !SECC_INTERR.has(s.id)) continue;
+        if (v === "si") { h.interrogatorio[s.id] = agregarTexto(h.interrogatorio[s.id], q.sig); desc.delete(q.sig); }
+        else if (v === "no") { h.interrogatorio[s.id] = quitarTexto(h.interrogatorio[s.id], q.sig); desc.add(q.sig); }
+        else desc.delete(q.sig);
+      }
+      for (const s of CONSULTA) if (SECC_INTERR.has(s.id)) {         // textos libres de cada tema
+        const prev = (h.consultaTextos || {})[s.id], nuevoT = [r[s.id + ".frecuencia"], r[s.id + ".hora"] && ("se despierta a las " + r[s.id + ".hora"]), r[s.id + ".otros"]].filter(Boolean).join(". ");
+        if (prev) h.interrogatorio[s.id] = quitarTexto(h.interrogatorio[s.id], prev);
+        if (nuevoT) h.interrogatorio[s.id] = agregarTexto(h.interrogatorio[s.id], nuevoT);
+        (h.consultaTextos = h.consultaTextos || {})[s.id] = nuevoT;
+      }
+      h.descartados = [...desc]; h.alertas = alertas;
+      // motivo, antecedentes, medicación y alergias: se completan solo si están vacíos o los había escrito el cuestionario
+      const gen = h.consultaGen || {};
+      const poner = (campoH, texto) => { if (!h[campoH] || h[campoH] === gen[campoH]) { h[campoH] = texto; gen[campoH] = texto; } };
+      poner("motivo", [r["motivo.que"], r["motivo.desde"] && "Desde: " + r["motivo.desde"], r["motivo.como"] && "Cómo empezó: " + r["motivo.como"],
+        (r["motivo.mejora"] || []).length && "Mejora con: " + r["motivo.mejora"].join(", "), (r["motivo.empeora"] || []).length && "Empeora con: " + r["motivo.empeora"].join(", "),
+        r["motivo.eva"] != null && "Intensidad: " + r["motivo.eva"] + "/10"].filter(Boolean).join("\n"));
+      poner("antecedentes", [r["antec.enf"], r["antec.fam"] && "Familia: " + r["antec.fam"], r["antec.acup"] && "Acupuntura previa: " + { si: "sí", no: "no", ns: "no sabe" }[r["antec.acup"]]].filter(Boolean).join("\n"));
+      poner("medicacion", r["antec.medic"] || ""); poner("alergias", r["antec.alerg"] || "");
+      h.consultaGen = gen;
+      try {
+        await DB.poner("pacientes", p);
+        msg.className = "msg ok"; msg.textContent = "Guardado ✓";
+        if (nuevo) history.replaceState(null, "", "#consulta/" + p.id);
+        if (despues) location.hash = "#paciente/" + p.id;
+        return true;
+      } catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar. Revise el espacio libre del celular."; return false; }
+    }
+
+    vista.append(
+      el("p", { class: "nota" }, "Ninguna pregunta es obligatoria: marque solo lo que el paciente conteste. Tocar de nuevo una respuesta la borra."),
+      el("div", { class: "panel" }, el("h2", null, "Datos"),
+        el("div", { class: "grid2" }, campo("Nombre", d.nombre), campo("Apellido", d.apellido), campo("Fecha de nacimiento", d.nac), campo("Teléfono", d.tel), campo("Ocupación", d.ocup))),
+      ...secciones,
+      el("div", { class: "panel guardar-fijo" }, el("div", { class: "acciones" },
+        el("button", { type: "button", onclick: () => guardar(false) }, "Guardar"),
+        el("button", { type: "button", class: "prim", onclick: () => guardar(true) }, "Guardar y seguir: lengua, pulso y diagnóstico"), msg))
+    );
+  }
+
   // ================= navegación
   async function mostrar() {
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
+    const tab = { consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
-      if (r === "paciente") await pantallaPaciente(a);
+      if (r === "consulta") await pantallaConsulta(a);
+      else if (r === "paciente") await pantallaPaciente(a);
       else if (r === "sesion") await pantallaSesion(a, b);
       else if (r === "puntos") await pantallaPuntos();
       else if (r === "punto") await pantallaPunto(a);
