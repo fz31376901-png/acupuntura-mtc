@@ -134,6 +134,15 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 .info3d .t { font-weight: 700; overflow-wrap: anywhere; }
 .info3d .cod { font-family: var(--mono); color: var(--jade); }
 .punto3d { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.tabla-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 10px; margin: 6px 0 4px; }
+.tabla { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+.tabla th, .tabla td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.tabla thead th { background: var(--jade-2); color: var(--ink); font-size: 0.76rem; white-space: nowrap; position: sticky; top: 0; }
+.tabla tbody th { font-weight: 600; white-space: nowrap; }
+.tabla tr:last-child > * { border-bottom: 0; }
+.tabla td:nth-child(n+2) { min-width: 56px; }
+.pt { font: 700 0.86rem var(--mono); color: var(--jade); text-decoration: none; padding: 2px 6px; border-radius: 6px; background: var(--jade-2); display: inline-block; margin: 1px 0; }
+.chip.tipo { cursor: default; background: var(--jade-2); border-color: transparent; font-size: 0.78rem; }
 .guardar-fijo { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 -4px 14px rgb(0 0 0 / 0.08); }
 </style>
 </head>
@@ -141,7 +150,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v5</small>
+  <small>v6</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -635,7 +644,8 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
         conNota[p.c] != null ? el("span", { class: "marca", title: "Tiene notas tuyas" }, "★") : el("span", { "aria-hidden": "true" }, "›")));
     };
     buscar.addEventListener("input", dibujar);
-    vista.append(el("a", { class: "boton prim", href: "#mapa3d", style: "justify-content:center" }, "Ver los puntos en el mapa 3D"), el("div", { class: "panel" }, buscar, chips, lista), el("p", { class: "nota" }, "Lista de 361 puntos (códigos OMS, nombres chinos y pinyin) tomada de Wikipedia, «List of acupuncture points», licencia CC BY-SA 4.0. Ubicación, funciones e indicaciones las cargás vos en cada punto."));
+    vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#mapa3d" }, "Mapa 3D"),
+        el("a", { class: "boton", href: "#tablas" }, "Tablas: antiguos, tonificar y dispersar, vasos maravillosos, distintos")), el("div", { class: "panel" }, buscar, chips, lista), el("p", { class: "nota" }, "Lista de 361 puntos (códigos OMS, nombres chinos y pinyin) tomada de Wikipedia, «List of acupuncture points», licencia CC BY-SA 4.0. Ubicación, funciones e indicaciones las cargás vos en cada punto."));
     dibujar();
   }
 
@@ -651,6 +661,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       el("div", { class: "panel cab-punto" }, el("div", { class: "big" }, c + "  ·  " + MER[p.m][1] + p.n),
         el("div", { class: "zh" }, p.zh + "  " + p.pinyin + (p.py ? " (" + p.py + ")" : "")), el("div", { class: "nota" }, MER[p.m][0] + (p.en ? " · «" + p.en + "»" : "")),
         el("div", { class: "nota" }, "Usado en " + usos + " sesiones."),
+        (CATEG[c] || []).length ? el("div", { class: "chips" }, CATEG[c].map(x => el("span", { class: "chip tipo" }, x))) : null,
         el("div", null, el("a", { class: "boton", href: "#mapa3d/" + c }, "Ver en el mapa 3D"))),
       REF[c] ? el("div", { class: "panel" }, el("h2", null, "Referencia"), el("div", { class: "ref" },
         el("div", null, el("b", null, "Ubicación: "), REF[c].ubicacion), el("div", null, el("b", null, "Indicaciones: "), REF[c].indicaciones),
@@ -1032,6 +1043,110 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     );
   }
 
+  // ================= tablas de puntos (conocimiento clásico de MTC; códigos OMS)
+  // Por canal: [Pozo, Manantial, Arroyo, Río, Mar], elemento del canal, tonificación, dispersión, punto del propio elemento, Yuan, Luo, Xi, Shu de espalda, Mu
+  const CANALES = [
+    ["LU", "yin", "Metal", ["LU11", "LU10", "LU9", "LU8", "LU5"], "LU9", "LU5", "LU8", "LU9", "LU7", "LU6", "BL13", "LU1"],
+    ["LI", "yang", "Metal", ["LI1", "LI2", "LI3", "LI5", "LI11"], "LI11", "LI2", "LI1", "LI4", "LI6", "LI7", "BL25", "ST25"],
+    ["ST", "yang", "Tierra", ["ST45", "ST44", "ST43", "ST41", "ST36"], "ST41", "ST45", "ST36", "ST42", "ST40", "ST34", "BL21", "CV12"],
+    ["SP", "yin", "Tierra", ["SP1", "SP2", "SP3", "SP5", "SP9"], "SP2", "SP5", "SP3", "SP3", "SP4", "SP8", "BL20", "LR13"],
+    ["HT", "yin", "Fuego", ["HT9", "HT8", "HT7", "HT4", "HT3"], "HT9", "HT7", "HT8", "HT7", "HT5", "HT6", "BL15", "CV14"],
+    ["SI", "yang", "Fuego", ["SI1", "SI2", "SI3", "SI5", "SI8"], "SI3", "SI8", "SI5", "SI4", "SI7", "SI6", "BL27", "CV4"],
+    ["BL", "yang", "Agua", ["BL67", "BL66", "BL65", "BL60", "BL40"], "BL67", "BL65", "BL66", "BL64", "BL58", "BL63", "BL28", "CV3"],
+    ["KI", "yin", "Agua", ["KI1", "KI2", "KI3", "KI7", "KI10"], "KI7", "KI1", "KI10", "KI3", "KI4", "KI5", "BL23", "GB25"],
+    ["PC", "yin", "Fuego", ["PC9", "PC8", "PC7", "PC5", "PC3"], "PC9", "PC7", "PC8", "PC7", "PC6", "PC4", "BL14", "CV17"],
+    ["TE", "yang", "Fuego", ["TE1", "TE2", "TE3", "TE6", "TE10"], "TE3", "TE10", "TE6", "TE4", "TE5", "TE7", "BL22", "CV5"],
+    ["GB", "yang", "Madera", ["GB44", "GB43", "GB41", "GB38", "GB34"], "GB43", "GB38", "GB41", "GB40", "GB37", "GB36", "BL19", "GB24"],
+    ["LR", "yin", "Madera", ["LR1", "LR2", "LR3", "LR4", "LR8"], "LR8", "LR2", "LR1", "LR3", "LR5", "LR6", "BL18", "LR14"]
+  ];
+  const ANTIGUOS = ["Pozo (Jing)", "Manantial (Ying)", "Arroyo (Shu)", "Río (Jing)", "Mar (He)"];
+  const ELEM_YIN = ["Madera", "Fuego", "Tierra", "Metal", "Agua"], ELEM_YANG = ["Metal", "Agua", "Madera", "Fuego", "Tierra"];
+  const HE_INFERIORES = [["ST", "ST36"], ["LI", "ST37"], ["SI", "ST39"], ["BL", "BL40"], ["TE", "BL39"], ["GB", "GB34"]];
+  const REUNION = [["Órganos (Zang)", "LR13"], ["Vísceras (Fu)", "CV12"], ["Qi", "CV17"], ["Sangre", "BL17"], ["Tendones", "GB34"], ["Médula", "GB39"], ["Huesos", "BL11"], ["Vasos", "LU9"]];
+  const LUO_EXTRA = [["Du Mai (Vaso Gobernador)", "GV1"], ["Ren Mai (Vaso Concepción)", "CV15"], ["Gran Luo del Bazo", "SP21"]];
+  // Vasos maravillosos: nombre, apertura, pareja (apertura del vaso acoplado), Xi, puntos del trayecto, para qué se usa
+  const MARAVILLOSOS = [
+    ["Du Mai · Vaso Gobernador", "SI3", "BL62", "", "GV1 a GV28 (todo el canal)", "Columna, nuca, cerebro, el Yang de todo el cuerpo."],
+    ["Yang Qiao Mai · Vaso Yang del talón", "BL62", "SI3", "BL59", "BL62, BL61, BL59, GB29, SI10, LI15, LI16, ST4, ST3, ST1, BL1, GB20", "Insomnio, ojos, epilepsia, dolor de la cara externa de la pierna y de la cadera."],
+    ["Ren Mai · Vaso Concepción", "LU7", "KI6", "", "CV1 a CV24 (todo el canal)", "El Yin de todo el cuerpo, útero, fertilidad, garganta."],
+    ["Yin Qiao Mai · Vaso Yin del talón", "KI6", "LU7", "KI8", "KI6, KI8, ST12, ST9, BL1", "Somnolencia o insomnio, ojos, garganta, cara interna de la pierna, útero."],
+    ["Chong Mai · Vaso Penetrante", "SP4", "PC6", "", "CV1, ST30, KI11 a KI21", "«Mar de la sangre»: menstruación, fertilidad, opresión del pecho y del abdomen."],
+    ["Yin Wei Mai · Vaso de unión Yin", "PC6", "SP4", "KI9", "KI9, SP13, SP15, SP16, LR14, CV22, CV23", "Corazón, pecho, ansiedad, dolor de pecho y de estómago."],
+    ["Dai Mai · Vaso Cinturón", "GB41", "TE5", "", "LR13, GB26, GB27, GB28", "Cintura y cadera, flujo, menstruación, piernas débiles."],
+    ["Yang Wei Mai · Vaso de unión Yang", "TE5", "GB41", "GB35", "BL63, GB35, SI10, TE15, GB21, GB13 a GB20, GV15, GV16", "Exterior: fiebre y escalofríos, migraña, dolor de la cara lateral del cuerpo."]
+  ];
+  // Canales distintos: pareja yang/yin, separación del canal yang, separación del canal yin, punto de reunión
+  const DISTINTOS = [
+    ["1.ª · Vejiga – Riñón", "BL40", "KI10", "BL10"],
+    ["2.ª · Vesícula Biliar – Hígado", "GB30", "LR5", "GB1"],
+    ["3.ª · Estómago – Bazo", "ST30", "SP12", "BL1"],
+    ["4.ª · Intestino Delgado – Corazón", "SI10", "HT1", "BL1"],
+    ["5.ª · Triple Calentador – Pericardio", "GV20", "GB22", "TE16"],
+    ["6.ª · Intestino Grueso – Pulmón", "LI15", "LU1", "LI18"]
+  ];
+  // índice inverso: qué tipo de punto es cada código (para la ficha y el 3D)
+  const CATEG = {};
+  const ponCat = (c, t) => { if (!c || !/^[A-Z]{2}\d+$/.test(c)) return; (CATEG[c] = CATEG[c] || []).includes(t) || CATEG[c].push(t); };
+  const nomCanal = m => MER[m] ? MER[m][0].split(" ·")[0] : m;
+  for (const [m, yy, el_, sh, ton, dis, prop, yuan, luo, xi, shu, mu] of CANALES) {
+    const elems = yy === "yin" ? ELEM_YIN : ELEM_YANG;
+    sh.forEach((c, i) => ponCat(c, ANTIGUOS[i] + " · " + elems[i]));
+    ponCat(ton, "Tonificación de " + nomCanal(m)); ponCat(dis, "Dispersión de " + nomCanal(m)); ponCat(prop, "Punto del propio elemento (" + el_ + ")");
+    ponCat(yuan, "Yuan (fuente) de " + nomCanal(m)); ponCat(luo, "Luo (conexión) de " + nomCanal(m)); ponCat(xi, "Xi (hendidura) de " + nomCanal(m));
+    ponCat(shu, "Shu de espalda de " + nomCanal(m)); ponCat(mu, "Mu (alarma) de " + nomCanal(m));
+  }
+  for (const [m, c] of HE_INFERIORES) ponCat(c, "He inferior de " + nomCanal(m));
+  for (const [t, c] of REUNION) ponCat(c, "Punto de reunión de " + t);
+  for (const [t, c] of LUO_EXTRA) ponCat(c, "Luo de " + t);
+  for (const [v, ap, par, xi] of MARAVILLOSOS) { ponCat(ap, "Apertura de " + v.split(" ·")[0]); ponCat(xi, "Xi de " + v.split(" ·")[0]); }
+  for (const [p, a, b, r] of DISTINTOS) { ponCat(a, "Separación del canal distinto (" + p.split(" · ")[1] + ")"); ponCat(b, "Separación del canal distinto (" + p.split(" · ")[1] + ")"); ponCat(r, "Reunión del canal distinto (" + p.split(" · ")[1] + ")"); }
+
+  let codEs = true;
+  try { codEs = localStorage.getItem("mtc-cod") !== "oms"; } catch (e) {}
+  const textoCod = c => { const p = PUNTO[c]; return codEs && p ? MER[p.m][1] + p.n : c; };
+  const enlaceP = c => el("a", { class: "pt", href: "#punto/" + c, title: PUNTO[c] ? PUNTO[c].pinyin : c }, textoCod(c));
+  const listaP = txt => {                                   // convierte "GV1 a GV28" o "KI6, KI8" en enlaces
+    const out = []; let ult = 0;
+    txt.replace(/[A-Z]{2}\d+/g, (c, i) => { out.push(txt.slice(ult, i), PUNTO[c] ? enlaceP(c) : c); ult = i + c.length; return c; });
+    out.push(txt.slice(ult)); return out;
+  };
+
+  async function pantallaTablas(sec) {
+    await cargarPuntos;
+    titulo("Tablas de puntos", true);
+    const tabla = (cab, filas) => el("div", { class: "tabla-scroll" }, el("table", { class: "tabla" },
+      el("thead", null, el("tr", null, cab.map(h => el("th", null, h)))), el("tbody", null, filas.map(f => el("tr", null, f.map((x, i) => i === 0 ? el("th", { scope: "row" }, x) : el("td", null, x)))))));
+    const canalTxt = m => el("span", null, el("b", null, MER[m][1]), " " + nomCanal(m));
+    const bloque = (id, tit, nota, ...hijos) => el("details", { id: "t-" + id, open: sec === id ? true : null }, el("summary", null, tit), nota ? el("p", { class: "nota" }, nota) : null, ...hijos);
+    const yin = CANALES.filter(c => c[1] === "yin"), yang = CANALES.filter(c => c[1] === "yang");
+    const cambio = el("div", { class: "seg" }, [["es", "Códigos en español (P11)"], ["oms", "Códigos OMS (LU11)"]].map(([k, t]) =>
+      el("button", { type: "button", class: (codEs === (k === "es")) ? "on" : "", onclick: () => { codEs = k === "es"; try { localStorage.setItem("mtc-cod", k); } catch (e) {} mostrar(); } }, t)));
+    vista.append(
+      el("div", { class: "panel" }, el("p", { class: "nota" }, "Tocá cualquier punto para abrir su ficha. Tablas según la MTC clásica; algunas escuelas usan variantes."), cambio),
+      bloque("antiguos", "Puntos antiguos (Shu antiguos): Pozo, Manantial, Arroyo, Río, Mar",
+        "Van de la punta de los dedos hacia el codo o la rodilla. En los canales Yin el Pozo es Madera; en los Yang, Metal.",
+        el("h3", null, "Canales Yin"), tabla(["Canal", ...ANTIGUOS.map((a, i) => a + " · " + ELEM_YIN[i])], yin.map(c => [canalTxt(c[0]), ...c[3].map(enlaceP)])),
+        el("h3", null, "Canales Yang"), tabla(["Canal", ...ANTIGUOS.map((a, i) => a + " · " + ELEM_YANG[i])], yang.map(c => [canalTxt(c[0]), ...c[3].map(enlaceP)])),
+        el("h3", null, "He inferiores (Mar inferior de las vísceras)"), tabla(["Víscera", "Punto"], HE_INFERIORES.map(([m, c]) => [canalTxt(m), enlaceP(c)]))),
+      bloque("tonificar", "Tonificar y dispersar (madre e hijo)",
+        "Tonificación: punto del elemento «madre» del canal. Dispersión: punto del elemento «hijo». Punto del propio elemento: refuerza el canal en su horario.",
+        tabla(["Canal", "Elemento", "Tonificación", "Dispersión", "Propio elemento"], CANALES.map(c => [canalTxt(c[0]), c[2], enlaceP(c[4]), enlaceP(c[5]), enlaceP(c[6])]))),
+      bloque("especiales", "Yuan, Luo, Xi, Shu de espalda y Mu",
+        "Yuan (fuente): tonifica el órgano. Luo (conexión): une con el canal acoplado. Xi (hendidura): casos agudos y dolor. Shu de espalda y Mu (alarma): diagnóstico y tratamiento del órgano.",
+        tabla(["Canal", "Yuan", "Luo", "Xi", "Shu de espalda", "Mu"], CANALES.map(c => [canalTxt(c[0]), enlaceP(c[7]), enlaceP(c[8]), enlaceP(c[9]), enlaceP(c[10]), enlaceP(c[11])])),
+        el("h3", null, "Otros Luo"), tabla(["Canal", "Punto"], LUO_EXTRA.map(([t, c]) => [t, enlaceP(c)])),
+        el("h3", null, "Ocho puntos de reunión (Hui)"), tabla(["Reúne", "Punto"], REUNION.map(([t, c]) => [t, enlaceP(c)]))),
+      bloque("maravillosos", "Vasos maravillosos (8 vasos extraordinarios)",
+        "Se abren con el punto de apertura y se combinan con el de su pareja (por ejemplo ID3 + V62 para Du Mai y Yang Qiao).",
+        tabla(["Vaso", "Apertura", "Pareja", "Xi", "Puntos del trayecto", "Para qué se usa"],
+          MARAVILLOSOS.map(([v, ap, par, xi, tr, uso]) => [v, enlaceP(ap), enlaceP(par), xi ? enlaceP(xi) : "–", el("span", null, ...listaP(tr)), uso]))),
+      bloque("distintos", "Canales distintos (divergentes)",
+        "Seis «confluencias»: cada canal Yang y su Yin acoplado se separan del canal principal y se reúnen en un punto de la cabeza o el cuello. Las fuentes varían; esta es la tabla más difundida.",
+        tabla(["Confluencia", "Separación Yang", "Separación Yin", "Reunión"], DISTINTOS.map(([p, a, b, r]) => [p, enlaceP(a), enlaceP(b), enlaceP(r)])))
+    );
+    if (sec) { const d = $("t-" + sec); if (d) d.scrollIntoView({ block: "start" }); }
+  }
+
   // ================= mapa 3D (Acu361: 361 puntos OMS sobre el cuerpo de Z-Anatomy; origen y licencias en 3d/LEEME.md)
   let cerrar3d = null, DATOS3D = null;
   const COLOR_MER = { LU: "#8fa3b3", LI: "#c9a227", ST: "#e08a1e", SP: "#b8962e", HT: "#d9443a", SI: "#e8705a", BL: "#3b6fc4",
@@ -1183,6 +1298,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
           el("div", { class: "nota" }, (d.merLargo || d.mer) + (nota ? " · " + nota : "") + (d.en ? " · «" + d.en + "»" : ""))),
           el("button", { type: "button", "aria-label": "Cerrar", onclick: () => { menu.hidden = true; } }, "✕")),
         el("div", { class: "cuerpo" },
+          (CATEG[c] || []).length ? el("div", { class: "chips" }, CATEG[c].map(x => el("span", { class: "chip tipo" }, x))) : null,
           sec("Ubicación", d.ubic), sec("Para qué sirve", d.sirve), sec("Precaución", d.prec, "aviso"),
           !d.ubic && !d.sirve ? el("p", { class: "nota" }, "Este punto todavía no tiene datos de referencia. Podés cargar los tuyos en «Mis notas».") : null,
           mis && (mis.ubicacion || mis.texto) ? el("div", { class: "sec mis" }, el("h3", null, "Mis notas"), mis.ubicacion ? el("p", null, mis.ubicacion) : null, mis.texto ? el("p", null, mis.texto) : null) : null,
@@ -1276,7 +1392,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     if (cerrar3d) { try { cerrar3d(); } catch (e) {} cerrar3d = null; }
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
+    const tab = { tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
       if (r === "consulta") await pantallaConsulta(a);
@@ -1285,6 +1401,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       else if (r === "puntos") await pantallaPuntos();
       else if (r === "punto") await pantallaPunto(a);
       else if (r === "mapa3d") await pantallaMapa3d(a);
+      else if (r === "tablas") await pantallaTablas(a);
       else if (r === "guia") await pantallaGuia();
       else if (r === "articulo") await pantallaArticulo(a);
       else if (r === "biblioteca") await pantallaBiblioteca();
