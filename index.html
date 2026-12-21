@@ -173,6 +173,11 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 .barra-elem { display: grid; grid-template-columns: 64px minmax(0, 1fr) 2ch; gap: 8px; align-items: center; font-size: 0.88rem; }
 .barra-elem div { height: 12px; border-radius: 6px; background: var(--border); overflow: hidden; } .barra-elem i { display: block; height: 100%; border-radius: 6px; }
 .barra-elem b { text-align: right; font-family: var(--mono); }
+.tarjeta-prot { display: grid; gap: 4px; padding: 16px; border-radius: 14px; text-decoration: none; color: #fff; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 55%, #0b1412)); box-shadow: 0 4px 14px rgb(0 0 0 / 0.12); }
+.tarjeta-prot .cat { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; font-weight: 700; }
+.tarjeta-prot b { font-size: 1.15rem; } .tarjeta-prot span { line-height: 1.4; } .tarjeta-prot .meta { font-size: 0.8rem; opacity: 0.9; font-weight: 600; margin-top: 4px; }
+.fila-punto { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.fila-punto:last-child { border-bottom: 0; } .fila-punto .pt { text-align: center; }
 .guardar-fijo { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 -4px 14px rgb(0 0 0 / 0.08); }
 </style>
 </head>
@@ -180,7 +185,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v9</small>
+  <small>v10</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -723,7 +728,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       for (const a of l) lista.append(el("a", { class: "item", href: "#articulo/" + a.id }, el("div", null, el("div", { class: "t" }, a.t), el("div", { class: "s" }, a.cat)), el("span", { "aria-hidden": "true" }, "›")));
     };
     buscar.addEventListener("input", dibujar);
-    vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"), el("a", { class: "boton prim", href: "#bagang" }, "8 principios (Ba Gang)"), el("a", { class: "boton prim", href: "#cinco" }, "5 elementos"),
+    vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#protocolos" }, "Protocolos por síntoma"), el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"), el("a", { class: "boton prim", href: "#bagang" }, "8 principios (Ba Gang)"), el("a", { class: "boton prim", href: "#cinco" }, "5 elementos"),
         el("a", { class: "boton", href: "#tablas" }, "Tablas de puntos")),
       el("div", { class: "panel" }, buscar, lista),
       el("p", { class: "nota" }, "Textos propios de la app con conocimiento general de MTC y acupuntura. Lo de sus cursos y libros cárguelo en la Biblioteca."));
@@ -1534,6 +1539,75 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     dibujar();
   }
 
+  // ================= protocolos por síntoma (textos propios en protocolos.json; fuente: datos/protocolos_*.txt)
+  let PROTS = [];
+  const cargarProts = fetch("protocolos.json").then(r => r.json()).then(l => { PROTS = l; }).catch(() => {});
+  const COLOR_CAT = { "Dolor": "#c0392b", "Mental y sueño": "#7a52b3", "Digestivo": "#c9962a", "Mujer": "#c2417a", "Respiratorio y defensas": "#3b6fc4", "Cabeza y sentidos": "#16754a", "Energía": "#e08a1e" };
+  const ES_OMS = { P: "LU", IG: "LI", E: "ST", B: "SP", C: "HT", ID: "SI", V: "BL", R: "KI", PC: "PC", TC: "TE", VB: "GB", H: "LR", DM: "GV", RM: "CV" };
+  function enlazarES(txt) {                                   // «agregar E36 y B6» → códigos tocables que abren la ficha
+    const out = []; let ult = 0;
+    txt.replace(/\b(IG|ID|VB|TC|PC|DM|RM|P|E|B|C|V|R|H)(\d{1,2})\b/g, (m, a, n, i) => {
+      const c = ES_OMS[a] + n; out.push(txt.slice(ult, i), PUNTO[c] ? el("a", { class: "pt", href: "#punto/" + c }, m) : m); ult = i + m.length; return m; });
+    out.push(txt.slice(ult)); return out;
+  }
+
+  async function pantallaProtocolos(cat) {
+    await cargarProts;
+    titulo("Protocolos por síntoma", true);
+    const cats = [...new Set(PROTS.map(p => p.cat))];
+    let filtro = cats.find(c => c.toLowerCase().replace(/\s+/g, "-") === cat) || "";
+    const buscar = el("input", { type: "search", placeholder: "Buscar síntoma (ej. cefalea, insomnio, tos)", "aria-label": "Buscar protocolo" });
+    const chips = el("div", { class: "chips" }, el("button", { type: "button", class: "chip" + (!filtro ? " on" : ""), "data-c": "" }, "Todos"),
+      cats.map(c => el("button", { type: "button", class: "chip" + (filtro === c ? " on" : ""), "data-c": c }, c)));
+    const lista = el("div", { style: "display:grid;gap:12px" });
+    chips.addEventListener("click", ev => { const b = ev.target.closest(".chip"); if (!b) return; filtro = b.dataset.c; [...chips.children].forEach(x => x.classList.toggle("on", x === b)); dibujar(); });
+    const dibujar = () => {
+      const q = buscar.value.trim().toLowerCase(); lista.textContent = "";
+      const l = PROTS.filter(p => (!filtro || p.cat === filtro) && (!q || (p.t + " " + p.resumen + " " + p.trata.join(" ")).toLowerCase().includes(q)));
+      if (!l.length) { lista.append(el("p", { class: "vacio" }, PROTS.length ? "Nada con esa búsqueda." : "No se pudieron cargar los protocolos. Revise la conexión.")); return; }
+      for (const p of l) lista.append(el("a", { class: "tarjeta-prot", href: "#protocolo/" + p.id, style: "--c:" + (COLOR_CAT[p.cat] || "var(--jade)") },
+        el("span", { class: "cat" }, p.cat), el("b", null, p.t), el("span", null, p.resumen),
+        el("span", { class: "meta" }, p.nivel + " · " + p.min + " min · " + p.puntos.length + " puntos")));
+    };
+    buscar.addEventListener("input", dibujar);
+    vista.append(el("div", { class: "panel" }, buscar, chips), lista,
+      el("p", { class: "nota" }, "Protocolos de base, con textos propios de la app. Adáptelos a cada paciente según el patrón."));
+    dibujar();
+  }
+
+  async function pantallaProtocolo(id) {
+    await cargarProts; await cargarPuntos; await cargarPats;
+    const p = PROTS.find(x => x.id === id); if (!p) { location.hash = "#protocolos"; return; }
+    titulo(p.t, true);
+    const color = COLOR_CAT[p.cat] || "var(--jade)";
+    const nota = (await DB.get("notasPuntos", "PROT:" + p.id).catch(() => null)) || {};
+    const mis = el("textarea", { rows: 4 }, nota.texto || ""), msg = el("span", { class: "msg", role: "status" });
+    const cods = p.puntos.map(x => x[0]).filter(c => PUNTO[c] || EXTRAS[c]);
+    const nomP = c => PUNTO[c] ? PUNTO[c].pinyin : EXTRAS[c] ? EXTRAS[c][0] : "";
+    vista.append(
+      el("div", { class: "panel", style: "border-top:4px solid " + color }, el("span", { class: "nota", style: "color:" + color + ";font-weight:700" }, p.cat),
+        el("h2", { class: "tit-pat" }, p.t), el("p", { style: "margin:0" }, p.resumen), el("div", { class: "nota" }, p.nivel + " · sesión de " + p.min + " min")),
+      el("div", { class: "panel tarj" }, el("h3", null, "Qué trata"), el("div", { class: "chips" }, p.trata.map(t => el("span", { class: "chip tipo" }, t)))),
+      el("div", { class: "panel tarj" }, el("h3", null, "Puntos"),
+        el("div", { class: "lista" }, p.puntos.map(([c, que]) => el("div", { class: "fila-punto" },
+          PUNTO[c] ? enlaceP(c) : el("span", { class: "pt" }, c === "EX-Anmian" ? "Anmian" : c),
+          el("div", null, el("b", null, nomP(c)), el("div", { class: "nota" }, que))))),
+        cods.length ? el("a", { class: "boton prim", href: "#mapa3d/" + cods.join(",") }, "Ver en 3D") : null),
+      el("div", { class: "panel tarj" }, el("h3", null, "Técnica"), el("p", null, ...enlazarES(p.tecnica))),
+      p.variantes.length ? el("div", { class: "panel tarj" }, el("h3", null, "Según el caso"),
+        ...p.variantes.map(([si, que]) => el("div", { class: "conf" }, el("b", null, si), el("p", null, ...enlazarES(que))))) : null,
+      p.casa ? el("div", { class: "panel tarj" }, el("h3", null, "Para hacer en casa"), el("p", null, ...enlazarES(p.casa))) : null,
+      p.precaucion ? el("div", { class: "alerta" }, "⚠ Precaución: ", ...enlazarES(p.precaucion)) : null,
+      p.derivar ? el("div", { class: "alerta-amarilla" }, el("b", null, "Cuándo derivar"), el("p", null, p.derivar)) : null,
+      p.patrones.length ? el("div", { class: "panel tarj" }, el("h3", null, "Patrones relacionados"), el("div", { class: "lista" }, p.patrones.map(n => { const o = patPorNombre(n);
+        return o ? el("a", { class: "item", href: "#patron/" + o.id }, el("div", { class: "t" }, n), el("span", { "aria-hidden": "true" }, "›")) : null; }))) : null,
+      el("div", { class: "panel" }, el("h2", null, "Mis notas"), el("p", { class: "nota" }, "Tus ajustes y lo que aprendiste sobre este protocolo. Queda solo en este celular."), mis,
+        el("div", { class: "acciones" }, el("button", { type: "button", class: "prim", onclick: async () => {
+          try { await DB.poner("notasPuntos", { c: "PROT:" + p.id, texto: mis.value, editado: Date.now() }); msg.className = "msg ok"; msg.textContent = "Guardado ✓"; }
+          catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar."; }
+        } }, "Guardar notas"), msg)));
+  }
+
   // ================= mapa 3D (Acu361: 361 puntos OMS sobre el cuerpo de Z-Anatomy; origen y licencias en 3d/LEEME.md)
   let cerrar3d = null, DATOS3D = null;
   const COLOR_MER = { LU: "#8fa3b3", LI: "#c9a227", ST: "#e08a1e", SP: "#b8962e", HT: "#d9443a", SI: "#e8705a", BL: "#3b6fc4",
@@ -1786,7 +1860,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     if (cerrar3d) { try { cerrar3d(); } catch (e) {} cerrar3d = null; }
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { cinco: "guia", bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
+    const tab = { protocolos: "guia", protocolo: "guia", cinco: "guia", bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
       if (r === "consulta") await pantallaConsulta(a);
@@ -1801,6 +1875,8 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       else if (r === "reloj") await pantallaReloj(a);
       else if (r === "bagang") await pantallaBagang(a);
       else if (r === "cinco") await pantallaCinco(a);
+      else if (r === "protocolos") await pantallaProtocolos(a);
+      else if (r === "protocolo") await pantallaProtocolo(a);
       else if (r === "guia") await pantallaGuia();
       else if (r === "articulo") await pantallaArticulo(a);
       else if (r === "biblioteca") await pantallaBiblioteca();
