@@ -143,6 +143,22 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 .tabla td:nth-child(n+2) { min-width: 56px; }
 .pt { font: 700 0.86rem var(--mono); color: var(--jade); text-decoration: none; padding: 2px 6px; border-radius: 6px; background: var(--jade-2); display: inline-block; margin: 1px 0; }
 .chip.tipo { cursor: default; background: var(--jade-2); border-color: transparent; font-size: 0.78rem; }
+.insignia { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font: 700 0.78rem var(--font); flex: none; }
+.insignia.grande { width: 52px; height: 52px; font-size: 1.05rem; }
+.item.item-pat { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
+.tit-pat { font-size: 1.35rem; line-height: 1.2; } .zh-pat { color: var(--muted); font-size: 1.15rem; margin-top: 2px; }
+.llano { border-left: 4px solid var(--jade); background: var(--jade-2); border-radius: 10px; padding: 12px 14px; } .llano b { color: var(--jade); } .llano p { margin: 4px 0 0; line-height: 1.5; }
+.lista-pat { margin: 0; padding-left: 20px; display: grid; gap: 4px; line-height: 1.45; }
+.tarj h3 { color: var(--jade); margin: 0; } .tarj p { margin: 0; line-height: 1.5; }
+.conf a, .conf b { color: var(--jade); font-weight: 700; } .conf p { margin: 2px 0 6px; }
+.alerta-amarilla { border-radius: 10px; padding: 12px 14px; background: color-mix(in srgb, var(--oro) 16%, var(--panel)); border: 1px solid var(--oro); } .alerta-amarilla b { color: var(--oro); } .alerta-amarilla p { margin: 4px 0 0; }
+button.enlace { border: 0; background: none; color: var(--jade); padding: 6px 0; }
+.grupo3d { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+svg.reloj { width: 100%; max-width: 420px; margin: 0 auto; display: block; }
+svg.reloj .sector { cursor: pointer; } svg.reloj .sector path { stroke: var(--panel); stroke-width: 2; }
+svg.reloj .sector text { font: 600 10px var(--font); pointer-events: none; }
+svg.reloj .hora { font: 600 10px var(--font); fill: var(--muted); }
+svg.reloj .centro { font: 700 17px var(--font); fill: var(--ink); } svg.reloj .centro-sub { font: 500 11px var(--font); fill: var(--muted); }
 .guardar-fijo { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 -4px 14px rgb(0 0 0 / 0.08); }
 </style>
 </head>
@@ -150,7 +166,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v6</small>
+  <small>v7</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -409,7 +425,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
   }
 
   async function pantallaPaciente(id) {
-    await cargarPuntos;
+    await cargarPuntos; await cargarPats;
     const nuevo = id === "nuevo";
     const p = nuevo ? { id: uid(), creado: Date.now(), historia: {} } : await DB.get("pacientes", id);
     if (!p) { location.hash = "#pacientes"; return; }
@@ -506,7 +522,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
             f.sindrome.dispatchEvent(new Event("input")); f.trat.dispatchEvent(new Event("input"));
             msg.className = "msg ok"; msg.textContent = "Diagnóstico agregado. Revíselo y toque «Guardar paciente».";
             f.sindrome.scrollIntoView({ behavior: "smooth", block: "center" });
-          } }, "Usar este diagnóstico"))));
+          } }, "Usar este diagnóstico"), patPorNombre(r.pt.n) ? el("a", { class: "boton", href: "#patron/" + patPorNombre(r.pt.n).id, style: "margin-left:6px" }, "Ver patrón") : null)));
       });
     }
     const accBorrar = el("span", { class: "acciones" });
@@ -688,7 +704,9 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       for (const a of l) lista.append(el("a", { class: "item", href: "#articulo/" + a.id }, el("div", null, el("div", { class: "t" }, a.t), el("div", { class: "s" }, a.cat)), el("span", { "aria-hidden": "true" }, "›")));
     };
     buscar.addEventListener("input", dibujar);
-    vista.append(el("div", { class: "panel" }, buscar, lista),
+    vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"),
+        el("a", { class: "boton", href: "#tablas" }, "Tablas de puntos")),
+      el("div", { class: "panel" }, buscar, lista),
       el("p", { class: "nota" }, "Textos propios de la app con conocimiento general de MTC y acupuntura. Lo de sus cursos y libros cárguelo en la Biblioteca."));
     dibujar();
   }
@@ -1147,6 +1165,167 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     if (sec) { const d = $("t-" + sec); if (d) d.scrollIntoView({ block: "start" }); }
   }
 
+  // ================= patrones (síndromes) por órgano — textos propios en patrones.json (fuente: datos/patrones_*.txt)
+  let PATS = [];
+  const cargarPats = fetch("patrones.json").then(r => r.json()).then(l => {
+    PATS = l;
+    for (const p of l) if (p.asist && !PATRONES.some(x => x.n === p.n))       // los patrones nuevos también alimentan al asistente
+      PATRONES.push({ n: p.n, s: p.asist.s, l: p.asist.l, p: p.asist.p, pr: p.asist.pr || {}, t: [p.tratamiento.replace(/\.$/, "")], pts: p.puntos.filter(c => /^[A-Z]{2}\d+$/.test(c)) });
+  }).catch(() => {});
+  const ORG = { H: ["Hígado", "Madera"], VB: ["Vesícula Biliar", "Madera"], C: ["Corazón", "Fuego"], ID: ["Intestino Delgado", "Fuego"], B: ["Bazo", "Tierra"],
+    E: ["Estómago", "Tierra"], P: ["Pulmón", "Metal"], IG: ["Intestino Grueso", "Metal"], R: ["Riñón", "Agua"], V: ["Vejiga", "Agua"], G: ["General y combinados", ""] };
+  const COLOR_ELEM = { Madera: "#3fa35b", Fuego: "#d9443a", Tierra: "#c9962a", Metal: "#7d8f9c", Agua: "#3b6fc4", "": "#7a52b3" };
+  const insignia = (org, grande) => el("span", { class: "insignia" + (grande ? " grande" : ""), style: "background:" + COLOR_ELEM[(ORG[org] || ORG.G)[1]], "aria-hidden": "true" }, org === "G" ? "◎" : org);
+  const patPorNombre = n => PATS.find(p => p.n === n);
+
+  async function pantallaPatrones(org) {
+    await cargarPats;
+    titulo("Patrones por órgano", true);
+    let filtro = ORG[org] ? org : "";
+    const buscar = el("input", { type: "search", placeholder: "Buscar patrón o síntoma", "aria-label": "Buscar patrón" });
+    const chips = el("div", { class: "chips" }, el("button", { type: "button", class: "chip" + (!filtro ? " on" : ""), "data-o": "" }, "Todos"),
+      Object.entries(ORG).filter(([k]) => PATS.some(p => p.org === k)).map(([k, [n]]) => el("button", { type: "button", class: "chip" + (filtro === k ? " on" : ""), "data-o": k }, n)));
+    const lista = el("div", { class: "lista" });
+    chips.addEventListener("click", ev => { const b = ev.target.closest(".chip"); if (!b) return; filtro = b.dataset.o; [...chips.children].forEach(x => x.classList.toggle("on", x === b)); dibujar(); });
+    const dibujar = () => {
+      const q = buscar.value.trim().toLowerCase(); lista.textContent = "";
+      const l = PATS.filter(p => (!filtro || p.org === filtro) && (!q || (p.n + " " + p.sintomas.join(" ") + " " + p.tags.join(" ")).toLowerCase().includes(q)));
+      if (!l.length) { lista.append(el("p", { class: "vacio" }, PATS.length ? "Nada con esa búsqueda." : "No se pudieron cargar los patrones. Revise la conexión y vuelva a abrir.")); return; }
+      for (const p of l) lista.append(el("a", { class: "item item-pat", href: "#patron/" + p.id }, insignia(p.org),
+        el("div", null, el("div", { class: "t" }, p.n), el("div", { class: "s" }, [ORG[p.org][0], ...p.tags].join(" · "))), el("span", { "aria-hidden": "true" }, "›")));
+    };
+    buscar.addEventListener("input", dibujar);
+    vista.append(el("div", { class: "panel" }, buscar, chips, lista),
+      el("p", { class: "nota" }, "Textos propios de la app, con conocimiento general de MTC. Son orientativos: el diagnóstico lo decide usted."));
+    dibujar();
+  }
+
+  async function pantallaPatron(id) {
+    await cargarPats; await cargarPuntos;
+    const p = PATS.find(x => x.id === id); if (!p) { location.hash = "#patrones"; return; }
+    titulo(p.n, true);
+    const ul = items => el("ul", { class: "lista-pat" }, items.map(x => el("li", null, x)));
+    const sec = (tit, cuerpo, abierto) => el("details", abierto ? { open: true } : null, el("summary", null, tit), cuerpo);
+    const tarjeta = (tit, ...cuerpo) => el("div", { class: "panel tarj" }, el("h3", null, tit), ...cuerpo);
+    const sint = p.sintomas.length > 4
+      ? (() => { const caja = el("div"), btn = el("button", { type: "button", class: "enlace" }, "Ver más (" + (p.sintomas.length - 4) + ")"); let todo = false;
+          const dib = () => { caja.textContent = ""; caja.append(ul(todo ? p.sintomas : p.sintomas.slice(0, 4)), btn); btn.textContent = todo ? "Ver menos" : "Ver más (" + (p.sintomas.length - 4) + ")"; };
+          btn.addEventListener("click", () => { todo = !todo; dib(); }); dib(); return caja; })()
+      : ul(p.sintomas);
+    const nota = (await DB.get("notasPuntos", "PAT:" + p.id).catch(() => null)) || { c: "PAT:" + p.id, texto: "" };
+    const mis = el("textarea", { rows: 5 }, nota.texto || ""), msg = el("span", { class: "msg", role: "status" });
+    const cods = p.puntos.filter(c => PUNTO[c] || c.startsWith("EX"));
+    vista.append(
+      el("div", { class: "panel" }, el("div", { class: "fila-top" }, el("div", { style: "flex:1;min-width:0" }, el("h2", { class: "tit-pat" }, p.n), el("div", { class: "zh-pat" }, p.zh)), insignia(p.org, true)),
+        el("div", { class: "chips" }, [ORG[p.org][0], ...p.tags].map(t => el("span", { class: "chip tipo" }, t)))),
+      el("div", { class: "llano" }, el("b", null, "En palabras simples"), el("p", null, p.llano)),
+      sec("Síntomas", sint, true), sec("Lengua", el("p", null, p.lengua)), sec("Pulso", el("p", null, p.pulso)), sec("Cómo se desarrolla", el("p", null, p.desarrollo)),
+      p.pistas.length ? tarjeta("Pistas que lo identifican", ul(p.pistas)) : null,
+      tarjeta("Tratamiento", el("p", null, p.tratamiento)),
+      tarjeta("Puntos clave", el("div", { class: "chips" }, cods.map(c => PUNTO[c] ? enlaceP(c) : el("span", { class: "pt" }, c))),
+        p.puntosNota ? el("p", { class: "nota" }, "Además: " + p.puntosNota) : null,
+        cods.length ? el("a", { class: "boton prim", href: "#mapa3d/" + cods.join(",") }, "Ver en 3D") : null),
+      p.hierbas ? tarjeta("Fórmulas de hierbas", el("p", null, p.hierbas), el("p", { class: "nota" }, "Solo con formación en fitoterapia china.")) : null,
+      p.consejos ? tarjeta("Consejos", el("p", null, p.consejos)) : null,
+      p.confundir.length ? tarjeta("No lo confundas con", ...p.confundir.map(([n, t]) => { const o = patPorNombre(n);
+        return el("div", { class: "conf" }, o ? el("a", { href: "#patron/" + o.id }, n) : el("b", null, n), el("p", null, t)); })) : null,
+      p.empeora.length ? tarjeta("Qué lo empeora", ul(p.empeora)) : null,
+      p.consultar ? el("div", { class: "alerta-amarilla" }, el("b", null, "⚠ Cuándo derivar a un médico"), el("p", null, p.consultar)) : null,
+      p.diagnosticar ? tarjeta("Cómo diagnosticar", el("p", null, p.diagnosticar)) : null,
+      el("div", { class: "panel" }, el("h2", null, "Mis notas"), el("p", { class: "nota" }, "Lo que aprendiste en tus cursos sobre este patrón. Queda solo en este celular."), mis,
+        el("div", { class: "acciones" }, el("button", { type: "button", class: "prim", onclick: async () => {
+          try { await DB.poner("notasPuntos", { c: "PAT:" + p.id, texto: mis.value, editado: Date.now() }); msg.className = "msg ok"; msg.textContent = "Guardado ✓"; }
+          catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar."; }
+        } }, "Guardar notas"), msg)));
+  }
+
+  // ================= reloj de órganos (horario tradicional de máxima actividad de cada canal)
+  const RELOJ = [
+    ["GB", 23, "Vesícula Biliar", "Madera", "Hora del sueño profundo. En MTC la Vesícula se relaciona con la capacidad de decidir y con el coraje."],
+    ["LR", 1, "Hígado", "Madera", "Durante el sueño la Sangre vuelve al Hígado para limpiarse y nutrirse. Es la franja más ligada al estrés, al enojo contenido y a los excesos."],
+    ["LU", 3, "Pulmón", "Metal", "Respiración profunda del sueño. La tos y el asma nocturnos aparecen con frecuencia en esta franja; también se asocia a la tristeza."],
+    ["LI", 5, "Intestino Grueso", "Metal", "Momento de soltar y eliminar: buen horario para evacuar al levantarse."],
+    ["ST", 7, "Estómago", "Tierra", "Hora del desayuno: el Estómago está en su punto más fuerte para recibir alimento."],
+    ["SP", 9, "Bazo", "Tierra", "El Bazo transforma lo comido en energía: buen momento para el trabajo mental y el estudio."],
+    ["HT", 11, "Corazón", "Fuego", "Mediodía, máximo del Corazón: conviene evitar la sobreexcitación y tomarse un momento de calma."],
+    ["SI", 13, "Intestino Delgado", "Fuego", "Digestión del almuerzo: el Intestino Delgado separa lo que sirve de lo que se elimina."],
+    ["BL", 15, "Vejiga", "Agua", "Buena energía para trabajar o estudiar. Momento de tomar agua."],
+    ["KI", 17, "Riñón", "Agua", "El Riñón repone la reserva: conviene bajar el ritmo y no agotarse."],
+    ["PC", 19, "Pericardio", "Fuego", "El Pericardio protege al Corazón: hora del encuentro con otros, de una cena liviana y de relajarse."],
+    ["TE", 21, "Triple Calentador", "Fuego", "El Triple Calentador armoniza el cuerpo y lo prepara para el descanso: buen momento para ir apagando pantallas."]
+  ];
+  const ORG_DE_CANAL = { GB: "VB", LR: "H", LU: "P", LI: "IG", ST: "E", SP: "B", HT: "C", SI: "ID", BL: "V", KI: "R", PC: "G", TE: "G" };
+  const DESPERTAR = [
+    ["21–23 h", 11, "Cuesta dormirse en la franja del Triple Calentador. Suele relacionarse con una mente activa por la noche: Deficiencia de Yin o de Sangre de Corazón, o Fuego de Corazón.", ["Deficiencia de Sangre de Corazón", "Deficiencia de Yin de Corazón", "Fuego de Corazón"]],
+    ["23–1 h", 0, "Despertar en la franja de la Vesícula Biliar. Se asocia a preocupación por decisiones, cenas tardías y grasas, o calor en Hígado y Vesícula.", ["Humedad-Calor en Hígado y Vesícula Biliar", "Deficiencia de Qi de Vesícula Biliar", "Deficiencia de Yin de Hígado"]],
+    ["1–3 h", 1, "Es la franja más consultada: el Hígado. Se relaciona con estrés y enojo guardados, alcohol, cenas pesadas, o falta de Sangre de Hígado.", ["Estancamiento de Qi de Hígado", "Fuego de Hígado", "Deficiencia de Sangre de Hígado", "Ascenso de Yang de Hígado"]],
+    ["3–5 h", 2, "Franja del Pulmón. Se asocia a tos o falta de aire nocturna, a la tristeza y al duelo.", ["Deficiencia de Qi de Pulmón", "Deficiencia de Yin de Pulmón", "Flema-Humedad en Pulmón"]],
+    ["5–7 h", 3, "Franja del Intestino Grueso. Despertar con urgencia para evacuar (diarrea al amanecer) apunta al Yang de Riñón y de Bazo.", ["Deficiencia de Yang de Riñón", "Deficiencia de Yang de Bazo", "Sequedad de Intestino Grueso"]]
+  ];
+  const indiceHora = h => Math.floor(((h + 1) % 24) / 2);          // 23 y 0 → 0 (Vesícula), 1 y 2 → 1 (Hígado)…
+
+  async function pantallaReloj(sel) {
+    await cargarPats;
+    titulo("Reloj de órganos", true);
+    const ahoraIdx = () => indiceHora(new Date().getHours());
+    let idx = /^\d+$/.test(sel || "") ? +sel % 12 : ahoraIdx(), desp = -1;
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 320 320"); svg.setAttribute("class", "reloj"); svg.setAttribute("role", "img");
+    const C = 160, R1 = 152, R2 = 84, pt = (r, a) => [C + r * Math.sin(a * Math.PI / 180), C - r * Math.cos(a * Math.PI / 180)];
+    const nodo = (t, at) => { const n = document.createElementNS(NS, t); for (const k in at) n.setAttribute(k, at[k]); return n; };
+    const cortos = ["Vesícula", "Hígado", "Pulmón", "Int. grueso", "Estómago", "Bazo", "Corazón", "Int. delgado", "Vejiga", "Riñón", "Pericardio", "Triple C."];
+    const sectores = RELOJ.map(([c, h, n, e], i) => {
+      const a0 = h * 15 + 1, a1 = h * 15 + 29, [x0, y0] = pt(R1, a0), [x1, y1] = pt(R1, a1), [x2, y2] = pt(R2, a1), [x3, y3] = pt(R2, a0);
+      const g = nodo("g", { class: "sector", tabindex: 0, role: "button", "aria-label": n + " " + h + " a " + ((h + 2) % 24) + " h" });
+      const path = nodo("path", { d: `M${x0},${y0} A${R1},${R1} 0 0 1 ${x1},${y1} L${x2},${y2} A${R2},${R2} 0 0 0 ${x3},${y3} Z` });
+      const [tx, ty] = pt((R1 + R2) / 2, h * 15 + 15), txt = nodo("text", { x: tx, y: ty + 4, "text-anchor": "middle" }); txt.textContent = cortos[i];
+      g.append(path, txt); g.addEventListener("click", () => { idx = i; dibujar(); });
+      g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); idx = i; dibujar(); } });
+      svg.append(g); return { g, path, txt, e };
+    });
+    for (const [hh, a] of [[0, 0], [6, 90], [12, 180], [18, 270]]) { const [x, y] = pt(R2 - 14, a), t = nodo("text", { x, y: y + 4, "text-anchor": "middle", class: "hora" }); t.textContent = hh + " h"; svg.append(t); }
+    const cNom = nodo("text", { x: C, y: C - 8, "text-anchor": "middle", class: "centro" }), cSub = nodo("text", { x: C, y: C + 16, "text-anchor": "middle", class: "centro-sub" });
+    svg.append(cNom, cSub);
+    const info = el("div", { class: "panel" }), despCaja = el("div");
+    const chipsD = el("div", { class: "chips" }, DESPERTAR.map(([t], i) => el("button", { type: "button", class: "chip", onclick: () => { desp = desp === i ? -1 : i; dibujarDesp(); } }, t)));
+    function dibujar() {
+      const [c, h, n, e, txt] = RELOJ[idx], ahora = idx === ahoraIdx(), op = RELOJ[(idx + 6) % 12];
+      sectores.forEach((s, i) => { const on = i === idx; s.path.style.fill = COLOR_ELEM[s.e]; s.path.style.fillOpacity = on ? "1" : "0.18"; s.txt.style.fill = on ? "#fff" : "var(--ink)"; s.g.setAttribute("aria-pressed", on); });
+      cNom.textContent = n.length > 12 ? cortos[idx] : n;
+      const d = new Date(), resto = ((h + 2) * 60 - (d.getHours() * 60 + d.getMinutes()) + 1440) % 1440;
+      cSub.textContent = ahora ? "Ahora · quedan " + resto + " min" : h + "–" + ((h + 2) % 24) + " h";
+      const org = ORG_DE_CANAL[c], pats = PATS.filter(p => p.org === org && org !== "G").slice(0, 6), cab = CANALES.find(x => x[0] === c);
+      const codsCanal = PUNTOS.filter(p => p.m === c).map(p => p.c);
+      info.textContent = "";
+      info.append(el("div", { class: "fila-top" }, insignia(ORG_DE_CANAL[c] === "G" ? "G" : org), el("div", { style: "flex:1;min-width:0" },
+          el("h2", null, n + " · " + h + "–" + ((h + 2) % 24) + " h"), el("div", { class: "nota" }, "Elemento " + e + (ahora ? " · es la franja de ahora" : "")))),
+        el("p", null, txt),
+        el("p", { class: "nota" }, "Del otro lado del reloj está " + op[2] + " (" + op[1] + "–" + ((op[1] + 2) % 24) + " h): cuando un canal está en su máximo, el opuesto está en su mínimo."),
+        cab ? el("div", null, el("h3", null, "Puntos para esta franja"), el("div", { class: "chips" }, enlaceP(cab[6]), enlaceP(cab[7])),
+          el("p", { class: "nota" }, "Punto del propio elemento (se usa en su horario) y punto Yuan.")) : null,
+        pats.length ? el("div", null, el("h3", null, "Patrones de " + ORG[org][0]), el("div", { class: "lista" }, pats.map(p => el("a", { class: "item", href: "#patron/" + p.id }, el("div", { class: "t" }, p.n), el("span", { "aria-hidden": "true" }, "›"))))) : null,
+        codsCanal.length ? el("a", { class: "boton", href: "#mapa3d/" + codsCanal.join(",") }, "Ver el canal en 3D") : null);
+    }
+    function dibujarDesp() {
+      [...chipsD.children].forEach((b, i) => b.classList.toggle("on", i === desp));
+      despCaja.textContent = ""; if (desp < 0) return;
+      const [t, i, txt, nombres] = DESPERTAR[desp];
+      despCaja.append(el("div", { class: "panel tarj" }, el("h3", null, "Despertar entre las " + t.replace("–", " y las ")), el("p", null, txt),
+        el("div", { class: "lista" }, nombres.map(n => { const p = patPorNombre(n); return p ? el("a", { class: "item", href: "#patron/" + p.id }, el("div", { class: "t" }, n), el("span", { "aria-hidden": "true" }, "›")) : null; })),
+        el("p", { class: "nota" }, "La hora sola no alcanza para diagnosticar: confirmalo con el resto de los síntomas, la lengua y el pulso.")));
+      idx = i; dibujar();
+    }
+    const nav = el("div", { class: "acciones", style: "justify-content:center" },
+      el("button", { type: "button", "aria-label": "Anterior", onclick: () => { idx = (idx + 11) % 12; dibujar(); } }, "‹"),
+      el("button", { type: "button", class: "prim", onclick: () => { idx = ahoraIdx(); dibujar(); } }, "Ahora"),
+      el("button", { type: "button", "aria-label": "Siguiente", onclick: () => { idx = (idx + 1) % 12; dibujar(); } }, "›"));
+    await cargarPuntos;
+    vista.append(el("div", { class: "panel" }, svg, nav), info,
+      el("div", { class: "panel" }, el("h2", null, "¿Te despertás siempre a la misma hora?"), chipsD, despCaja),
+      el("p", { class: "nota" }, "Reloj tradicional: cada canal tiene dos horas de máxima actividad. Usa la hora de este celular."));
+    dibujar();
+  }
+
   // ================= mapa 3D (Acu361: 361 puntos OMS sobre el cuerpo de Z-Anatomy; origen y licencias en 3d/LEEME.md)
   let cerrar3d = null, DATOS3D = null;
   const COLOR_MER = { LU: "#8fa3b3", LI: "#c9a227", ST: "#e08a1e", SP: "#b8962e", HT: "#d9443a", SI: "#e8705a", BL: "#3b6fc4",
@@ -1244,13 +1423,16 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       const ln = new THREE.Line(g, new THREE.LineBasicMaterial({ color: COLOR_MER[m] || "#888888" })); ln.userData.m = m; lineas.add(ln);
     }
     let filtroM = "", elegido = "";
+    const grupo = new Set((sel || "").split(",").filter(c => PUNTO[c] || EXTRAS[c]));
+    if (grupo.size < 2) grupo.clear();
+    const COLOR_GRUPO = "#ffb000";
     const m4 = new THREE.Matrix4(), col = new THREE.Color();
-    const visible = q => !filtroM || merDe(q[0]) === filtroM || q[0] === elegido;
+    const visible = q => !filtroM || merDe(q[0]) === filtroM || q[0] === elegido || grupo.has(q[0]);
     function pintar() {
       P.forEach((q, i) => {
-        const s = q[0] === elegido ? 1.9 : visible(q) ? 1 : 0.0001;
+        const s = q[0] === elegido ? 1.9 : grupo.has(q[0]) ? 1.5 : visible(q) ? 1 : 0.0001;
         m4.makeScale(s, s, s).setPosition(q[2], q[3], q[4]); inst.setMatrixAt(i, m4);
-        inst.setColorAt(i, col.set(q[0] === elegido ? COLOR_ELEGIDO : COLOR_MER[merDe(q[0])] || "#c0392b"));
+        inst.setColorAt(i, col.set(q[0] === elegido ? COLOR_ELEGIDO : grupo.has(q[0]) ? COLOR_GRUPO : COLOR_MER[merDe(q[0])] || "#c0392b"));
       });
       inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
       for (const ln of lineas.children) ln.visible = verLineas.checked && (!filtroM || ln.userData.m === filtroM);
@@ -1359,7 +1541,11 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     buscar.addEventListener("search", buscarPunto);
 
     pintar();
-    if (sel && PUNTO[sel]) elegir(sel, true); else mirar(...VISTAS.frente);
+    if (grupo.size) {
+      info.before(el("div", { class: "grupo3d" }, el("span", { class: "punto3d", style: "background:" + COLOR_GRUPO }), el("span", { class: "nota" }, "Resaltados (tocá uno para ir):"),
+        [...grupo].map(c => el("button", { type: "button", class: "chip", onclick: () => elegir(c, true) }, textoCod(c)))));
+      elegir([...grupo][0], true);
+    } else if (sel && (PUNTO[sel] || EXTRAS[sel])) elegir(sel, true); else mirar(...VISTAS.frente);
     let vivo = true;
     const ajustar = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     const ve = new V();
@@ -1392,7 +1578,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     if (cerrar3d) { try { cerrar3d(); } catch (e) {} cerrar3d = null; }
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
+    const tab = { patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
       if (r === "consulta") await pantallaConsulta(a);
@@ -1402,6 +1588,9 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       else if (r === "punto") await pantallaPunto(a);
       else if (r === "mapa3d") await pantallaMapa3d(a);
       else if (r === "tablas") await pantallaTablas(a);
+      else if (r === "patrones") await pantallaPatrones(a);
+      else if (r === "patron") await pantallaPatron(a);
+      else if (r === "reloj") await pantallaReloj(a);
       else if (r === "guia") await pantallaGuia();
       else if (r === "articulo") await pantallaArticulo(a);
       else if (r === "biblioteca") await pantallaBiblioteca();
