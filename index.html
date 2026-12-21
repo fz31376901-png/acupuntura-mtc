@@ -182,6 +182,8 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 .leyenda3d { display: flex; flex-wrap: wrap; gap: 5px; }
 .leyenda3d .ley { padding: 5px 9px; font-size: 0.78rem; border-radius: 999px; gap: 6px; }
 .leyenda3d .ley .punto3d { width: 12px; height: 12px; }
+.leyenda3d .ley.apagado { opacity: 0.45; text-decoration: line-through; }
+.ley-acc { padding: 6px 10px; font-size: 0.8rem; }
 .leyenda3d .ley.on { border-color: var(--ink); background: var(--jade-2); font-weight: 700; }
 .mer-cab { border-top: 5px solid var(--c); }
 .tabla .cats { display: flex; flex-wrap: wrap; gap: 3px; } .tabla .cats span { font-size: 0.7rem; padding: 2px 6px; border-radius: 999px; background: var(--jade-2); white-space: nowrap; }
@@ -1818,7 +1820,10 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
     const buscar = el("input", { type: "search", placeholder: "Buscar: ST36, 36E, Zusanli", "aria-label": "Buscar punto en el mapa", enterkeyhint: "search" });
     const selMer = el("select", { "aria-label": "Meridiano" }, el("option", { value: "" }, "Todos los meridianos"),
       Object.entries(MER).map(([m, [n, ab]]) => el("option", { value: m }, ab + " · " + n)), el("option", { value: "EX" }, "Puntos extra (ubicación aproximada)"));
-    const verLineas = el("input", { type: "checkbox", checked: true });
+    const verLineas = el("input", { type: "checkbox", checked: true }), verPuntos = el("input", { type: "checkbox", checked: true });
+    const apagados = new Set();                            // meridianos apagados por el usuario (se recuerda en este celular)
+    try { for (const m of JSON.parse(localStorage.getItem("mtc-3d-apagados") || "[]")) apagados.add(m); } catch (e) {}
+    const guardarApagados = () => { try { localStorage.setItem("mtc-3d-apagados", JSON.stringify([...apagados])); } catch (e) {} };
     const vistas = el("div", { class: "seg vistas3d" }, [["frente", "Frente"], ["espalda", "Espalda"], ["izq", "Izq."], ["der", "Der."], ["cabeza", "Cabeza"]]
       .map(([k, t]) => el("button", { type: "button", "data-v": k }, t)));
     let listo = false;
@@ -1829,8 +1834,10 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
     const enlaceMer = el("a", { class: "boton prim", hidden: true }, "");
     vista.append(
       el("div", { class: "panel" }, el("div", { class: "fila-top" }, buscar, selMer),
-        el("div", { class: "fila-top" }, vistas, el("label", { class: "chk" }, verLineas, "Meridianos")),
-        el("p", { class: "nota", style: "margin:0" }, "Colores de los meridianos (tocá uno para verlo solo):"), leyenda, enlaceMer, lienzo, info),
+        el("div", { class: "fila-top" }, vistas, el("label", { class: "chk" }, verLineas, "Líneas"), el("label", { class: "chk" }, verPuntos, "Puntos")),
+        el("div", { class: "fila-top" }, el("span", { class: "nota", style: "flex:1;min-width:160px" }, "Meridianos: tocá cada color para prenderlo o apagarlo."),
+          el("button", { type: "button", class: "ley-acc", "data-a": "todos" }, "Todos"), el("button", { type: "button", class: "ley-acc", "data-a": "ninguno" }, "Ninguno")),
+        leyenda, enlaceMer, lienzo, info),
       el("p", { class: "nota" }, "Puntos extra (gris oscuro): ubicación aproximada calculada por esta app. Cuerpo y ubicación de los 361 puntos: Acu361 (CC BY-SA 4.0), por consenso de 7 acupuntores, sobre el cuerpo de Z-Anatomy (CC BY-SA 4.0), basado en BodyParts3D (CC BY-SA 2.1 JP). Códigos OMS 2008. Es una referencia: confirme siempre la ubicación con su formación."));
 
     let THREE, OrbitControls;
@@ -1891,7 +1898,8 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
     if (grupo.size < 2) grupo.clear();
     const COLOR_GRUPO = "#ffb000";
     const m4 = new THREE.Matrix4(), col = new THREE.Color();
-    const visible = q => !filtroM || merDe(q[0]) === filtroM || q[0] === elegido || grupo.has(q[0]);
+    const merVisible = m => !apagados.has(m) && (!filtroM || m === filtroM);
+    const visible = q => q[0] === elegido || grupo.has(q[0]) || (verPuntos.checked && merVisible(merDe(q[0])));
     function pintar() {
       P.forEach((q, i) => {
         const s = q[0] === elegido ? 1.9 : grupo.has(q[0]) ? 1.5 : visible(q) ? 1 : 0.0001;
@@ -1899,7 +1907,7 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
         inst.setColorAt(i, col.set(q[0] === elegido ? COLOR_ELEGIDO : grupo.has(q[0]) ? COLOR_GRUPO : COLOR_MER[merDe(q[0])] || "#c0392b"));
       });
       inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      for (const ln of lineas.children) ln.visible = verLineas.checked && (!filtroM || ln.userData.m === filtroM);
+      for (const ln of lineas.children) ln.visible = verLineas.checked && merVisible(ln.userData.m);
     }
 
     const ctl = new OrbitControls(cam, renderer.domElement);
@@ -1991,10 +1999,13 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
       if (mejor) elegir(mejor, false, mejorQ[5] || "", mejorQ);
     });
 
+    const prendidos = () => Object.keys(MER).concat("EX").filter(merVisible);
     function marcarLeyenda() {
+      const solo = prendidos().length === 1 ? prendidos()[0] : "";
       [...leyenda.children].forEach(b => { const on = b.dataset.m === filtroM; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-      enlaceMer.hidden = !MER[filtroM];
-      if (MER[filtroM]) { enlaceMer.href = "#meridiano/" + filtroM; enlaceMer.textContent = "Ficha del meridiano " + MER[filtroM][1] + " · " + nomCorto(filtroM) + " ›"; }
+      [...leyenda.children].forEach(b => { const on = merVisible(b.dataset.m); b.classList.toggle("on", on); b.classList.toggle("apagado", !on); b.setAttribute("aria-pressed", on); });
+      enlaceMer.hidden = !MER[solo];
+      if (MER[solo]) { enlaceMer.href = "#meridiano/" + solo; enlaceMer.textContent = "Ficha del meridiano " + MER[solo][1] + " · " + nomCorto(solo) + " ›"; }
     }
     function enfocarMer(m) {                               // encuadra el recorrido completo del meridiano
       const qs = P.filter(q => merDe(q[0]) === m && q[1] !== "R"); if (!qs.length) return;
@@ -2076,10 +2087,25 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
         mirar(C0.clone(), new V(0.4, 1, 0.9), 720);
       }
     }
-    function verMeridiano(m) { filtroM = m; selMer.value = m; pintar(); marcarLeyenda(); if (m) enfocarMer(m); else mirar(...VISTAS.frente); }
-    leyenda.addEventListener("click", ev => { const b = ev.target.closest(".ley"); if (!b || !listo) return; verMeridiano(filtroM === b.dataset.m ? "" : b.dataset.m); });
+    function verMeridiano(m) { filtroM = m; apagados.clear(); guardarApagados(); selMer.value = m; pintar(); marcarLeyenda(); if (m) enfocarMer(m); else mirar(...VISTAS.frente); }
+    leyenda.addEventListener("click", ev => {                // prender o apagar cada meridiano
+      const b = ev.target.closest(".ley"); if (!b || !listo) return;
+      const m = b.dataset.m, todos = Object.keys(MER).concat("EX");
+      if (filtroM) { for (const x of todos) if (x !== filtroM) apagados.add(x); filtroM = ""; selMer.value = ""; }
+      apagados.has(m) ? apagados.delete(m) : apagados.add(m);
+      guardarApagados(); pintar(); marcarLeyenda();
+      const pr = prendidos(); if (pr.length === 1) enfocarMer(pr[0]);
+    });
+    for (const b of vista.querySelectorAll(".ley-acc")) b.addEventListener("click", () => {
+      if (!listo) return;
+      filtroM = ""; selMer.value = "";
+      if (b.dataset.a === "todos") apagados.clear(); else for (const x of Object.keys(MER).concat("EX")) apagados.add(x);
+      guardarApagados(); pintar(); marcarLeyenda(); if (b.dataset.a === "todos") mirar(...VISTAS.frente);
+    });
+    verPuntos.addEventListener("change", pintar);
     selMer.addEventListener("change", () => { if (listo) verMeridiano(selMer.value); });
     verLineas.addEventListener("change", pintar);
+    marcarLeyenda();
     const buscarPunto = () => {
       const q = buscar.value.trim().toLowerCase(), qc = q.replace(/[-\s]/g, ""); if (!q) return;
       const p = PUNTOS.find(p => p.c.toLowerCase() === qc) || PUNTOS.find(p => (MER[p.m][1] + p.n).toLowerCase() === qc) ||
