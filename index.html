@@ -115,6 +115,14 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 .sn button.no.on { background: var(--ink); color: var(--panel); }
 .sn button.ns.on { background: var(--oro); color: #fff; }
 .alerta { border: 1px solid var(--rojo); border-left-width: 4px; border-radius: 10px; padding: 10px 12px; color: var(--rojo); background: var(--panel); font-weight: 600; }
+.lienzo3d { height: 62vh; min-height: 320px; max-height: 720px; border-radius: 10px; overflow: hidden; touch-action: none; background: radial-gradient(circle at 50% 40%, var(--panel), var(--jade-2)); }
+.lienzo3d canvas { display: block; }
+.vistas3d button { padding: 8px 9px; }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.88rem; }
+.info3d { min-height: 44px; }
+.info3d .t { font-weight: 700; overflow-wrap: anywhere; }
+.info3d .cod { font-family: var(--mono); color: var(--jade); }
+.punto3d { width: 14px; height: 14px; border-radius: 50%; flex: none; }
 .guardar-fijo { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 -4px 14px rgb(0 0 0 / 0.08); }
 </style>
 </head>
@@ -122,7 +130,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v3</small>
+  <small>v4</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -616,7 +624,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
         conNota[p.c] != null ? el("span", { class: "marca", title: "Tiene notas tuyas" }, "★") : el("span", { "aria-hidden": "true" }, "›")));
     };
     buscar.addEventListener("input", dibujar);
-    vista.append(el("div", { class: "panel" }, buscar, chips, lista), el("p", { class: "nota" }, "Lista de 361 puntos (códigos OMS, nombres chinos y pinyin) tomada de Wikipedia, «List of acupuncture points», licencia CC BY-SA 4.0. Ubicación, funciones e indicaciones las cargás vos en cada punto."));
+    vista.append(el("a", { class: "boton prim", href: "#mapa3d", style: "justify-content:center" }, "Ver los puntos en el mapa 3D"), el("div", { class: "panel" }, buscar, chips, lista), el("p", { class: "nota" }, "Lista de 361 puntos (códigos OMS, nombres chinos y pinyin) tomada de Wikipedia, «List of acupuncture points», licencia CC BY-SA 4.0. Ubicación, funciones e indicaciones las cargás vos en cada punto."));
     dibujar();
   }
 
@@ -631,7 +639,8 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     vista.append(
       el("div", { class: "panel cab-punto" }, el("div", { class: "big" }, c + "  ·  " + MER[p.m][1] + p.n),
         el("div", { class: "zh" }, p.zh + "  " + p.pinyin + (p.py ? " (" + p.py + ")" : "")), el("div", { class: "nota" }, MER[p.m][0] + (p.en ? " · «" + p.en + "»" : "")),
-        el("div", { class: "nota" }, "Usado en " + usos + " sesiones.")),
+        el("div", { class: "nota" }, "Usado en " + usos + " sesiones."),
+        el("div", null, el("a", { class: "boton", href: "#mapa3d/" + c }, "Ver en el mapa 3D"))),
       REF[c] ? el("div", { class: "panel" }, el("h2", null, "Referencia"), el("div", { class: "ref" },
         el("div", null, el("b", null, "Ubicación: "), REF[c].ubicacion), el("div", null, el("b", null, "Indicaciones: "), REF[c].indicaciones),
         REF[c].precaucion ? el("div", { class: "aviso" }, el("b", null, "Precaución: "), REF[c].precaucion) : null),
@@ -1012,11 +1021,206 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     );
   }
 
+  // ================= mapa 3D (Acu361: 361 puntos OMS sobre el cuerpo de Z-Anatomy; origen y licencias en 3d/LEEME.md)
+  let cerrar3d = null, DATOS3D = null;
+  const COLOR_MER = { LU: "#8fa3b3", LI: "#c9a227", ST: "#e08a1e", SP: "#b8962e", HT: "#d9443a", SI: "#e8705a", BL: "#3b6fc4",
+    KI: "#27408f", PC: "#c2417a", TE: "#e07ab0", GB: "#3fa35b", LR: "#16754a", GV: "#7a52b3", CV: "#a868d8" };
+  const COLOR_ELEGIDO = "#00d5ff";
+  COLOR_MER.EX = "#3a4147";
+  // Puntos extra: textos propios (conocimiento general de MTC). Ubicación en 3D APROXIMADA, calculada desde puntos OMS vecinos.
+  const EXTRAS = {
+    "EX-HN1": ["Sishencong", "四神聪", "Cuatro puntos a 1 cun adelante, atrás y a cada lado de GV20 (DM20, Baihui).", "Cefalea, mareo, insomnio, mala memoria, epilepsia."],
+    "EX-HN3": ["Yintang", "印堂", "En el entrecejo, entre los extremos internos de las cejas.", "Insomnio, ansiedad, cefalea frontal, congestión nasal, rinitis, sinusitis."],
+    "EX-HN4": ["Yuyao", "鱼腰", "En el centro de la ceja, sobre la pupila mirando al frente.", "Dolor del arco de la ceja, párpado caído, temblor del párpado, molestias oculares."],
+    "EX-HN5": ["Taiyang", "太阳", "En la depresión de la sien, a 1 cun por detrás del punto medio entre el extremo externo de la ceja y el ángulo externo del ojo.", "Cefalea temporal y migraña, molestias oculares, parálisis facial."],
+    "EX-Anmian": ["Anmian", "安眠", "Punto medio entre TE17 (SJ17, Yifeng) y GB20 (VB20, Fengchi), detrás de la oreja.", "Insomnio, mareo, cefalea, palpitaciones, ansiedad."],
+    "EX-B1": ["Dingchuan", "定喘", "A 0,5 cun a cada lado de debajo de la apófisis espinosa de C7 (a la altura de GV14).", "Asma, tos, rigidez y dolor de cuello y hombro."],
+    "EX-B2": ["Jiaji (Huatuojiaji)", "夹脊", "17 pares, a 0,5 cun a cada lado de debajo de las apófisis espinosas de T1 a L5.", "Según el nivel: T1–T3 tórax y brazos; T4–T7 corazón y pulmón; T8–T12 digestivo; L1–L5 zona lumbar, piernas y pelvis."],
+    "EX-B3": ["Weiwanxiashu", "胃脘下俞", "A 1,5 cun a cada lado de debajo de la apófisis espinosa de T8.", "Sed y sequedad (diabetes en textos clásicos), dolor epigástrico, dolor costal."],
+    "EX-B7": ["Yaoyan", "腰眼", "En la depresión a 3,5 cun a cada lado de debajo de la apófisis espinosa de L4.", "Lumbalgia, debilidad lumbar, trastornos ginecológicos."],
+    "EX-B8": ["Shiqizhui", "十七椎", "En la línea media, debajo de la apófisis espinosa de L5.", "Lumbalgia, dismenorrea, dolor de piernas."],
+    "EX-CA1": ["Zigong", "子宫", "A 4 cun debajo del ombligo y 3 cun a cada lado de la línea media (a la altura de CV3, RM3).", "Prolapso uterino, menstruación irregular, dismenorrea, infertilidad. Precaución en embarazo."],
+    "EX-LE2": ["Heding", "鹤顶", "En la depresión del centro del borde superior de la rótula.", "Dolor, debilidad e hinchazón de rodilla."],
+    "EX-LE4": ["Neixiyan", "内膝眼", "Con la rodilla flexionada, en la depresión interna del ligamento rotuliano (la externa es ST35, E35, Dubi).", "Dolor e inflamación de rodilla."],
+    "EX-LE6": ["Dannang", "胆囊", "1 a 2 cun debajo de GB34 (VB34, Yanglingquan), en el punto más sensible a la presión.", "Dolor de vesícula y cólico biliar (complemento, siempre derivar), dolor de pierna."],
+    "EX-LE7": ["Lanwei", "阑尾", "Unos 2 cun debajo de ST36 (E36, Zusanli), en el punto más sensible a la presión.", "Molestias abdominales e indigestión; en dolor de apendicitis, derivar siempre al médico."],
+    "EX-LE10": ["Bafeng", "八风", "8 puntos en el dorso de los pies, en los pliegues entre los dedos.", "Dolor e hinchazón del dorso del pie, entumecimiento de los dedos."]
+  };
+
+  async function pantallaMapa3d(sel) {
+    await cargarPuntos; await cargarGuia;
+    titulo("Mapa 3D de puntos", true);
+    const estado = el("p", { class: "nota", style: "padding:12px" }, "Cargando el cuerpo 3D…");
+    const lienzo = el("div", { class: "lienzo3d" }, estado);
+    const info = el("div", { class: "info3d" }, el("p", { class: "nota" }, "Tocá un punto para ver cuál es. Un dedo gira el cuerpo; dos dedos acercan y lo mueven."));
+    const buscar = el("input", { type: "search", placeholder: "Buscar: ST36, 36E, Zusanli", "aria-label": "Buscar punto en el mapa", enterkeyhint: "search" });
+    const selMer = el("select", { "aria-label": "Meridiano" }, el("option", { value: "" }, "Todos los meridianos"),
+      Object.entries(MER).map(([m, [n, ab]]) => el("option", { value: m }, ab + " · " + n)), el("option", { value: "EX" }, "Puntos extra (ubicación aproximada)"));
+    const verLineas = el("input", { type: "checkbox", checked: true });
+    const vistas = el("div", { class: "seg vistas3d" }, [["frente", "Frente"], ["espalda", "Espalda"], ["izq", "Izq."], ["der", "Der."], ["cabeza", "Cabeza"]]
+      .map(([k, t]) => el("button", { type: "button", "data-v": k }, t)));
+    vista.append(
+      el("div", { class: "panel" }, el("div", { class: "fila-top" }, buscar, selMer),
+        el("div", { class: "fila-top" }, vistas, el("label", { class: "chk" }, verLineas, "Meridianos")), lienzo, info),
+      el("p", { class: "nota" }, "Puntos extra (gris oscuro): ubicación aproximada calculada por esta app. Cuerpo y ubicación de los 361 puntos: Acu361 (CC BY-SA 4.0), por consenso de 7 acupuntores, sobre el cuerpo de Z-Anatomy (CC BY-SA 4.0), basado en BodyParts3D (CC BY-SA 2.1 JP). Códigos OMS 2008. Es una referencia: confirme siempre la ubicación con su formación."));
+
+    let THREE, OrbitControls;
+    try {
+      [THREE, { OrbitControls }] = await Promise.all([import("./3d/three.module.min.js"), import("./3d/OrbitControls.js")]);
+      if (!DATOS3D) {
+        const [glb, pts] = await Promise.all([
+          fetch("3d/piel.glb").then(r => { if (!r.ok) throw new Error("piel " + r.status); return r.arrayBuffer(); }),
+          fetch("3d/puntos3d.json").then(r => { if (!r.ok) throw new Error("puntos " + r.status); return r.json(); })]);
+        DATOS3D = { glb, pts };
+      }
+    } catch (e) { estado.textContent = "No se pudo cargar el mapa 3D (" + (e && e.message ? e.message : e) + "). Revise la conexión y vuelva a abrirlo."; return; }
+    if (!lienzo.isConnected) return;                       // se fue a otra pantalla mientras cargaba
+
+    function leerGlb(buf) {                                 // el archivo tiene una sola malla: posiciones, normales e índices
+      const dv = new DataView(buf), lenJ = dv.getUint32(12, true);
+      const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, lenJ)));
+      const bin = 20 + lenJ + 8, pr = j.meshes[0].primitives[0];
+      const acc = i => {
+        const a = j.accessors[i], bv = j.bufferViews[a.bufferView], ini = bin + (bv.byteOffset || 0) + (a.byteOffset || 0);
+        const n = a.count * (a.type === "VEC3" ? 3 : 1);
+        return a.componentType === 5125 ? new Uint32Array(buf.slice(ini, ini + 4 * n)) : new Float32Array(buf.slice(ini, ini + 4 * n));
+      };
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(acc(pr.attributes.POSITION), 3));
+      g.setAttribute("normal", new THREE.BufferAttribute(acc(pr.attributes.NORMAL), 3));
+      g.setIndex(new THREE.BufferAttribute(acc(pr.indices), 1));
+      g.computeBoundingSphere();
+      return g;
+    }
+
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+    catch (e) { estado.textContent = "Este celular no puede mostrar gráficos 3D (WebGL)."; return; }
+    const W = () => Math.max(1, lienzo.clientWidth), H = () => Math.max(1, lienzo.clientHeight);
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setSize(W(), H());
+    lienzo.textContent = ""; lienzo.append(renderer.domElement);
+    const escena = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(35, W() / H(), 10, 12000);
+    escena.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.0));
+    const luz = new THREE.DirectionalLight(0xffffff, 1.4); luz.position.set(300, 400, 1000); cam.add(luz); escena.add(cam);   // la luz sigue a la cámara
+    const piel = new THREE.Mesh(leerGlb(DATOS3D.glb), new THREE.MeshStandardMaterial({ color: 0xe9c9b0, roughness: 0.8 }));
+    escena.add(piel);
+
+    // puntos: una esfera por punto (670: los bilaterales están a los dos lados)
+    const P = DATOS3D.pts.puntos.concat(DATOS3D.pts.extras || []);   // [código, lado L/R/M, x, y, z, nota?] en mm
+    const merDe = c => c.startsWith("EX") ? "EX" : c.replace(/\d+$/, "");
+    const inst = new THREE.InstancedMesh(new THREE.SphereGeometry(6, 14, 10), new THREE.MeshStandardMaterial({ roughness: 0.45 }), P.length);
+    inst.frustumCulled = false; escena.add(inst);
+    const lineas = new THREE.Group(); escena.add(lineas);
+    for (const [m, segs] of Object.entries(DATOS3D.pts.meridianos)) for (const s of segs) {
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(s, 3));
+      const ln = new THREE.Line(g, new THREE.LineBasicMaterial({ color: COLOR_MER[m] || "#888888" })); ln.userData.m = m; lineas.add(ln);
+    }
+    let filtroM = "", elegido = "";
+    const m4 = new THREE.Matrix4(), col = new THREE.Color();
+    const visible = q => !filtroM || merDe(q[0]) === filtroM || q[0] === elegido;
+    function pintar() {
+      P.forEach((q, i) => {
+        const s = q[0] === elegido ? 1.9 : visible(q) ? 1 : 0.0001;
+        m4.makeScale(s, s, s).setPosition(q[2], q[3], q[4]); inst.setMatrixAt(i, m4);
+        inst.setColorAt(i, col.set(q[0] === elegido ? COLOR_ELEGIDO : COLOR_MER[merDe(q[0])] || "#c0392b"));
+      });
+      inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+      for (const ln of lineas.children) ln.visible = verLineas.checked && (!filtroM || ln.userData.m === filtroM);
+    }
+
+    const ctl = new OrbitControls(cam, renderer.domElement);
+    ctl.enableDamping = true; ctl.minDistance = 120; ctl.maxDistance = 5000;
+    const V = THREE.Vector3;
+    function mirar(objetivo, dir, dist) { ctl.target.copy(objetivo); cam.position.copy(objetivo).add(dir.clone().normalize().multiplyScalar(dist)); ctl.update(); }
+    const VISTAS = { frente: [new V(0, 870, 0), new V(0, 0.05, 1), 3300], espalda: [new V(0, 870, 0), new V(0, 0.05, -1), 3300],
+      izq: [new V(0, 870, 0), new V(1, 0.05, 0), 3300], der: [new V(0, 870, 0), new V(-1, 0.05, 0), 3300], cabeza: [new V(0, 1560, 10), new V(0, 0.1, 1), 750] };
+    vistas.addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) mirar(...VISTAS[b.dataset.v]); });
+
+    function mostrarInfo(c, nota) {
+      info.textContent = "";
+      const x = EXTRAS[c];
+      if (x) {
+        info.append(el("div", { class: "fila-top" }, el("span", { class: "punto3d", style: "background:" + COLOR_ELEGIDO }),
+          el("div", { style: "flex:1;min-width:160px" }, el("div", { class: "t" }, el("span", { class: "cod" }, c.replace("EX-Anmian", "EX")), " · " + x[0] + " " + x[1] + (nota ? " · " + nota : "")),
+            el("div", { class: "nota" }, el("b", null, "Ubicación: "), x[2]), el("div", { class: "nota" }, el("b", null, "Para qué sirve: "), x[3]),
+            el("div", { class: "nota aviso" }, "Punto extra: en el 3D la ubicación es aproximada (calculada desde los puntos vecinos)."))));
+        return;
+      }
+      const p = PUNTO[c]; if (!p) return;
+      info.append(el("div", { class: "fila-top" },
+        el("span", { class: "punto3d", style: "background:" + COLOR_ELEGIDO }),
+        el("div", { style: "flex:1;min-width:160px" }, el("div", { class: "t" }, el("span", { class: "cod" }, c), " (" + MER[p.m][1] + p.n + ") · " + p.pinyin + " " + p.zh),
+          el("div", { class: "nota" }, MER[p.m][0] + (REF[c] ? " · " + REF[c].ubicacion : ""))),
+        el("a", { class: "boton prim", href: "#punto/" + c }, "Ver ficha del punto")));
+    }
+    function elegir(c, centrar, nota) {
+      elegido = c; pintar(); mostrarInfo(c, nota);
+      if (centrar) {
+        const q = P.find(x => x[0] === c && x[1] !== "R") || P.find(x => x[0] === c); if (!q) return;
+        const pos = new V(q[2], q[3], q[4]), dir = new V(q[2], 0, q[4]);
+        if (dir.length() < 30) dir.set(0, 0, q[4] < 0 ? -1 : 1);
+        mirar(pos, dir.normalize().add(new V(0, 0.15, 0)), 520);
+      }
+    }
+
+    // tocar: elige el punto visible más cercano al dedo (hasta 28 px), sin tomar los que quedan detrás del cuerpo
+    const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), vp = new V();
+    let toque = null;
+    renderer.domElement.addEventListener("pointerdown", e => { toque = [e.clientX, e.clientY]; });
+    renderer.domElement.addEventListener("pointerup", e => {
+      if (!toque || Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 8) { toque = null; return; }
+      toque = null;
+      const r = renderer.domElement.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      v2.set(x / r.width * 2 - 1, -(y / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
+      const hit = ray.intersectObject(piel)[0], dPiel = hit ? hit.distance : Infinity;
+      let mejor = null, mejorNota = "", mejorD = 28;
+      for (const q of P) {
+        if (!visible(q)) continue;
+        vp.set(q[2], q[3], q[4]); const dCam = vp.distanceTo(cam.position);
+        if (dCam > dPiel + 45) continue;                    // queda detrás de la piel que tocó
+        vp.project(cam); if (vp.z > 1) continue;
+        const d = Math.hypot((vp.x + 1) / 2 * r.width - x, (1 - vp.y) / 2 * r.height - y);
+        if (d < mejorD) { mejorD = d; mejor = q[0]; mejorNota = q[5] || ""; }
+      }
+      if (mejor) elegir(mejor, false, mejorNota);
+    });
+
+    selMer.addEventListener("change", () => { filtroM = selMer.value; pintar(); });
+    verLineas.addEventListener("change", pintar);
+    const buscarPunto = () => {
+      const q = buscar.value.trim().toLowerCase(), qc = q.replace(/[-\s]/g, ""); if (!q) return;
+      const p = PUNTOS.find(p => p.c.toLowerCase() === qc) || PUNTOS.find(p => (MER[p.m][1] + p.n).toLowerCase() === qc) ||
+        PUNTOS.find(p => p.pinyin.toLowerCase() === q) || PUNTOS.find(p => p.pinyin.toLowerCase().includes(q) || p.zh.includes(q));
+      const ex = !p && Object.entries(EXTRAS).find(([k, v]) => k.toLowerCase() === qc || v[0].toLowerCase().includes(q));
+      if (p) { if (filtroM && p.m !== filtroM) { filtroM = ""; selMer.value = ""; } elegir(p.c, true); buscar.blur(); }
+      else if (ex) { if (filtroM && filtroM !== "EX") { filtroM = ""; selMer.value = ""; } elegir(ex[0], true); buscar.blur(); }
+      else { info.textContent = ""; info.append(el("p", { class: "msg mal" }, "No encontré ese punto.")); }
+    };
+    buscar.addEventListener("keydown", e => { if (e.key === "Enter") buscarPunto(); });
+    buscar.addEventListener("search", buscarPunto);
+
+    pintar();
+    if (sel && PUNTO[sel]) elegir(sel, true); else mirar(...VISTAS.frente);
+    let vivo = true;
+    const ajustar = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
+    const ciclo = () => { if (!vivo) return; ctl.update(); renderer.render(escena, cam); requestAnimationFrame(ciclo); };
+    window.addEventListener("resize", ajustar);
+    cerrar3d = () => {
+      vivo = false; window.removeEventListener("resize", ajustar); ctl.dispose();
+      escena.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+      renderer.dispose();
+    };
+    ciclo();
+  }
+
   // ================= navegación
   async function mostrar() {
+    if (cerrar3d) { try { cerrar3d(); } catch (e) {} cerrar3d = null; }
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
+    const tab = { mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
       if (r === "consulta") await pantallaConsulta(a);
@@ -1024,6 +1228,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       else if (r === "sesion") await pantallaSesion(a, b);
       else if (r === "puntos") await pantallaPuntos();
       else if (r === "punto") await pantallaPunto(a);
+      else if (r === "mapa3d") await pantallaMapa3d(a);
       else if (r === "guia") await pantallaGuia();
       else if (r === "articulo") await pantallaArticulo(a);
       else if (r === "biblioteca") await pantallaBiblioteca();
