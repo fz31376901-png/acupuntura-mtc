@@ -188,8 +188,9 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 .lienzo-oreja { background: radial-gradient(circle at 50% 45%, var(--panel), var(--jade-2)); border-radius: 12px; padding: 6px; }
 svg.oreja { width: 100%; max-width: 380px; display: block; margin: 0 auto; touch-action: manipulation; }
 svg.oreja .piel { fill: #f3d2bd; stroke: #b98a72; stroke-width: 2; } svg.oreja .borde, svg.oreja .pliegue { fill: none; stroke: #b98a72; stroke-width: 2.2; stroke-linecap: round; }
+svg.oreja .concha { fill: #e8b9a0; stroke: none; } svg.oreja .fosa { fill: #ecc3ab; stroke: none; } svg.oreja .pliegue.fino { stroke-width: 1.2; }
 svg.oreja .suave { fill: none; stroke: #b98a72; stroke-width: 1; stroke-dasharray: 3 4; }
-svg.oreja .zona { font: 600 9px var(--font); fill: #7a5a4a; text-anchor: middle; }
+svg.oreja .zona { font: 600 8px var(--font); fill: #7a5a4a; text-anchor: middle; pointer-events: none; }
 svg.oreja .pt-oreja { cursor: pointer; } svg.oreja .pt-oreja circle { stroke: #fff; stroke-width: 1.6; }
 svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.oreja .pt-oreja.on circle { stroke: #00d5ff; stroke-width: 4; }
 .sel-cra { outline: 3px solid var(--jade); }
@@ -201,7 +202,7 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v12</small>
+  <small>v13</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -1705,13 +1706,16 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
     const pth = (d, cls) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", cls); svg.append(p); return p; };
     pth("M92 180 C70 110 100 30 175 22 C250 14 292 75 284 160 C278 225 252 262 244 305 C238 345 236 382 210 412 C186 440 140 436 126 404 C118 384 120 362 128 346 C118 330 104 300 106 270 C108 240 98 210 92 180 Z", "piel");
     pth("M110 192 C96 126 120 52 178 45 C240 38 268 92 262 162 C257 222 232 258 226 300 C222 330 222 352 214 372", "borde");
+    pth("M122 140 C160 142 205 150 228 172 C236 220 228 280 206 318 C190 306 160 306 146 320 C134 300 132 270 128 240 C124 210 112 190 110 175 Z", "concha");
+    pth("M212 64 C222 100 228 140 230 166 C200 150 160 140 124 138 C140 110 170 80 212 64 Z", "fosa");
+    pth("M188 330 C210 290 226 232 221 176", "pliegue fino");
     pth("M200 338 C222 292 240 232 233 172 C230 140 222 100 212 62", "pliegue");                 // antihélix y pilar superior
     pth("M231 168 C200 150 160 140 122 138", "pliegue");                                      // pilar inferior
     pth("M92 188 C115 200 142 200 168 216", "pliegue");                                       // raíz del hélix
     pth("M108 228 C132 240 134 276 112 292", "pliegue");                                      // trago
     pth("M146 322 C168 302 202 302 214 330", "pliegue");                                      // antitrago
     pth("M132 346 C152 340 196 342 218 350", "suave");                                        // límite del lóbulo
-    const zonas = [["Hélix", 150, 18], ["Escafa", 272, 120], ["Antihélix", 240, 300], ["Fosa triangular", 168, 92], ["Concha", 170, 240], ["Trago", 84, 250], ["Antitrago", 220, 316], ["Lóbulo", 222, 425]];
+    const zonas = [["Hélix", 150, 18], ["Escafa", 264, 193], ["Antihélix", 252, 302], ["Fosa triangular", 165, 100], ["Concha", 178, 290], ["Trago", 84, 250], ["Antitrago", 234, 336], ["Lóbulo", 222, 425]];
     for (const [t, x, y] of zonas) { const tx = document.createElementNS(NS, "text"); tx.setAttribute("x", x); tx.setAttribute("y", y); tx.setAttribute("class", "zona"); tx.textContent = t; svg.append(tx); }
     return svg;
   }
@@ -2026,9 +2030,24 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
       }
       return [null, null];
     }
-    function sobreCabeza(a, b) {
-      const ra = a.distanceTo(C0), rb = b.distanceTo(C0), out = [];
-      for (let k = 0; k <= 24; k++) { const t = k / 24, p = a.clone().lerp(b, t); out.push(C0.clone().add(p.sub(C0).normalize().multiplyScalar(ra + (rb - ra) * t + 3))); }
+    let cabeza = null;
+    const rc = new THREE.Raycaster();
+    function mallaCabeza() {                              // solo los triángulos de la cabeza, para que el rayo sea rápido
+      if (cabeza) return cabeza;
+      const g = piel.geometry, pos = g.attributes.position, idx = g.index.array, sel = [];
+      for (let k = 0; k < idx.length; k += 3) if (pos.getY(idx[k]) > 1440 && pos.getY(idx[k + 1]) > 1440 && pos.getY(idx[k + 2]) > 1440) sel.push(idx[k], idx[k + 1], idx[k + 2]);
+      const gh = new THREE.BufferGeometry(); gh.setAttribute("position", pos); gh.setIndex(sel); gh.computeBoundingSphere();
+      cabeza = new THREE.Mesh(gh, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); cabeza.updateMatrixWorld(true);
+      return cabeza;
+    }
+    function sobreCabeza(a, b) {                          // cada muestra se apoya sobre la piel real y se levanta 2,5 mm
+      const out = [], malla = mallaCabeza();
+      for (let k = 0; k <= 16; k++) {
+        const dir = a.clone().lerp(b, k / 16).sub(C0).normalize();
+        rc.set(C0.clone().add(dir.clone().multiplyScalar(320)), dir.clone().negate());
+        const hit = rc.intersectObject(malla, false)[0];
+        out.push(hit ? hit.point.clone().add(dir.multiplyScalar(2.5)) : C0.clone().add(dir.multiplyScalar(a.distanceTo(C0) + 3)));
+      }
       return out;
     }
     const PALETA = ["#e6194b", "#f58231", "#ffe119", "#bfef45", "#3cb44b", "#42d4f4", "#4363d8", "#911eb4", "#f032e6", "#a9a9a9", "#9a6324", "#800000", "#469990", "#000075"];
@@ -2083,7 +2102,8 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
         el("button", { type: "button", class: "chip", onclick: () => dibujarCraneo("todas") }, "Todas"),
         CRA.map(c => el("button", { type: "button", class: "chip", "data-cr": c.id, onclick: () => dibujarCraneo(c.id) }, c.id)));
       lienzo.before(chipsCr);
-      verLineas.checked = false; pintar();
+      verLineas.checked = false; pintar(); inst.visible = false;              // en craneopuntura se ven solo las líneas
+      setTimeout(() => lienzo.scrollIntoView({ block: "center" }), 300);
       dibujarCraneo(CRA.some(c => c.id === sel.slice(3)) ? sel.slice(3) : "todas");
     } else if (sel && /^m:/.test(sel) && (MER[sel.slice(2)] || sel.slice(2) === "EX")) verMeridiano(sel.slice(2));
     else if (sel && (PUNTO[sel] || EXTRAS[sel])) elegir(sel, true); else mirar(...VISTAS.frente);
