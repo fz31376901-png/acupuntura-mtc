@@ -1763,7 +1763,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       menu.append(
         el("div", { class: "fila-top" }, el("div", { style: "flex:1;min-width:0" },
           el("div", { class: "cab" }, el("span", { class: "cod" }, d.cod), d.codEs ? " · " + d.codEs : "", " · " + d.nombre),
-          el("div", { class: "nota" }, (d.merLargo || d.mer) + (nota ? " · " + nota : "") + (d.en ? " · «" + d.en + "»" : ""))),
+          el("div", { class: "nota" }, (d.merLargo || d.mer) + (nota ? " · " + nota : ""))),
           el("button", { type: "button", "aria-label": "Cerrar", onclick: () => { menu.hidden = true; } }, "✕")),
         el("div", { class: "cuerpo" },
           (CATEG[c] || []).length ? el("div", { class: "chips" }, CATEG[c].map(x => el("span", { class: "chip tipo" }, x))) : null,
@@ -1828,7 +1828,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 
     pintar();
     if (grupo.size) {
-      info.before(el("div", { class: "grupo3d" }, el("span", { class: "punto3d", style: "background:" + COLOR_GRUPO }), el("span", { class: "nota" }, "Resaltados (tocá uno para ir):"),
+      lienzo.before(el("div", { class: "grupo3d" }, el("span", { class: "punto3d", style: "background:" + COLOR_GRUPO }), el("span", { class: "nota" }, "Resaltados (tocá uno para ir):"),
         [...grupo].map(c => el("button", { type: "button", class: "chip", onclick: () => elegir(c, true) }, textoCod(c)))));
       elegir([...grupo][0], true);
     } else if (sel && (PUNTO[sel] || EXTRAS[sel])) elegir(sel, true); else mirar(...VISTAS.frente);
