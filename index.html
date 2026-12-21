@@ -159,6 +159,16 @@ svg.reloj .sector { cursor: pointer; } svg.reloj .sector path { stroke: var(--pa
 svg.reloj .sector text { font: 600 10px var(--font); pointer-events: none; }
 svg.reloj .hora { font: 600 10px var(--font); fill: var(--muted); }
 svg.reloj .centro { font: 700 17px var(--font); fill: var(--ink); } svg.reloj .centro-sub { font: 500 11px var(--font); fill: var(--muted); }
+.progreso { flex: 1; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; } .progreso span { display: block; height: 100%; background: var(--jade); width: 0; transition: width .2s; }
+.contador { font: 700 0.9rem var(--mono); color: var(--muted); min-width: 4ch; text-align: right; }
+.preg-bg h2 { font-size: 1.25rem; line-height: 1.3; }
+button.opcion { width: 100%; justify-content: flex-start; text-align: left; gap: 12px; padding: 14px; font-size: 1rem; font-weight: 500; border-radius: 12px; }
+button.opcion .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--muted); flex: none; }
+button.opcion.on { border-color: var(--jade); background: var(--jade-2); } button.opcion.on .radio { border-color: var(--jade); background: radial-gradient(var(--jade) 45%, transparent 50%); }
+.eje { display: grid; gap: 4px; } .eje-tit { display: flex; justify-content: space-between; gap: 6px; font-size: 0.85rem; color: var(--muted); } .eje-tit b { color: var(--ink); text-align: center; }
+.eje-barra { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #3b6fc4, var(--border) 50%, #d9443a); }
+.eje-marca { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--panel); border: 3px solid var(--ink); }
+.nav-bg { justify-content: space-between; } .nav-bg button { flex: 1; justify-content: center; }
 .guardar-fijo { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 -4px 14px rgb(0 0 0 / 0.08); }
 </style>
 </head>
@@ -166,7 +176,7 @@ svg.reloj .centro { font: 700 17px var(--font); fill: var(--ink); } svg.reloj .c
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v7</small>
+  <small>v8</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -547,7 +557,9 @@ svg.reloj .centro { font: 700 17px var(--font); fill: var(--ink); } svg.reloj .c
           campo("Observaciones", f.lenguaNota), el("h3", null, "Fotos de la lengua"), galeria(fotosLengua)),
         el("details", null, el("summary", null, "Pulso"), chipsSel(PULSOS, pulsoSel),
           el("div", { class: "grid2", style: "margin-top:8px" }, campo("Izquierda (cun · guan · chi)", f.pulsoIzq), campo("Derecha (cun · guan · chi)", f.pulsoDer))),
-        el("details", null, el("summary", null, "Ocho principios"), principios),
+        el("details", null, el("summary", null, "Ocho principios"), principios,
+          h.bagang ? el("p", { class: "nota" }, "Evaluación del " + fechaTxt(h.bagang.fecha) + ": " + h.bagang.conclusion) : null,
+          nuevo ? el("p", { class: "nota" }, "Guarde el paciente para hacer la evaluación por preguntas.") : el("a", { class: "boton", href: "#bagang/" + p.id, style: "margin-top:8px" }, "Evaluar con preguntas (Ba Gang)")),
         el("div", { class: "panel", style: "background:var(--jade-2)" }, el("div", { class: "fila-top" }, el("h2", { style: "flex:1" }, "Asistente de diagnóstico"), el("button", { type: "button", class: "prim", onclick: analizar }, "Analizar")),
           el("p", { class: "nota" }, "Orientativo, según los patrones clásicos de MTC. Responda las preguntas para afinar; el diagnóstico lo decide usted."), asist),
         el("div", null, campo("Síndrome / diagnóstico MTC", f.sindrome), el("details", null, el("summary", null, "Síndromes frecuentes"), ayudas(f.sindrome, SINDROMES))),
@@ -704,7 +716,7 @@ svg.reloj .centro { font: 700 17px var(--font); fill: var(--ink); } svg.reloj .c
       for (const a of l) lista.append(el("a", { class: "item", href: "#articulo/" + a.id }, el("div", null, el("div", { class: "t" }, a.t), el("div", { class: "s" }, a.cat)), el("span", { "aria-hidden": "true" }, "›")));
     };
     buscar.addEventListener("input", dibujar);
-    vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"),
+    vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"), el("a", { class: "boton prim", href: "#bagang" }, "8 principios (Ba Gang)"),
         el("a", { class: "boton", href: "#tablas" }, "Tablas de puntos")),
       el("div", { class: "panel" }, buscar, lista),
       el("p", { class: "nota" }, "Textos propios de la app con conocimiento general de MTC y acupuntura. Lo de sus cursos y libros cárguelo en la Biblioteca."));
@@ -1326,6 +1338,103 @@ svg.reloj .centro { font: 700 17px var(--font); fill: var(--ink); } svg.reloj .c
     dibujar();
   }
 
+  // ================= 8 principios (Ba Gang): evaluación paso a paso. Ejes: ie = Interior(−)/Exterior(+), fc = Frío(−)/Calor(+),
+  // vp = Vacío(−)/Plenitud(+), yy = Yin(−)/Yang(+). Cada opción suma puntos a uno o más ejes. Preguntas y puntajes propios de la app.
+  const BAGANG = [
+    ["Vacío · Plenitud", "¿Cómo está la energía de la persona?", [["Muy activa, inquieta, no para", { vp: 2, yy: 1 }], ["Activa", { vp: 1 }], ["Normal", {}], ["Algo cansada, prefiere descansar", { vp: -1, yy: -0.5 }], ["Agotada, sin fuerzas", { vp: -2, yy: -1 }]]],
+    ["Interior · Exterior", "¿Cómo empezaron los síntomas?", [["De golpe, hace pocos días", { ie: 1, vp: 1 }], ["De a poco, en semanas", { ie: -1 }], ["Hace meses o años (crónico)", { ie: -2, vp: -1 }]]],
+    ["Interior · Exterior", "¿Dónde se sienten principalmente?", [["En la superficie: piel, músculos, nuca, articulaciones", { ie: 2 }], ["En la superficie y también adentro", {}], ["Adentro: abdomen, pecho, órganos, ánimo", { ie: -2 }]]],
+    ["Interior · Exterior", "¿Hay fiebre o escalofríos?", [["Escalofríos y fiebre al mismo tiempo", { ie: 2 }], ["Fiebre o calor fuerte, sin escalofríos", { fc: 2, ie: -1, vp: 1 }], ["Calor suave por la tarde o la noche", { fc: 1, vp: -1, ie: -1 }], ["Nada de eso", {}], ["Frío que mejora al abrigarse", { fc: -2, vp: -1, ie: -1 }]]],
+    ["Frío · Calor", "¿Cómo tolera el frío y el calor?", [["Tiene calor todo el tiempo, busca el fresco", { fc: 2, yy: 1 }], ["Prefiere el fresco, le molesta el calor", { fc: 1 }], ["Sin preferencia", {}], ["Prefiere el calor, le molesta el frío", { fc: -1 }], ["Muy friolento, siempre abrigado", { fc: -2, yy: -1 }]]],
+    ["Frío · Calor", "¿Cómo están las manos y los pies?", [["Calientes", { fc: 1 }], ["Normales", {}], ["Fríos", { fc: -1 }], ["Helados", { fc: -2, vp: -1 }]]],
+    ["Frío · Calor", "¿Cómo es la sed?", [["Mucha sed, de bebidas frías", { fc: 2 }], ["Bastante sed", { fc: 1 }], ["Normal", {}], ["Poca sed", { fc: -1 }], ["Sin sed, prefiere bebidas calientes", { fc: -2 }]]],
+    ["Frío · Calor", "¿Cómo son la orina y las heces?", [["Orina escasa y oscura, heces secas o duras", { fc: 2, vp: 1 }], ["Normales", {}], ["Orina abundante y clara, heces blandas", { fc: -2, vp: -1 }]]],
+    ["Frío · Calor", "¿Cómo está la cara?", [["Roja", { fc: 2, yy: 1 }], ["Mejillas rojas solo por la tarde", { fc: 1, vp: -1 }], ["Color normal", {}], ["Pálida", { fc: -1, vp: -1 }], ["Blanca brillante o apagada, hinchada", { fc: -2, yy: -1 }]]],
+    ["Vacío · Plenitud", "Si hay dolor, ¿cómo es?", [["No hay dolor", {}], ["Intenso y fijo, empeora al presionar", { vp: 2 }], ["Distensión que va y viene", { vp: 1 }], ["Sordo, mejora con presión y calor", { vp: -2, fc: -1 }], ["Leve, mejora con el descanso", { vp: -1 }]]],
+    ["Vacío · Plenitud", "¿Cómo son la voz y la respiración?", [["Voz fuerte, respiración fuerte o ruidosa", { vp: 2, yy: 1 }], ["Normales", {}], ["Voz débil, le falta el aire al hablar", { vp: -1 }], ["Voz muy débil, respiración corta", { vp: -2, yy: -1 }]]],
+    ["Vacío · Plenitud", "¿Cómo cambian los síntomas con el descanso y la actividad?", [["Empeoran con el reposo y mejoran al moverse", { vp: 1 }], ["No cambian", {}], ["Mejoran con el descanso y empeoran con el esfuerzo", { vp: -2 }]]],
+    ["Yin · Yang", "¿Cómo duerme?", [["Le cuesta dormir, mente muy activa", { yy: 1, fc: 1 }], ["Sueño liviano, se despierta fácil", { vp: -1 }], ["Duerme bien y descansa", {}], ["Necesita dormir mucho, le cuesta despertar", { yy: -1 }], ["Mucho sueño de día, sin energía", { yy: -2, vp: -1 }]]],
+    ["Lengua", "¿Cómo es la lengua? (si la observó)", [["Roja con saburra amarilla", { fc: 2, vp: 1 }], ["Roja con poca o sin saburra", { fc: 1, vp: -2 }], ["Normal: rosada con saburra fina blanca", {}], ["Pálida, hinchada y húmeda", { fc: -2, vp: -1 }], ["Saburra blanca y gruesa", { vp: 1, fc: -1 }]]],
+    ["Pulso", "¿Cómo es el pulso? (lo más destacado)", [["Flotante (se siente apenas apoyando)", { ie: 2 }], ["Profundo (hay que apretar)", { ie: -2 }], ["Rápido", { fc: 2 }], ["Lento", { fc: -2 }], ["Fuerte y lleno", { vp: 2 }], ["Débil o fino", { vp: -2 }], ["Normal", {}]]]
+  ];
+  const EJES = [["ie", "Interior", "Exterior", "ext"], ["fc", "Frío", "Calor", "frio"], ["vp", "Vacío", "Plenitud", "vacio"], ["yy", "Yin", "Yang", "yin"]];
+
+  function calcularBagang(resp) {
+    const suma = { ie: 0, fc: 0, vp: 0, yy: 0 }, max = { ie: 0, fc: 0, vp: 0, yy: 0 };
+    BAGANG.forEach(([, , ops], i) => {
+      for (const k in max) max[k] += Math.max(...ops.map(o => Math.abs(o[1][k] || 0)));
+      const r = resp[i]; if (r == null) return;
+      for (const [k, v] of Object.entries(ops[r][1])) suma[k] += v;
+    });
+    const pct = {}; for (const k in suma) pct[k] = max[k] ? Math.round(100 * suma[k] / max[k]) : 0;
+    pct.yy = Math.round((pct.yy * 2 + pct.ie + pct.fc + pct.vp) / 5);       // Yang = Exterior + Calor + Plenitud; Yin = lo opuesto
+    const lado = k => Math.abs(pct[k]) < 15 ? 0 : Math.sign(pct[k]);
+    const ie = lado("ie"), fc = lado("fc"), vp = lado("vp");
+    let conc;
+    if (ie > 0) conc = fc > 0 ? "Exterior con Calor: invasión de Viento-Calor." : fc < 0 ? "Exterior con Frío: invasión de Viento-Frío." : "Cuadro exterior (invasión externa reciente).";
+    else if (fc > 0 && vp < 0) conc = "Calor por vacío: deficiencia de Yin.";
+    else if (fc < 0 && vp < 0) conc = "Frío por vacío: deficiencia de Yang.";
+    else if (fc > 0 && vp > 0) conc = "Calor por exceso (Calor pleno o Fuego).";
+    else if (fc < 0 && vp > 0) conc = "Frío por exceso (Frío que invade el interior).";
+    else if (vp < 0) conc = "Vacío sin frío ni calor marcados: deficiencia de Qi o de Sangre.";
+    else if (vp > 0) conc = "Plenitud sin frío ni calor marcados: estancamiento (Qi, Sangre, Flema o Humedad).";
+    else conc = "Sin un desequilibrio marcado en los ocho principios.";
+    const princ = {}; for (const [k, a, b, clave] of EJES) princ[clave] = Math.abs(pct[k]) < 15 ? (clave === "yin" ? "Mixto" : "") : pct[k] < 0 ? a : b;
+    return { pct, conc, princ };
+  }
+
+  async function pantallaBagang(pacId) {
+    await cargarPats;
+    const pac = pacId ? await DB.get("pacientes", pacId) : null;
+    titulo("8 principios · Ba Gang" + (pac ? " · " + pac.nombre : ""), true);
+    const resp = (pac && pac.historia && pac.historia.bagang && pac.historia.bagang.resp) ? pac.historia.bagang.resp.slice() : [];
+    let paso = 0;
+    const caja = el("div", { style: "display:grid;gap:12px" });
+    const barra = el("div", { class: "progreso" }, el("span"));
+    const contador = el("span", { class: "contador" });
+    const btnAnt = el("button", { type: "button" }, "‹ Anterior"), btnSig = el("button", { type: "button", class: "prim" }, "Siguiente ›");
+    btnAnt.addEventListener("click", () => { if (paso > 0) { paso--; dibujar(); } else history.back(); });
+    btnSig.addEventListener("click", () => { paso++; dibujar(); });
+    function dibujar() {
+      caja.textContent = ""; window.scrollTo(0, 0);
+      barra.firstChild.style.width = Math.round(100 * Math.min(paso, BAGANG.length) / BAGANG.length) + "%";
+      if (paso >= BAGANG.length) return resultado();
+      const [eje, preg, ops] = BAGANG[paso];
+      contador.textContent = (paso + 1) + "/" + BAGANG.length;
+      caja.append(el("div", { class: "panel preg-bg" }, el("div", { class: "nota" }, eje), el("h2", null, preg)),
+        ...ops.map(([t], i) => { const b = el("button", { type: "button", class: "opcion" + (resp[paso] === i ? " on" : ""), "aria-pressed": resp[paso] === i }, el("span", { class: "radio" }), t);
+          b.addEventListener("click", () => { resp[paso] = i; paso++; dibujar(); }); return b; }));
+      btnSig.textContent = paso === BAGANG.length - 1 ? "Ver resultado ›" : (resp[paso] == null ? "Saltar ›" : "Siguiente ›");
+      btnSig.hidden = false;
+    }
+    function resultado() {
+      contador.textContent = "Resultado"; btnSig.hidden = true;
+      const r = calcularBagang(resp), contestadas = resp.filter(x => x != null).length;
+      const eje = ([k, a, b]) => { const v = r.pct[k], fuerza = Math.abs(v) < 15 ? "equilibrado" : Math.abs(v) < 45 ? "leve" : "marcado";
+        return el("div", { class: "eje" }, el("div", { class: "eje-tit" }, el("span", null, a), el("b", null, Math.abs(v) < 15 ? "Equilibrio" : (v < 0 ? a : b) + " " + fuerza), el("span", null, b)),
+          el("div", { class: "eje-barra" }, el("span", { class: "eje-marca", style: "left:" + (50 + v / 2) + "%" }))); };
+      const pats = PATRONES.map(pt => { let s = 0, n = 0; for (const [k, v] of Object.entries(pt.pr || {})) { n++; if (r.princ[k] === v) s++; else if (r.princ[k] && r.princ[k] !== v && r.princ[k] !== "Mixto") s -= 1; } return { pt, s: n ? s / n : 0 }; })
+        .filter(x => x.s > 0.6).sort((a, b) => b.s - a.s).slice(0, 8);
+      const msg = el("span", { class: "msg", role: "status" });
+      caja.append(
+        el("div", { class: "panel" }, el("h2", null, "Resultado"), el("p", { class: "nota" }, contestadas + " de " + BAGANG.length + " preguntas contestadas"), ...EJES.map(eje)),
+        el("div", { class: "llano" }, el("b", null, "Conclusión"), el("p", null, r.conc)),
+        pats.length ? el("div", { class: "panel tarj" }, el("h3", null, "Patrones a considerar"), el("div", { class: "lista" }, pats.map(({ pt }) => { const p = patPorNombre(pt.n);
+          return el(p ? "a" : "div", { class: "item", href: p ? "#patron/" + p.id : null }, el("div", { class: "t" }, pt.n), p ? el("span", { "aria-hidden": "true" }, "›") : null); })),
+          el("p", { class: "nota" }, "Según los ocho principios solamente. Para afinar, use el interrogatorio, la lengua y el pulso en el asistente de la ficha.")) : null,
+        el("div", { class: "acciones" },
+          pac ? el("button", { type: "button", class: "prim", onclick: async () => {
+            const h = pac.historia = pac.historia || {};
+            h.principios = Object.assign({}, h.principios || {}, r.princ); h.bagang = { resp: resp.slice(), fecha: hoy(), conclusion: r.conc };
+            try { await DB.poner("pacientes", pac); location.hash = "#paciente/" + pac.id; } catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar."; }
+          } }, "Guardar en la ficha de " + pac.nombre) : null,
+          el("button", { type: "button", onclick: () => { paso = 0; dibujar(); } }, "Revisar respuestas"), msg),
+        el("p", { class: "nota" }, "Orientativo: los ocho principios ordenan la información, no reemplazan el diagnóstico."));
+    }
+    vista.append(el("div", { class: "fila-top" }, barra, contador), caja, el("div", { class: "panel guardar-fijo acciones nav-bg" }, btnAnt, btnSig));
+    dibujar();
+  }
+
   // ================= mapa 3D (Acu361: 361 puntos OMS sobre el cuerpo de Z-Anatomy; origen y licencias en 3d/LEEME.md)
   let cerrar3d = null, DATOS3D = null;
   const COLOR_MER = { LU: "#8fa3b3", LI: "#c9a227", ST: "#e08a1e", SP: "#b8962e", HT: "#d9443a", SI: "#e8705a", BL: "#3b6fc4",
@@ -1578,7 +1687,7 @@ svg.reloj .centro { font: 700 17px var(--font); fill: var(--ink); } svg.reloj .c
     if (cerrar3d) { try { cerrar3d(); } catch (e) {} cerrar3d = null; }
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
+    const tab = { bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
       if (r === "consulta") await pantallaConsulta(a);
@@ -1591,6 +1700,7 @@ svg.reloj .centro { font: 700 17px var(--font); fill: var(--ink); } svg.reloj .c
       else if (r === "patrones") await pantallaPatrones(a);
       else if (r === "patron") await pantallaPatron(a);
       else if (r === "reloj") await pantallaReloj(a);
+      else if (r === "bagang") await pantallaBagang(a);
       else if (r === "guia") await pantallaGuia();
       else if (r === "articulo") await pantallaArticulo(a);
       else if (r === "biblioteca") await pantallaBiblioteca();
