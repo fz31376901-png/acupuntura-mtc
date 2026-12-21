@@ -169,6 +169,10 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 .eje-barra { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #3b6fc4, var(--border) 50%, #d9443a); }
 .eje-marca { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--panel); border: 3px solid var(--ink); }
 .nav-bg { justify-content: space-between; } .nav-bg button { flex: 1; justify-content: center; }
+.muestra { width: 22px; height: 22px; border-radius: 50%; flex: none; border: 1px solid var(--border); }
+.barra-elem { display: grid; grid-template-columns: 64px minmax(0, 1fr) 2ch; gap: 8px; align-items: center; font-size: 0.88rem; }
+.barra-elem div { height: 12px; border-radius: 6px; background: var(--border); overflow: hidden; } .barra-elem i { display: block; height: 100%; border-radius: 6px; }
+.barra-elem b { text-align: right; font-family: var(--mono); }
 .guardar-fijo { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 -4px 14px rgb(0 0 0 / 0.08); }
 </style>
 </head>
@@ -176,7 +180,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v8</small>
+  <small>v9</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -560,6 +564,9 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
         el("details", null, el("summary", null, "Ocho principios"), principios,
           h.bagang ? el("p", { class: "nota" }, "Evaluación del " + fechaTxt(h.bagang.fecha) + ": " + h.bagang.conclusion) : null,
           nuevo ? el("p", { class: "nota" }, "Guarde el paciente para hacer la evaluación por preguntas.") : el("a", { class: "boton", href: "#bagang/" + p.id, style: "margin-top:8px" }, "Evaluar con preguntas (Ba Gang)")),
+        el("details", null, el("summary", null, "Cinco elementos" + (h.cincoElementos && h.cincoElementos.principal ? " · " + h.cincoElementos.principal : "")),
+          h.cincoElementos ? el("p", { class: "nota" }, "Evaluación del " + fechaTxt(h.cincoElementos.fecha) + ": " + (h.cincoElementos.principal || "sin elemento destacado") + (h.cincoElementos.relacion ? ". " + h.cincoElementos.relacion : "")) : null,
+          nuevo ? el("p", { class: "nota" }, "Guarde el paciente para hacer la evaluación.") : el("a", { class: "boton", href: "#cinco/" + p.id }, "Evaluar con preguntas (5 elementos)")),
         el("div", { class: "panel", style: "background:var(--jade-2)" }, el("div", { class: "fila-top" }, el("h2", { style: "flex:1" }, "Asistente de diagnóstico"), el("button", { type: "button", class: "prim", onclick: analizar }, "Analizar")),
           el("p", { class: "nota" }, "Orientativo, según los patrones clásicos de MTC. Responda las preguntas para afinar; el diagnóstico lo decide usted."), asist),
         el("div", null, campo("Síndrome / diagnóstico MTC", f.sindrome), el("details", null, el("summary", null, "Síndromes frecuentes"), ayudas(f.sindrome, SINDROMES))),
@@ -716,7 +723,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       for (const a of l) lista.append(el("a", { class: "item", href: "#articulo/" + a.id }, el("div", null, el("div", { class: "t" }, a.t), el("div", { class: "s" }, a.cat)), el("span", { "aria-hidden": "true" }, "›")));
     };
     buscar.addEventListener("input", dibujar);
-    vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"), el("a", { class: "boton prim", href: "#bagang" }, "8 principios (Ba Gang)"),
+    vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"), el("a", { class: "boton prim", href: "#bagang" }, "8 principios (Ba Gang)"), el("a", { class: "boton prim", href: "#cinco" }, "5 elementos"),
         el("a", { class: "boton", href: "#tablas" }, "Tablas de puntos")),
       el("div", { class: "panel" }, buscar, lista),
       el("p", { class: "nota" }, "Textos propios de la app con conocimiento general de MTC y acupuntura. Lo de sus cursos y libros cárguelo en la Biblioteca."));
@@ -1435,6 +1442,98 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     dibujar();
   }
 
+  // ================= 5 elementos: evaluación paso a paso por correspondencias clásicas (preguntas y textos propios de la app)
+  const ELEM5 = ["Madera", "Fuego", "Tierra", "Metal", "Agua"];
+  const ELEM_INFO = {
+    Madera: { org: ["H", "VB"], zang: "Hígado y Vesícula Biliar", txt: "Crecimiento, movimiento y planificación. En desequilibrio: tensión, enojo, problemas de tendones, ojos y menstruación." },
+    Fuego: { org: ["C", "ID"], zang: "Corazón, Intestino Delgado, Pericardio y Triple Calentador", txt: "Alegría, vínculo y conciencia. En desequilibrio: ansiedad, insomnio, palpitaciones, euforia o falta de alegría." },
+    Tierra: { org: ["B", "E"], zang: "Bazo y Estómago", txt: "Nutrición, centro y estabilidad. En desequilibrio: preocupación, digestión lenta, pesadez, cansancio." },
+    Metal: { org: ["P", "IG"], zang: "Pulmón e Intestino Grueso", txt: "Respiración, límites y capacidad de soltar. En desequilibrio: tristeza, duelo, problemas de piel, respiratorios o intestinales." },
+    Agua: { org: ["R", "V"], zang: "Riñón y Vejiga", txt: "Reserva, voluntad y raíz. En desequilibrio: miedo, cansancio profundo, lumbalgia, problemas urinarios o de oídos." }
+  };
+  const CANAL_ELEM = { Madera: ["LR", "GB"], Fuego: ["HT", "SI"], Tierra: ["SP", "ST"], Metal: ["LU", "LI"], Agua: ["KI", "BL"] };
+  const CINCO = [
+    ["Color de la cara", "¿Qué tono tiene la cara, comparado con lo habitual de la persona?", ["Verdoso, azulado o grisáceo", "Rojo o enrojecido", "Amarillento", "Pálido, blanco", "Oscuro, ojeras oscuras"], ["#8fb3a0", "#e07a6e", "#e3c06a", "#efe4d8", "#7b6e66"]],
+    ["Sonido de la voz", "¿Cómo suena la voz al hablar?", ["Fuerte, cortante, como gritando", "Con risa fácil, rápida o nerviosa", "Cantada, monótona, como arrullando", "Llorosa, débil, apagada", "Quejosa, con gemidos o suspiros temerosos"]],
+    ["Emoción", "¿Qué emoción predomina?", ["Enojo, irritabilidad, frustración", "Euforia, ansiedad, sobreexcitación (o falta de alegría)", "Preocupación, rumiar los pensamientos", "Tristeza, pena, nostalgia", "Miedo, inseguridad, sobresaltos"]],
+    ["Órganos de los sentidos", "¿Dónde aparecen molestias de los sentidos?", ["Ojos: secos, rojos, visión borrosa", "Lengua y habla: aftas, tartamudeo, hablar de más", "Boca y labios: gusto alterado, labios secos o pálidos", "Nariz: congestión, sequedad, olfato alterado", "Oídos: zumbidos, sordera"]],
+    ["Tejidos", "¿Qué tejido del cuerpo muestra más problemas?", ["Tendones y uñas: calambres, rigidez, uñas débiles", "Vasos y circulación: palpitaciones, várices, mala circulación", "Músculos y carne: flojedad, pesadez, sobrepeso", "Piel y vello: piel seca, eccemas, defensas bajas", "Huesos, dientes y cabello: lumbalgia, osteoporosis, caída del cabello"]],
+    ["Sabor", "¿Qué sabor busca mucho o le cae mal?", ["Ácido", "Amargo", "Dulce", "Picante", "Salado"]],
+    ["Olor corporal", "¿Se percibe algún olor corporal particular?", ["Rancio", "A quemado o chamuscado", "Dulzón", "A carne cruda o a humedad", "Pútrido, como a orina estancada"]],
+    ["Clima", "¿Qué clima lo empeora?", ["El viento", "El calor", "La humedad", "La sequedad", "El frío"]],
+    ["Estación", "¿En qué época del año está peor?", ["Primavera", "Verano", "Fin del verano y cambios de estación", "Otoño", "Invierno"]],
+    ["Secreciones", "¿Qué secreción está aumentada o alterada?", ["Lágrimas", "Sudor", "Saliva fluida, babeo", "Moco nasal", "Saliva espesa o esputo"]],
+    ["Zona más afectada", "¿Qué área le da más problemas?", ["Costados, menstruación, cabeza a los lados", "Pecho, sueño, ánimo", "Estómago, digestión, apetito", "Respiración, piel, intestino grueso", "Cintura, rodillas, orina, oídos"]],
+    ["Hora del día", "¿A qué hora empeora o se despierta?", ["De 23 a 3 h (Vesícula e Hígado)", "De 11 a 15 h o de 19 a 23 h (Corazón, Intestino Delgado, Pericardio, Triple Calentador)", "De 7 a 11 h (Estómago y Bazo)", "De 3 a 7 h (Pulmón e Intestino Grueso)", "De 15 a 19 h (Vejiga y Riñón)"]]
+  ];
+  const GENERA = { Madera: "Fuego", Fuego: "Tierra", Tierra: "Metal", Metal: "Agua", Agua: "Madera" };
+  const CONTROLA = { Madera: "Tierra", Tierra: "Agua", Agua: "Fuego", Fuego: "Metal", Metal: "Madera" };
+
+  async function pantallaCinco(pacId) {
+    await cargarPats; await cargarPuntos;
+    const pac = pacId ? await DB.get("pacientes", pacId) : null;
+    titulo("5 elementos" + (pac ? " · " + pac.nombre : ""), true);
+    const prev = pac && pac.historia && pac.historia.cincoElementos;
+    const resp = prev && prev.resp ? prev.resp.slice() : [];
+    let paso = 0;
+    const caja = el("div", { style: "display:grid;gap:12px" }), barra = el("div", { class: "progreso" }, el("span")), contador = el("span", { class: "contador" });
+    const btnAnt = el("button", { type: "button" }, "‹ Anterior"), btnSig = el("button", { type: "button", class: "prim" }, "Siguiente ›");
+    btnAnt.addEventListener("click", () => { if (paso > 0) { paso--; dibujar(); } else history.back(); });
+    btnSig.addEventListener("click", () => { paso++; dibujar(); });
+    function dibujar() {
+      caja.textContent = ""; window.scrollTo(0, 0);
+      barra.firstChild.style.width = Math.round(100 * Math.min(paso, CINCO.length) / CINCO.length) + "%";
+      if (paso >= CINCO.length) return resultado();
+      const [tema, preg, ops, colores] = CINCO[paso];
+      contador.textContent = (paso + 1) + "/" + CINCO.length;
+      const opciones = ops.map((t, i) => [t, i]).concat([["Nada en particular", -1]]);
+      caja.append(el("div", { class: "panel preg-bg" }, el("div", { class: "nota" }, tema), el("h2", null, preg)),
+        ...opciones.map(([t, i]) => { const b = el("button", { type: "button", class: "opcion" + (resp[paso] === i ? " on" : ""), "aria-pressed": resp[paso] === i },
+            el("span", { class: "radio" }), colores && i >= 0 ? el("span", { class: "muestra", style: "background:" + colores[i] }) : null, t);
+          b.addEventListener("click", () => { resp[paso] = i; paso++; dibujar(); }); return b; }));
+      btnSig.textContent = paso === CINCO.length - 1 ? "Ver resultado ›" : (resp[paso] == null ? "Saltar ›" : "Siguiente ›");
+      btnSig.hidden = false;
+    }
+    function resultado() {
+      contador.textContent = "Resultado"; btnSig.hidden = true;
+      const pts = Object.fromEntries(ELEM5.map(e => [e, 0]));
+      resp.forEach(r => { if (r != null && r >= 0) pts[ELEM5[r]]++; });
+      const orden = ELEM5.slice().sort((a, b) => pts[b] - pts[a]), maxi = Math.max(1, pts[orden[0]]);
+      const [e1, e2] = orden, hay = pts[e1] > 0, segundo = pts[e2] > 0 && pts[e2] >= pts[e1] - 1;
+      let relacion = "";
+      if (hay && segundo) {
+        if (CONTROLA[e1] === e2) relacion = e1 + " controla a " + e2 + ": puede estar agrediéndola en exceso (por ejemplo, la Madera que agrede a la Tierra: el estrés que va al estómago).";
+        else if (CONTROLA[e2] === e1) relacion = e2 + " controla a " + e1 + ": puede estar agrediéndola en exceso.";
+        else if (GENERA[e1] === e2) relacion = e1 + " es la madre de " + e2 + ": el problema puede pasar de la madre al hijo, o el hijo «roba» energía a la madre.";
+        else if (GENERA[e2] === e1) relacion = e2 + " es la madre de " + e1 + ": si la madre está débil, no nutre al hijo (por ejemplo, el Agua que no nutre a la Madera).";
+      }
+      const info = ELEM_INFO[e1], canales = CANAL_ELEM[e1];
+      const pats = hay ? PATS.filter(p => info.org.includes(p.org)).slice(0, 8) : [];
+      const msg = el("span", { class: "msg", role: "status" });
+      caja.append(
+        el("div", { class: "panel" }, el("h2", null, "Resultado"), el("p", { class: "nota" }, resp.filter(x => x != null && x >= 0).length + " respuestas que apuntan a un elemento"),
+          ...ELEM5.map(e => el("div", { class: "barra-elem" }, el("span", null, e), el("div", null, el("i", { style: "width:" + Math.round(100 * pts[e] / maxi) + "%;background:" + COLOR_ELEM[e] })), el("b", null, String(pts[e]))))),
+        hay ? el("div", { class: "llano", style: "border-color:" + COLOR_ELEM[e1] }, el("b", null, "Elemento principal: " + e1 + (segundo ? " (y " + e2 + ")" : "")),
+          el("p", null, info.zang + ". " + info.txt), relacion ? el("p", null, el("b", null, "Relación: "), relacion) : null)
+          : el("div", { class: "llano" }, el("p", null, "No apareció ningún elemento destacado.")),
+        hay ? el("div", { class: "panel tarj" }, el("h3", null, "Ideas de tratamiento según los 5 elementos"),
+          el("p", null, "Si el elemento " + e1 + " está en exceso, se dispersa con el punto «hijo» de sus canales; si está débil, se tonifica con el punto «madre». Confírmelo con los 8 principios."),
+          el("div", { class: "tabla-scroll" }, el("table", { class: "tabla" }, el("thead", null, el("tr", null, ["Canal", "Tonificar (madre)", "Dispersar (hijo)", "Propio elemento"].map(h => el("th", null, h)))),
+            el("tbody", null, canales.map(m => { const c = CANALES.find(x => x[0] === m); return el("tr", null, el("th", { scope: "row" }, nomCanal(m)), el("td", null, enlaceP(c[4])), el("td", null, enlaceP(c[5])), el("td", null, enlaceP(c[6]))); }))))) : null,
+        pats.length ? el("div", { class: "panel tarj" }, el("h3", null, "Patrones del elemento " + e1), el("div", { class: "lista" }, pats.map(p => el("a", { class: "item", href: "#patron/" + p.id }, el("div", { class: "t" }, p.n), el("span", { "aria-hidden": "true" }, "›"))))) : null,
+        el("div", { class: "acciones" },
+          pac ? el("button", { type: "button", class: "prim", onclick: async () => {
+            const h = pac.historia = pac.historia || {};
+            h.cincoElementos = { resp: resp.slice(), fecha: hoy(), puntos: pts, principal: hay ? e1 + (segundo ? " y " + e2 : "") : "", relacion };
+            try { await DB.poner("pacientes", pac); location.hash = "#paciente/" + pac.id; } catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar."; }
+          } }, "Guardar en la ficha de " + pac.nombre) : null,
+          el("button", { type: "button", onclick: () => { paso = 0; dibujar(); } }, "Revisar respuestas"), msg),
+        el("p", { class: "nota" }, "Orientativo: las correspondencias de los 5 elementos ayudan a ordenar la información, no reemplazan el diagnóstico."));
+    }
+    vista.append(el("div", { class: "fila-top" }, barra, contador), caja, el("div", { class: "panel guardar-fijo acciones nav-bg" }, btnAnt, btnSig));
+    dibujar();
+  }
+
   // ================= mapa 3D (Acu361: 361 puntos OMS sobre el cuerpo de Z-Anatomy; origen y licencias en 3d/LEEME.md)
   let cerrar3d = null, DATOS3D = null;
   const COLOR_MER = { LU: "#8fa3b3", LI: "#c9a227", ST: "#e08a1e", SP: "#b8962e", HT: "#d9443a", SI: "#e8705a", BL: "#3b6fc4",
@@ -1687,7 +1786,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     if (cerrar3d) { try { cerrar3d(); } catch (e) {} cerrar3d = null; }
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
+    const tab = { cinco: "guia", bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
       if (r === "consulta") await pantallaConsulta(a);
@@ -1701,6 +1800,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       else if (r === "patron") await pantallaPatron(a);
       else if (r === "reloj") await pantallaReloj(a);
       else if (r === "bagang") await pantallaBagang(a);
+      else if (r === "cinco") await pantallaCinco(a);
       else if (r === "guia") await pantallaGuia();
       else if (r === "articulo") await pantallaArticulo(a);
       else if (r === "biblioteca") await pantallaBiblioteca();
