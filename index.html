@@ -2087,7 +2087,7 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
         mirar(C0.clone(), new V(0.4, 1, 0.9), 720);
       }
     }
-    function verMeridiano(m) { filtroM = m; apagados.clear(); guardarApagados(); selMer.value = m; pintar(); marcarLeyenda(); if (m) enfocarMer(m); else mirar(...VISTAS.frente); }
+    function verMeridiano(m) { filtroM = m; apagados.clear(); selMer.value = m; pintar(); marcarLeyenda(); if (m) enfocarMer(m); else mirar(...VISTAS.frente); }
     leyenda.addEventListener("click", ev => {                // prender o apagar cada meridiano
       const b = ev.target.closest(".ley"); if (!b || !listo) return;
       const m = b.dataset.m, todos = Object.keys(MER).concat("EX");
