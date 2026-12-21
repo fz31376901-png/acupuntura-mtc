@@ -116,7 +116,18 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 .sn button.ns.on { background: var(--oro); color: #fff; }
 .alerta { border: 1px solid var(--rojo); border-left-width: 4px; border-radius: 10px; padding: 10px 12px; color: var(--rojo); background: var(--panel); font-weight: 600; }
 .lienzo3d { height: 62vh; min-height: 320px; max-height: 720px; border-radius: 10px; overflow: hidden; touch-action: none; background: radial-gradient(circle at 50% 40%, var(--panel), var(--jade-2)); }
+.lienzo3d { position: relative; }
 .lienzo3d canvas { display: block; }
+.etq3d { position: absolute; left: 0; top: 0; display: grid; gap: 1px; text-align: left; max-width: 72%; padding: 6px 10px; border-radius: 10px;
+  background: rgb(20 36 32 / 0.88); color: #fff; border: 1px solid rgb(255 255 255 / 0.35); font: 600 0.85rem var(--font); pointer-events: auto; box-shadow: 0 4px 12px rgb(0 0 0 / 0.25); }
+.etq3d[hidden] { display: none; }
+.etq3d b { font-size: 0.95rem; } .etq3d span { font-weight: 500; } .etq3d small { color: #8ee8ff; font-weight: 600; }
+.menu3d { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 72vh; overflow: auto; background: var(--panel); color: var(--ink);
+  border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.25); display: grid; gap: 10px;
+  padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.menu3d[hidden] { display: none; }
+.menu3d .cab { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; } .menu3d .cod { font-family: var(--mono); color: var(--jade); }
+.menu3d .cuerpo { display: grid; gap: 8px; } .menu3d .sec p { margin: 2px 0 0; line-height: 1.45; } .menu3d .sec.mis { border-left: 4px solid var(--oro); padding-left: 10px; }
 .vistas3d button { padding: 8px 9px; }
 .chk { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.88rem; }
 .info3d { min-height: 44px; }
@@ -130,7 +141,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v4</small>
+  <small>v5</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -1033,7 +1044,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     "EX-HN3": ["Yintang", "印堂", "En el entrecejo, entre los extremos internos de las cejas.", "Insomnio, ansiedad, cefalea frontal, congestión nasal, rinitis, sinusitis."],
     "EX-HN4": ["Yuyao", "鱼腰", "En el centro de la ceja, sobre la pupila mirando al frente.", "Dolor del arco de la ceja, párpado caído, temblor del párpado, molestias oculares."],
     "EX-HN5": ["Taiyang", "太阳", "En la depresión de la sien, a 1 cun por detrás del punto medio entre el extremo externo de la ceja y el ángulo externo del ojo.", "Cefalea temporal y migraña, molestias oculares, parálisis facial."],
-    "EX-Anmian": ["Anmian", "安眠", "Punto medio entre TE17 (SJ17, Yifeng) y GB20 (VB20, Fengchi), detrás de la oreja.", "Insomnio, mareo, cefalea, palpitaciones, ansiedad."],
+    "EX-Anmian": ["Anmian", "安眠", "Punto medio entre TE17 (TC17, Yifeng) y GB20 (VB20, Fengchi), detrás de la oreja.", "Insomnio, mareo, cefalea, palpitaciones, ansiedad."],
     "EX-B1": ["Dingchuan", "定喘", "A 0,5 cun a cada lado de debajo de la apófisis espinosa de C7 (a la altura de GV14).", "Asma, tos, rigidez y dolor de cuello y hombro."],
     "EX-B2": ["Jiaji (Huatuojiaji)", "夹脊", "17 pares, a 0,5 cun a cada lado de debajo de las apófisis espinosas de T1 a L5.", "Según el nivel: T1–T3 tórax y brazos; T4–T7 corazón y pulmón; T8–T12 digestivo; L1–L5 zona lumbar, piernas y pelvis."],
     "EX-B3": ["Weiwanxiashu", "胃脘下俞", "A 1,5 cun a cada lado de debajo de la apófisis espinosa de T8.", "Sed y sequedad (diabetes en textos clásicos), dolor epigástrico, dolor costal."],
@@ -1099,7 +1110,7 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     const W = () => Math.max(1, lienzo.clientWidth), H = () => Math.max(1, lienzo.clientHeight);
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.setSize(W(), H());
-    lienzo.textContent = ""; lienzo.append(renderer.domElement);
+    lienzo.textContent = ""; lienzo.append(renderer.domElement, etiqueta);
     const escena = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(35, W() / H(), 10, 12000);
     escena.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.0));
@@ -1138,27 +1149,57 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       izq: [new V(0, 870, 0), new V(1, 0.05, 0), 3300], der: [new V(0, 870, 0), new V(-1, 0.05, 0), 3300], cabeza: [new V(0, 1560, 10), new V(0, 0.1, 1), 750] };
     vistas.addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) mirar(...VISTAS[b.dataset.v]); });
 
-    function mostrarInfo(c, nota) {
-      info.textContent = "";
+    // datos del punto para la etiqueta y el menú
+    function datos(c) {
       const x = EXTRAS[c];
-      if (x) {
-        info.append(el("div", { class: "fila-top" }, el("span", { class: "punto3d", style: "background:" + COLOR_ELEGIDO }),
-          el("div", { style: "flex:1;min-width:160px" }, el("div", { class: "t" }, el("span", { class: "cod" }, c.replace("EX-Anmian", "EX")), " · " + x[0] + " " + x[1] + (nota ? " · " + nota : "")),
-            el("div", { class: "nota" }, el("b", null, "Ubicación: "), x[2]), el("div", { class: "nota" }, el("b", null, "Para qué sirve: "), x[3]),
-            el("div", { class: "nota aviso" }, "Punto extra: en el 3D la ubicación es aproximada (calculada desde los puntos vecinos)."))));
-        return;
-      }
-      const p = PUNTO[c]; if (!p) return;
-      info.append(el("div", { class: "fila-top" },
-        el("span", { class: "punto3d", style: "background:" + COLOR_ELEGIDO }),
-        el("div", { style: "flex:1;min-width:160px" }, el("div", { class: "t" }, el("span", { class: "cod" }, c), " (" + MER[p.m][1] + p.n + ") · " + p.pinyin + " " + p.zh),
-          el("div", { class: "nota" }, MER[p.m][0] + (REF[c] ? " · " + REF[c].ubicacion : ""))),
-        el("a", { class: "boton prim", href: "#punto/" + c }, "Ver ficha del punto")));
+      if (x) return { cod: c === "EX-Anmian" ? "EX" : c, codEs: "", nombre: x[0] + " " + x[1], mer: "Punto extra", ubic: x[2], sirve: x[3], prec: "", extra: true };
+      const p = PUNTO[c]; if (!p) return null; const r = REF[c] || {};
+      return { cod: c, codEs: MER[p.m][1] + p.n, nombre: p.pinyin + " " + p.zh, mer: MER[p.m][0].split(" ·")[0] + " " + p.n, merLargo: MER[p.m][0], en: p.en,
+        ubic: r.ubicacion || "", sirve: r.indicaciones || "", prec: r.precaucion || "" };
     }
-    function elegir(c, centrar, nota) {
+    const etiqueta = el("button", { type: "button", class: "etq3d", hidden: true });
+    etiqueta.addEventListener("click", () => abrirMenu());
+    function mostrarInfo(c, nota) {
+      const d = datos(c); info.textContent = ""; if (!d) { etiqueta.hidden = true; return; }
+      etiqueta.textContent = "";
+      etiqueta.append(el("b", null, d.cod + (d.codEs ? " · " + d.codEs : "") + " · " + d.nombre.split(" ")[0]), el("span", null, d.mer + (nota ? " · " + nota : "")), el("small", null, "Tocá para ver más ›"));
+      etiqueta.hidden = false; etiqueta.dataset.nota = nota || "";
+      info.append(el("div", { class: "fila-top" }, el("span", { class: "punto3d", style: "background:" + COLOR_ELEGIDO }),
+        el("div", { style: "flex:1;min-width:160px" }, el("div", { class: "t" }, el("span", { class: "cod" }, d.cod), (d.codEs ? " (" + d.codEs + ")" : "") + " · " + d.nombre),
+          el("div", { class: "nota" }, d.mer + (nota ? " · " + nota : ""))),
+        el("button", { type: "button", class: "boton prim", onclick: () => abrirMenu() }, "Ubicación y para qué sirve")));
+    }
+    const menu = el("div", { class: "menu3d", hidden: true, role: "dialog", "aria-label": "Datos del punto" });
+    document.body.append(menu);
+    async function abrirMenu() {
+      const c = elegido, d = datos(c); if (!d) return;
+      const nota = etiqueta.dataset.nota;
+      const mis = d.extra ? null : await DB.get("notasPuntos", c).catch(() => null);
+      menu.textContent = "";
+      const sec = (tit, txt, cls) => txt ? el("div", { class: "sec" + (cls ? " " + cls : "") }, el("h3", null, tit), el("p", null, txt)) : null;
+      menu.append(
+        el("div", { class: "fila-top" }, el("div", { style: "flex:1;min-width:0" },
+          el("div", { class: "cab" }, el("span", { class: "cod" }, d.cod), d.codEs ? " · " + d.codEs : "", " · " + d.nombre),
+          el("div", { class: "nota" }, (d.merLargo || d.mer) + (nota ? " · " + nota : "") + (d.en ? " · «" + d.en + "»" : ""))),
+          el("button", { type: "button", "aria-label": "Cerrar", onclick: () => { menu.hidden = true; } }, "✕")),
+        el("div", { class: "cuerpo" },
+          sec("Ubicación", d.ubic), sec("Para qué sirve", d.sirve), sec("Precaución", d.prec, "aviso"),
+          !d.ubic && !d.sirve ? el("p", { class: "nota" }, "Este punto todavía no tiene datos de referencia. Podés cargar los tuyos en «Mis notas».") : null,
+          mis && (mis.ubicacion || mis.texto) ? el("div", { class: "sec mis" }, el("h3", null, "Mis notas"), mis.ubicacion ? el("p", null, mis.ubicacion) : null, mis.texto ? el("p", null, mis.texto) : null) : null,
+          d.extra ? el("p", { class: "nota aviso" }, "Punto extra: en el 3D la ubicación es aproximada (calculada desde los puntos vecinos).") : null,
+          d.ubic || d.sirve ? el("p", { class: "nota" }, "Resumen general de MTC: verifíquelo con su formación.") : null),
+        el("div", { class: "acciones" },
+          d.extra ? null : el("a", { class: "boton prim", href: "#punto/" + c, onclick: () => { menu.hidden = true; } }, "Ficha completa y mis notas"),
+          el("button", { type: "button", onclick: () => { menu.hidden = true; } }, "Cerrar")));
+      menu.hidden = false;
+    }
+    let elegidoPos = null;
+    function elegir(c, centrar, nota, qTocado) {
       elegido = c; pintar(); mostrarInfo(c, nota);
+      const q = qTocado || P.find(x => x[0] === c && x[1] !== "R") || P.find(x => x[0] === c);
+      elegidoPos = q ? new V(q[2], q[3], q[4]) : null;
       if (centrar) {
-        const q = P.find(x => x[0] === c && x[1] !== "R") || P.find(x => x[0] === c); if (!q) return;
+        if (!q) return;
         const pos = new V(q[2], q[3], q[4]), dir = new V(q[2], 0, q[4]);
         if (dir.length() < 30) dir.set(0, 0, q[4] < 0 ? -1 : 1);
         mirar(pos, dir.normalize().add(new V(0, 0.15, 0)), 520);
@@ -1175,16 +1216,16 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
       const r = renderer.domElement.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       v2.set(x / r.width * 2 - 1, -(y / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
       const hit = ray.intersectObject(piel)[0], dPiel = hit ? hit.distance : Infinity;
-      let mejor = null, mejorNota = "", mejorD = 28;
+      let mejor = null, mejorQ = null, mejorD = 28;
       for (const q of P) {
         if (!visible(q)) continue;
         vp.set(q[2], q[3], q[4]); const dCam = vp.distanceTo(cam.position);
         if (dCam > dPiel + 45) continue;                    // queda detrás de la piel que tocó
         vp.project(cam); if (vp.z > 1) continue;
         const d = Math.hypot((vp.x + 1) / 2 * r.width - x, (1 - vp.y) / 2 * r.height - y);
-        if (d < mejorD) { mejorD = d; mejor = q[0]; mejorNota = q[5] || ""; }
+        if (d < mejorD) { mejorD = d; mejor = q[0]; mejorQ = q; }
       }
-      if (mejor) elegir(mejor, false, mejorNota);
+      if (mejor) elegir(mejor, false, mejorQ[5] || "", mejorQ);
     });
 
     selMer.addEventListener("change", () => { filtroM = selMer.value; pintar(); });
@@ -1205,10 +1246,25 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
     if (sel && PUNTO[sel]) elegir(sel, true); else mirar(...VISTAS.frente);
     let vivo = true;
     const ajustar = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
-    const ciclo = () => { if (!vivo) return; ctl.update(); renderer.render(escena, cam); requestAnimationFrame(ciclo); };
+    const ve = new V();
+    const ciclo = () => {
+      if (!vivo) return; ctl.update(); renderer.render(escena, cam);
+      if (elegidoPos && !etiqueta.hidden) {                // la etiqueta acompaña al punto en la pantalla
+        ve.copy(elegidoPos).project(cam);
+        const fuera = ve.z > 1 || Math.abs(ve.x) > 1.05 || Math.abs(ve.y) > 1.05;
+        etiqueta.style.visibility = fuera ? "hidden" : "visible";
+        if (!fuera) {
+          const x = (ve.x + 1) / 2 * W(), y = (1 - ve.y) / 2 * H();
+          const ew = etiqueta.offsetWidth, eh = etiqueta.offsetHeight;
+          const lx = Math.min(Math.max(6, x - ew / 2), W() - ew - 6), ly = y - eh - 18 < 6 ? y + 18 : y - eh - 18;
+          etiqueta.style.transform = "translate(" + Math.round(lx) + "px," + Math.round(ly) + "px)";
+        }
+      }
+      requestAnimationFrame(ciclo);
+    };
     window.addEventListener("resize", ajustar);
     cerrar3d = () => {
-      vivo = false; window.removeEventListener("resize", ajustar); ctl.dispose();
+      vivo = false; menu.remove(); window.removeEventListener("resize", ajustar); ctl.dispose();
       escena.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
       renderer.dispose();
     };

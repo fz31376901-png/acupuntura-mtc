@@ -1,1 +1,1807 @@
-{"LU5":{"ubicacion":"En el pliegue del codo, del lado radial del tendón del bíceps.","indicaciones":"Tos, asma, fiebre con tos, dolor y espasmo del codo.","precaucion":""},"LU7":{"ubicacion":"Borde radial del antebrazo, 1,5 cun proximal al pliegue de la muñeca, sobre la apófisis estiloides del radio, entre los tendones del braquiorradial y del abductor largo del pulgar.","indicaciones":"Tos, resfrío, cefalea y rigidez de nuca. Punto de apertura de Ren Mai.","precaucion":"Inserción oblicua, superficial."},"LU9":{"ubicacion":"En el pliegue de la muñeca, entre la apófisis estiloides del radio y el escafoides, del lado radial de la arteria radial.","indicaciones":"Tos, asma, pulso débil, deficiencia de Qi de Pulmón.","precaucion":"Evitar la arteria radial."},"LI4":{"ubicacion":"Dorso de la mano, entre el 1.º y el 2.º metacarpiano, en el punto medio del 2.º metacarpiano del lado radial.","indicaciones":"Cefalea, dolor facial y dental, resfrío, fiebre, analgesia general. Con LR3 forma las «cuatro puertas».","precaucion":"Contraindicado en el embarazo."},"LI11":{"ubicacion":"Con el codo flexionado, en el extremo lateral del pliegue del codo, a mitad de camino entre LU5 y el epicóndilo lateral.","indicaciones":"Fiebre y calor, prurito y problemas de piel, dolor de codo y brazo, hipertensión.","precaucion":""},"LI15":{"ubicacion":"En la depresión anterior e inferior al acromion, que aparece al levantar el brazo.","indicaciones":"Dolor y limitación del hombro.","precaucion":""},"LI20":{"ubicacion":"En el surco nasolabial, a la altura del punto medio del borde lateral del ala de la nariz.","indicaciones":"Congestión nasal, rinitis, sinusitis, pérdida del olfato.","precaucion":""},"ST25":{"ubicacion":"2 cun lateral al centro del ombligo.","indicaciones":"Diarrea, estreñimiento, dolor y distensión abdominal.","precaucion":"Embarazo: evitar."},"ST36":{"ubicacion":"3 cun por debajo de ST35 (ojo lateral de la rodilla), un través de dedo lateral a la cresta anterior de la tibia.","indicaciones":"Tonifica el Qi y la Sangre; trastornos digestivos, cansancio, defensa general.","precaucion":""},"ST40":{"ubicacion":"8 cun por encima del maléolo lateral, dos traveses de dedo lateral a la cresta tibial.","indicaciones":"Flema y humedad, tos con flema, mareo, opresión torácica.","precaucion":""},"ST44":{"ubicacion":"Dorso del pie, entre el 2.º y el 3.º dedo, proximal al borde de la membrana interdigital.","indicaciones":"Calor de Estómago, dolor dental y de encías, fiebre, dolor abdominal.","precaucion":""},"SP3":{"ubicacion":"Borde medial del pie, proximal a la 1.ª articulación metatarsofalángica, en la unión de la piel clara y la oscura.","indicaciones":"Deficiencia de Bazo, distensión, heces blandas, pesadez.","precaucion":""},"SP6":{"ubicacion":"3 cun por encima del maléolo medial, detrás del borde medial de la tibia.","indicaciones":"Ginecología, trastornos digestivos, insomnio; nutre el Yin y la Sangre.","precaucion":"Contraindicado en el embarazo."},"SP9":{"ubicacion":"En la depresión debajo del cóndilo medial de la tibia, entre el borde posterior de la tibia y el gemelo.","indicaciones":"Humedad, edemas, retención de orina, dolor de rodilla.","precaucion":""},"SP10":{"ubicacion":"Con la rodilla flexionada, 2 cun por encima del borde superior medial de la rótula, sobre el vasto medial.","indicaciones":"Trastornos de la Sangre, menstruación irregular, prurito y eczema.","precaucion":""},"HT7":{"ubicacion":"En el pliegue palmar de la muñeca, del lado radial del tendón del flexor cubital del carpo.","indicaciones":"Insomnio, ansiedad, palpitaciones; calma el Shen.","precaucion":""},"SI3":{"ubicacion":"Con el puño cerrado, en el borde cubital de la mano, proximal a la 5.ª articulación metacarpofalángica, en el extremo del pliegue.","indicaciones":"Rigidez de nuca, lumbalgia aguda, cefalea occipital. Punto de apertura de Du Mai.","precaucion":""},"BL2":{"ubicacion":"En la depresión del extremo medial de la ceja.","indicaciones":"Cefalea frontal, dolor ocular, visión borrosa, sinusitis.","precaucion":""},"BL13":{"ubicacion":"1,5 cun lateral al borde inferior de la apófisis espinosa de T3.","indicaciones":"Tos, asma, trastornos del Pulmón.","precaucion":"Riesgo de neumotórax: inserción oblicua y poco profunda."},"BL15":{"ubicacion":"1,5 cun lateral al borde inferior de la apófisis espinosa de T5.","indicaciones":"Palpitaciones, insomnio, ansiedad.","precaucion":"Riesgo de neumotórax: inserción oblicua y poco profunda."},"BL17":{"ubicacion":"1,5 cun lateral al borde inferior de la apófisis espinosa de T7.","indicaciones":"Trastornos de la Sangre, hipo, estasis.","precaucion":"Riesgo de neumotórax: inserción oblicua y poco profunda."},"BL18":{"ubicacion":"1,5 cun lateral al borde inferior de la apófisis espinosa de T9.","indicaciones":"Trastornos de Hígado y Vesícula, ojos, irritabilidad.","precaucion":"Riesgo de neumotórax: inserción oblicua y poco profunda."},"BL20":{"ubicacion":"1,5 cun lateral al borde inferior de la apófisis espinosa de T11.","indicaciones":"Deficiencia de Bazo, digestión, cansancio, humedad.","precaucion":""},"BL23":{"ubicacion":"1,5 cun lateral al borde inferior de la apófisis espinosa de L2.","indicaciones":"Riñón: lumbalgia, debilidad de rodillas, acúfenos, trastornos urinarios.","precaucion":"Embarazo: evitar estimulación fuerte."},"BL40":{"ubicacion":"En el punto medio del pliegue de la cara posterior de la rodilla.","indicaciones":"Lumbalgia, dolor de rodilla, calor en la sangre.","precaucion":"Evitar la arteria poplítea."},"BL60":{"ubicacion":"En la depresión entre el maléolo lateral y el tendón de Aquiles.","indicaciones":"Cefalea, rigidez de nuca, lumbalgia, dolor de tobillo.","precaucion":"Contraindicado en el embarazo."},"KI3":{"ubicacion":"En la depresión entre el maléolo medial y el tendón de Aquiles.","indicaciones":"Deficiencia de Riñón (Yin o Yang), acúfenos, lumbalgia, insomnio.","precaucion":""},"KI6":{"ubicacion":"1 cun por debajo del maléolo medial, en la depresión.","indicaciones":"Garganta seca, insomnio, deficiencia de Yin. Punto de apertura de Yin Qiao.","precaucion":""},"PC6":{"ubicacion":"2 cun proximal al pliegue de la muñeca, entre los tendones del palmar largo y del flexor radial del carpo.","indicaciones":"Náuseas y vómitos, palpitaciones, opresión torácica, ansiedad.","precaucion":"Cerca del nervio mediano: si aparece una sensación eléctrica intensa, retirar un poco la aguja."},"TE5":{"ubicacion":"2 cun proximal al pliegue dorsal de la muñeca, entre el radio y el cúbito.","indicaciones":"Resfrío por viento-calor, dolor lateral de la cabeza, oídos. Punto de apertura de Yang Wei.","precaucion":""},"GB20":{"ubicacion":"Debajo del hueso occipital, en la depresión entre el esternocleidomastoideo y el trapecio.","indicaciones":"Cefalea, mareo, rigidez de nuca, resfrío, viento.","precaucion":"Dirigir la aguja hacia la punta de la nariz o el ojo opuesto, sin profundidad: cerca del bulbo raquídeo y de la arteria vertebral."},"GB21":{"ubicacion":"En el punto medio entre C7 y el acromion, en el punto más alto del trapecio.","indicaciones":"Tensión de cuello y hombros, cefalea.","precaucion":"Riesgo de neumotórax: no profundizar. Contraindicado en el embarazo."},"GB30":{"ubicacion":"En la unión del tercio lateral con los dos tercios mediales de la línea entre el trocánter mayor y el hiato sacro.","indicaciones":"Ciática, dolor de cadera y de la pierna.","precaucion":"Zona del nervio ciático."},"GB34":{"ubicacion":"En la depresión anterior e inferior a la cabeza del peroné.","indicaciones":"Tendones y músculos, dolor del hipocondrio, Vesícula Biliar, dolor de rodilla.","precaucion":"Cerca del nervio peroneo común."},"LR3":{"ubicacion":"Dorso del pie, entre el 1.º y el 2.º metatarsiano, en la depresión distal a la unión de sus bases.","indicaciones":"Mueve el Qi de Hígado: cefalea, irritabilidad, dismenorrea, hipertensión.","precaucion":""},"GV14":{"ubicacion":"En la línea media, debajo de la apófisis espinosa de C7.","indicaciones":"Fiebre, calor, resfrío, rigidez de nuca.","precaucion":"No profundizar: médula espinal."},"GV20":{"ubicacion":"En la línea media de la cabeza, 5 cun por detrás de la línea anterior del cabello, en la línea que une los vértices de las orejas.","indicaciones":"Mareo, cefalea del vértex, prolapsos, calma el Shen.","precaucion":""},"CV4":{"ubicacion":"En la línea media, 3 cun por debajo del ombligo.","indicaciones":"Tonifica el Qi original y el Riñón, ginecología, trastornos urinarios.","precaucion":"Pedir que vacíen la vejiga antes. Embarazo: evitar."},"CV6":{"ubicacion":"En la línea media, 1,5 cun por debajo del ombligo.","indicaciones":"Deficiencia de Qi, cansancio, distensión abdominal.","precaucion":"Embarazo: evitar."},"CV12":{"ubicacion":"En la línea media, 4 cun por encima del ombligo.","indicaciones":"Estómago y Bazo: digestión, náuseas, distensión, reflujo.","precaucion":""},"CV17":{"ubicacion":"En la línea media del esternón, a la altura del 4.º espacio intercostal.","indicaciones":"Opresión torácica, respiración, emociones, lactancia.","precaucion":"Inserción transversa, superficial (esternón)."}}
+{
+"LU1": {
+"ubicacion": "En el pecho, 6 cun lateral a la línea media, a la altura del 1.er espacio intercostal, 1 cun debajo de P2.",
+"indicaciones": "Tos, asma, opresión y dolor torácico, dolor de hombro y espalda.",
+"precaucion": "No punzar profundo ni hacia adentro: riesgo de neumotórax."
+},
+"LU2": {
+"ubicacion": "En la depresión debajo de la clavícula, 6 cun lateral a la línea media, en el borde medial del triángulo deltopectoral.",
+"indicaciones": "Tos, asma, dolor torácico, dolor de hombro.",
+"precaucion": "No punzar profundo ni hacia adentro: riesgo de neumotórax."
+},
+"LU3": {
+"ubicacion": "Cara anterolateral del brazo, 3 cun debajo del pliegue axilar anterior, en el borde lateral del bíceps.",
+"indicaciones": "Tos, asma, sangrado nasal, dolor de la cara interna del brazo.",
+"precaucion": ""
+},
+"LU4": {
+"ubicacion": "Cara anterolateral del brazo, 4 cun debajo del pliegue axilar anterior (1 cun debajo de P3), en el borde lateral del bíceps.",
+"indicaciones": "Tos, opresión torácica, dolor del brazo.",
+"precaucion": ""
+},
+"LU5": {
+"ubicacion": "En el pliegue del codo, del lado radial del tendón del bíceps.",
+"indicaciones": "Tos, asma, fiebre con tos, dolor y espasmo del codo.",
+"precaucion": ""
+},
+"LU6": {
+"ubicacion": "Cara anterior del antebrazo, en la línea P5–P9, 7 cun arriba del pliegue de la muñeca. Punto Xi.",
+"indicaciones": "Tos, sangre al toser, asma, dolor de garganta, hemorroides que sangran, dolor del codo.",
+"precaucion": ""
+},
+"LU7": {
+"ubicacion": "Borde radial del antebrazo, 1,5 cun proximal al pliegue de la muñeca, sobre la apófisis estiloides del radio, entre los tendones del braquiorradial y del abductor largo del pulgar.",
+"indicaciones": "Tos, resfrío, cefalea y rigidez de nuca. Punto de apertura de Ren Mai.",
+"precaucion": "Inserción oblicua, superficial."
+},
+"LU8": {
+"ubicacion": "1 cun arriba del pliegue de la muñeca, entre la apófisis estiloides del radio y la arteria radial.",
+"indicaciones": "Tos, asma, dolor de garganta, dolor de muñeca.",
+"precaucion": "Evitar la arteria radial."
+},
+"LU9": {
+"ubicacion": "En el pliegue de la muñeca, entre la apófisis estiloides del radio y el escafoides, del lado radial de la arteria radial.",
+"indicaciones": "Tos, asma, pulso débil, deficiencia de Qi de Pulmón.",
+"precaucion": "Evitar la arteria radial."
+},
+"LU10": {
+"ubicacion": "En la eminencia tenar, en el punto medio del 1.er metacarpiano, en el límite entre la piel de la palma y la del dorso.",
+"indicaciones": "Tos, sangre al toser, dolor de garganta, ronquera, fiebre.",
+"precaucion": ""
+},
+"LU11": {
+"ubicacion": "En el lado radial del pulgar, 0,1 cun del ángulo de la uña.",
+"indicaciones": "Dolor de garganta, fiebre, tos; en pérdida de conocimiento se usa en sangría.",
+"precaucion": ""
+},
+"LI1": {
+"ubicacion": "En el lado radial del índice, 0,1 cun del ángulo de la uña.",
+"indicaciones": "Dolor de garganta, dolor dental, fiebre; en pérdida de conocimiento, en sangría.",
+"precaucion": ""
+},
+"LI2": {
+"ubicacion": "En el lado radial del índice, en la depresión distal a la 2.ª articulación metacarpofalángica.",
+"indicaciones": "Dolor de garganta, dolor dental, sangrado nasal, fiebre.",
+"precaucion": ""
+},
+"LI3": {
+"ubicacion": "En el lado radial del índice, en la depresión proximal a la 2.ª articulación metacarpofalángica.",
+"indicaciones": "Dolor dental, de garganta y de ojos, hinchazón del dorso de la mano.",
+"precaucion": ""
+},
+"LI4": {
+"ubicacion": "Dorso de la mano, entre el 1.º y el 2.º metacarpiano, en el punto medio del 2.º metacarpiano del lado radial.",
+"indicaciones": "Cefalea, dolor facial y dental, resfrío, fiebre, analgesia general. Con LR3 forma las «cuatro puertas».",
+"precaucion": "Contraindicado en el embarazo."
+},
+"LI5": {
+"ubicacion": "En la tabaquera anatómica, en el lado radial del dorso de la muñeca.",
+"indicaciones": "Cefalea, dolor de ojos, dental y de garganta, dolor de muñeca.",
+"precaucion": ""
+},
+"LI6": {
+"ubicacion": "3 cun arriba de IG5, en la línea IG5–IG11.",
+"indicaciones": "Sangrado nasal, dolor de garganta, edema, dificultad para orinar, dolor del brazo.",
+"precaucion": ""
+},
+"LI7": {
+"ubicacion": "5 cun arriba de IG5, en la línea IG5–IG11. Punto Xi.",
+"indicaciones": "Cefalea, hinchazón de la cara, dolor de garganta, borborigmos, dolor del brazo.",
+"precaucion": ""
+},
+"LI8": {
+"ubicacion": "4 cun debajo de IG11, en la línea IG5–IG11.",
+"indicaciones": "Dolor abdominal, dolor del codo y del brazo.",
+"precaucion": ""
+},
+"LI9": {
+"ubicacion": "3 cun debajo de IG11, en la línea IG5–IG11.",
+"indicaciones": "Dolor de hombro y brazo, entumecimiento de la mano, dolor abdominal, borborigmos.",
+"precaucion": ""
+},
+"LI10": {
+"ubicacion": "2 cun debajo de IG11, en la línea IG5–IG11.",
+"indicaciones": "Dolor y parálisis del miembro superior, dolor de hombro, dolor abdominal, diarrea, dolor dental.",
+"precaucion": ""
+},
+"LI11": {
+"ubicacion": "Con el codo flexionado, en el extremo lateral del pliegue del codo, a mitad de camino entre LU5 y el epicóndilo lateral.",
+"indicaciones": "Fiebre y calor, prurito y problemas de piel, dolor de codo y brazo, hipertensión.",
+"precaucion": ""
+},
+"LI12": {
+"ubicacion": "Con el codo flexionado, 1 cun arriba y lateral a IG11, en el borde del húmero.",
+"indicaciones": "Dolor, entumecimiento y contractura del codo y del brazo.",
+"precaucion": ""
+},
+"LI13": {
+"ubicacion": "3 cun arriba de IG11, en la línea IG11–IG15.",
+"indicaciones": "Dolor del codo y del brazo, ganglios inflamados del cuello.",
+"precaucion": "Evitar la arteria; los textos clásicos aconsejaban punción prudente."
+},
+"LI14": {
+"ubicacion": "En la inserción del deltoides, 7 cun arriba de IG11.",
+"indicaciones": "Dolor de hombro y brazo, molestias oculares, ganglios del cuello.",
+"precaucion": ""
+},
+"LI15": {
+"ubicacion": "En la depresión anterior e inferior al acromion, que aparece al levantar el brazo.",
+"indicaciones": "Dolor y limitación del hombro.",
+"precaucion": ""
+},
+"LI16": {
+"ubicacion": "En la depresión entre el extremo acromial de la clavícula y la espina de la escápula.",
+"indicaciones": "Dolor de hombro y de la parte alta de la espalda, dificultad para mover el brazo.",
+"precaucion": "No punzar profundo hacia abajo (pulmón)."
+},
+"LI17": {
+"ubicacion": "Cara lateral del cuello, en el borde posterior del esternocleidomastoideo, 1 cun debajo de IG18.",
+"indicaciones": "Dolor de garganta, pérdida súbita de la voz, ganglios inflamados.",
+"precaucion": "Evitar los vasos del cuello; punción superficial."
+},
+"LI18": {
+"ubicacion": "En el cuello, a la altura de la nuez, entre las dos cabezas del esternocleidomastoideo.",
+"indicaciones": "Tos, asma, dolor de garganta, ronquera, bocio.",
+"precaucion": "Evitar la arteria carótida; punción superficial."
+},
+"LI19": {
+"ubicacion": "En el labio superior, debajo del borde lateral de la narina, a la altura de la unión del tercio superior con el tercio medio del surco nasolabial.",
+"indicaciones": "Congestión nasal, sangrado nasal, desviación de la boca.",
+"precaucion": ""
+},
+"LI20": {
+"ubicacion": "En el surco nasolabial, a la altura del punto medio del borde lateral del ala de la nariz.",
+"indicaciones": "Congestión nasal, rinitis, sinusitis, pérdida del olfato.",
+"precaucion": ""
+},
+"ST1": {
+"ubicacion": "Con la mirada al frente, directamente debajo de la pupila, entre el globo ocular y el reborde inferior de la órbita.",
+"indicaciones": "Ojos rojos y lagrimeo, visión borrosa, temblor del párpado, parálisis facial.",
+"precaucion": "Punción con técnica especial, lenta y sin manipular: riesgo de hematoma. No moxa."
+},
+"ST2": {
+"ubicacion": "Debajo de la pupila, en el agujero infraorbitario.",
+"indicaciones": "Molestias oculares, temblor del párpado, parálisis facial, dolor facial.",
+"precaucion": "No punzar profundo dentro del agujero."
+},
+"ST3": {
+"ubicacion": "Debajo de la pupila, a la altura del borde inferior del ala de la nariz.",
+"indicaciones": "Parálisis facial, sangrado nasal, dolor dental, hinchazón de la mejilla.",
+"precaucion": ""
+},
+"ST4": {
+"ubicacion": "0,4 cun lateral a la comisura de la boca.",
+"indicaciones": "Desviación de la boca, babeo, parálisis facial.",
+"precaucion": ""
+},
+"ST5": {
+"ubicacion": "Delante del ángulo de la mandíbula, en el borde anterior del masetero, donde late la arteria facial.",
+"indicaciones": "Parálisis facial, dolor dental, hinchazón de la mejilla, dificultad para abrir la boca.",
+"precaucion": "Evitar la arteria facial."
+},
+"ST6": {
+"ubicacion": "Un dedo por delante y arriba del ángulo de la mandíbula, en el músculo que sobresale al apretar los dientes (masetero).",
+"indicaciones": "Parálisis facial, dolor dental, dificultad para abrir la boca, hinchazón de la mejilla.",
+"precaucion": ""
+},
+"ST7": {
+"ubicacion": "Delante de la oreja, en la depresión entre el arco cigomático y la escotadura de la mandíbula, con la boca cerrada.",
+"indicaciones": "Dolor de la articulación de la mandíbula, sordera, acúfenos, dolor dental, parálisis facial.",
+"precaucion": ""
+},
+"ST8": {
+"ubicacion": "En la cabeza, 0,5 cun dentro de la línea del cabello en el ángulo de la frente, 4,5 cun lateral a la línea media.",
+"indicaciones": "Cefalea, mareo, dolor de ojos, lagrimeo.",
+"precaucion": ""
+},
+"ST9": {
+"ubicacion": "A la altura de la nuez, en el borde anterior del esternocleidomastoideo, sobre la arteria carótida.",
+"indicaciones": "Dolor de garganta, asma, presión alta, bocio.",
+"precaucion": "Evitar la arteria carótida; punción superficial y lenta, solo con formación específica."
+},
+"ST10": {
+"ubicacion": "En el borde anterior del esternocleidomastoideo, a mitad de camino entre E9 y E11.",
+"indicaciones": "Dolor de garganta, tos, asma.",
+"precaucion": "Evitar los vasos del cuello."
+},
+"ST11": {
+"ubicacion": "En la base del cuello, en el borde superior de la clavícula, entre las cabezas esternal y clavicular del esternocleidomastoideo.",
+"indicaciones": "Dolor de garganta, rigidez de cuello, asma, hipo.",
+"precaucion": "No punzar profundo (pulmón y vasos)."
+},
+"ST12": {
+"ubicacion": "En la fosa supraclavicular, 4 cun lateral a la línea media, en la línea del pezón.",
+"indicaciones": "Tos, asma, dolor de garganta, dolor de la fosa supraclavicular.",
+"precaucion": "No punzar profundo (pulmón y vasos). Precaución en embarazo."
+},
+"ST13": {
+"ubicacion": "Debajo de la clavícula, 4 cun lateral a la línea media.",
+"indicaciones": "Tos, asma, opresión torácica.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"ST14": {
+"ubicacion": "En el 1.er espacio intercostal, 4 cun lateral a la línea media.",
+"indicaciones": "Tos, opresión torácica.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"ST15": {
+"ubicacion": "En el 2.º espacio intercostal, 4 cun lateral a la línea media.",
+"indicaciones": "Tos, asma, dolor de mamas, mastitis.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"ST16": {
+"ubicacion": "En el 3.er espacio intercostal, 4 cun lateral a la línea media.",
+"indicaciones": "Tos, asma, mastitis.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"ST17": {
+"ubicacion": "En el centro del pezón.",
+"indicaciones": "Solo sirve como referencia para ubicar otros puntos.",
+"precaucion": "No se punza ni se aplica moxa."
+},
+"ST18": {
+"ubicacion": "En el 5.º espacio intercostal, debajo del pezón, 4 cun lateral a la línea media.",
+"indicaciones": "Mastitis, poca leche, tos, dolor torácico.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"ST19": {
+"ubicacion": "6 cun arriba del ombligo, 2 cun lateral a la línea media.",
+"indicaciones": "Dolor de estómago, vómitos, distensión, falta de apetito.",
+"precaucion": "No punzar profundo (hígado del lado derecho)."
+},
+"ST20": {
+"ubicacion": "5 cun arriba del ombligo, 2 cun lateral a la línea media.",
+"indicaciones": "Dolor de estómago, distensión, vómitos, borborigmos.",
+"precaucion": ""
+},
+"ST21": {
+"ubicacion": "4 cun arriba del ombligo, 2 cun lateral a la línea media.",
+"indicaciones": "Dolor de estómago, vómitos, falta de apetito, diarrea.",
+"precaucion": ""
+},
+"ST22": {
+"ubicacion": "3 cun arriba del ombligo, 2 cun lateral a la línea media.",
+"indicaciones": "Dolor y distensión abdominal, borborigmos, diarrea, edema.",
+"precaucion": ""
+},
+"ST23": {
+"ubicacion": "2 cun arriba del ombligo, 2 cun lateral a la línea media.",
+"indicaciones": "Dolor de estómago, inquietud y ansiedad, indigestión.",
+"precaucion": ""
+},
+"ST24": {
+"ubicacion": "1 cun arriba del ombligo, 2 cun lateral a la línea media.",
+"indicaciones": "Dolor de estómago, vómitos, agitación mental.",
+"precaucion": ""
+},
+"ST25": {
+"ubicacion": "2 cun lateral al centro del ombligo.",
+"indicaciones": "Diarrea, estreñimiento, dolor y distensión abdominal.",
+"precaucion": "Embarazo: evitar."
+},
+"ST26": {
+"ubicacion": "1 cun debajo del ombligo, 2 cun lateral a la línea media.",
+"indicaciones": "Dolor abdominal, hernia, dismenorrea.",
+"precaucion": "Precaución en embarazo."
+},
+"ST27": {
+"ubicacion": "2 cun debajo del ombligo, 2 cun lateral a la línea media.",
+"indicaciones": "Distensión del bajo vientre, retención de orina, hernia, eyaculación precoz.",
+"precaucion": "Precaución en embarazo."
+},
+"ST28": {
+"ubicacion": "3 cun debajo del ombligo, 2 cun lateral a la línea media.",
+"indicaciones": "Retención de orina, edema, dolor del bajo vientre, dismenorrea, infertilidad.",
+"precaucion": "Vaciar la vejiga antes. Precaución en embarazo."
+},
+"ST29": {
+"ubicacion": "4 cun debajo del ombligo, 2 cun lateral a la línea media.",
+"indicaciones": "Dolor del bajo vientre, hernia, falta de menstruación, flujo, prolapso uterino.",
+"precaucion": "Precaución en embarazo."
+},
+"ST30": {
+"ubicacion": "5 cun debajo del ombligo, 2 cun lateral a la línea media, en la ingle, donde late la arteria femoral.",
+"indicaciones": "Dolor e hinchazón de genitales, hernia, menstruación irregular, infertilidad.",
+"precaucion": "Evitar la arteria femoral. Precaución en embarazo."
+},
+"ST31": {
+"ubicacion": "En la cara anterior del muslo, a la altura del pliegue del glúteo, en la depresión entre el sartorio y el tensor de la fascia lata, debajo de la espina ilíaca anterosuperior.",
+"indicaciones": "Dolor de cadera y muslo, debilidad y parálisis de la pierna.",
+"precaucion": ""
+},
+"ST32": {
+"ubicacion": "6 cun arriba del borde superior externo de la rótula, en la línea que la une con la espina ilíaca anterosuperior.",
+"indicaciones": "Dolor y frío de la rodilla y del muslo, parálisis de la pierna.",
+"precaucion": ""
+},
+"ST33": {
+"ubicacion": "3 cun arriba del borde superior externo de la rótula.",
+"indicaciones": "Entumecimiento, dolor y frío de la rodilla y de la pierna.",
+"precaucion": ""
+},
+"ST34": {
+"ubicacion": "Con la rodilla flexionada, 2 cun arriba del borde superior externo de la rótula, entre el vasto externo y el recto femoral. Punto Xi.",
+"indicaciones": "Dolor agudo de estómago, dolor e hinchazón de rodilla, mastitis.",
+"precaucion": ""
+},
+"ST35": {
+"ubicacion": "Con la rodilla flexionada, en la depresión externa del ligamento rotuliano («ojo» externo de la rodilla).",
+"indicaciones": "Dolor, hinchazón y rigidez de rodilla.",
+"precaucion": "No punzar dentro de la articulación sin técnica adecuada."
+},
+"ST36": {
+"ubicacion": "3 cun por debajo de ST35 (ojo lateral de la rodilla), un través de dedo lateral a la cresta anterior de la tibia.",
+"indicaciones": "Tonifica el Qi y la Sangre; trastornos digestivos, cansancio, defensa general.",
+"precaucion": ""
+},
+"ST37": {
+"ubicacion": "3 cun debajo de E36, un dedo por fuera de la cresta de la tibia.",
+"indicaciones": "Dolor abdominal, diarrea, disentería, estreñimiento, parálisis de la pierna.",
+"precaucion": ""
+},
+"ST38": {
+"ubicacion": "8 cun debajo de E35, un dedo por fuera de la cresta de la tibia.",
+"indicaciones": "Dolor y rigidez de hombro («hombro congelado»), dolor y entumecimiento de la pierna.",
+"precaucion": ""
+},
+"ST39": {
+"ubicacion": "9 cun debajo de E35, un dedo por fuera de la cresta de la tibia.",
+"indicaciones": "Dolor del bajo vientre, diarrea, mastitis, parálisis de la pierna.",
+"precaucion": ""
+},
+"ST40": {
+"ubicacion": "8 cun por encima del maléolo lateral, dos traveses de dedo lateral a la cresta tibial.",
+"indicaciones": "Flema y humedad, tos con flema, mareo, opresión torácica.",
+"precaucion": ""
+},
+"ST41": {
+"ubicacion": "En el frente del tobillo, en el centro del pliegue, entre los tendones del extensor largo del dedo gordo y del extensor común de los dedos.",
+"indicaciones": "Dolor de tobillo, pie caído, cefalea, mareo, distensión abdominal, estreñimiento.",
+"precaucion": ""
+},
+"ST42": {
+"ubicacion": "En el punto más alto del dorso del pie, donde late la arteria dorsal del pie.",
+"indicaciones": "Dolor dental, parálisis facial, dolor y debilidad del pie.",
+"precaucion": "Evitar la arteria."
+},
+"ST43": {
+"ubicacion": "En el dorso del pie, en la depresión entre el 2.º y el 3.er metatarsiano, antes de la articulación con los dedos.",
+"indicaciones": "Hinchazón de la cara, dolor e hinchazón del dorso del pie, dolor abdominal.",
+"precaucion": ""
+},
+"ST44": {
+"ubicacion": "Dorso del pie, entre el 2.º y el 3.º dedo, proximal al borde de la membrana interdigital.",
+"indicaciones": "Calor de Estómago, dolor dental y de encías, fiebre, dolor abdominal.",
+"precaucion": ""
+},
+"ST45": {
+"ubicacion": "En el lado externo del 2.º dedo del pie, 0,1 cun del ángulo de la uña.",
+"indicaciones": "Hinchazón de la cara, dolor dental, sangrado nasal, sueños abundantes, fiebre.",
+"precaucion": ""
+},
+"SP1": {
+"ubicacion": "En el lado interno del dedo gordo del pie, 0,1 cun del ángulo de la uña.",
+"indicaciones": "Sangrado uterino, sangre en las heces, distensión abdominal, sueños abundantes.",
+"precaucion": ""
+},
+"SP2": {
+"ubicacion": "En el lado interno del dedo gordo, en la depresión distal a la 1.ª articulación metatarsofalángica, en el límite de la piel de la planta y del dorso.",
+"indicaciones": "Distensión abdominal, dolor de estómago, diarrea, fiebre sin sudor.",
+"precaucion": ""
+},
+"SP3": {
+"ubicacion": "Borde medial del pie, proximal a la 1.ª articulación metatarsofalángica, en la unión de la piel clara y la oscura.",
+"indicaciones": "Deficiencia de Bazo, distensión, heces blandas, pesadez.",
+"precaucion": ""
+},
+"SP4": {
+"ubicacion": "En el lado interno del pie, en la depresión distal y por debajo de la base del 1.er metatarsiano.",
+"indicaciones": "Dolor de estómago, vómitos, diarrea, dolor abdominal.",
+"precaucion": ""
+},
+"SP5": {
+"ubicacion": "En la depresión por delante y debajo del maléolo interno.",
+"indicaciones": "Distensión abdominal, diarrea, estreñimiento, dolor de tobillo.",
+"precaucion": ""
+},
+"SP6": {
+"ubicacion": "3 cun por encima del maléolo medial, detrás del borde medial de la tibia.",
+"indicaciones": "Ginecología, trastornos digestivos, insomnio; nutre el Yin y la Sangre.",
+"precaucion": "Contraindicado en el embarazo."
+},
+"SP7": {
+"ubicacion": "6 cun arriba del maléolo interno, detrás del borde medial de la tibia.",
+"indicaciones": "Distensión abdominal, borborigmos, entumecimiento de la pierna.",
+"precaucion": ""
+},
+"SP8": {
+"ubicacion": "3 cun debajo de B9, detrás del borde medial de la tibia. Punto Xi.",
+"indicaciones": "Dolor abdominal, diarrea, menstruación irregular, dismenorrea, edema.",
+"precaucion": ""
+},
+"SP9": {
+"ubicacion": "En la depresión debajo del cóndilo medial de la tibia, entre el borde posterior de la tibia y el gemelo.",
+"indicaciones": "Humedad, edemas, retención de orina, dolor de rodilla.",
+"precaucion": ""
+},
+"SP10": {
+"ubicacion": "Con la rodilla flexionada, 2 cun por encima del borde superior medial de la rótula, sobre el vasto medial.",
+"indicaciones": "Trastornos de la Sangre, menstruación irregular, prurito y eczema.",
+"precaucion": ""
+},
+"SP11": {
+"ubicacion": "En la cara interna del muslo, 6 cun arriba de B10, en la línea B10–B12.",
+"indicaciones": "Retención de orina, incontinencia, dolor de la ingle.",
+"precaucion": "Evitar la arteria femoral."
+},
+"SP12": {
+"ubicacion": "En la ingle, por fuera de la arteria femoral, 3,5 cun lateral a la línea media, a la altura del borde superior del pubis.",
+"indicaciones": "Dolor abdominal, hernia, retención de orina.",
+"precaucion": "Evitar la arteria femoral. Precaución en embarazo."
+},
+"SP13": {
+"ubicacion": "0,7 cun arriba de B12, 4 cun lateral a la línea media.",
+"indicaciones": "Dolor del bajo vientre, hernia.",
+"precaucion": "Precaución en embarazo."
+},
+"SP14": {
+"ubicacion": "1,3 cun debajo del ombligo, 4 cun lateral a la línea media.",
+"indicaciones": "Dolor alrededor del ombligo, diarrea, estreñimiento, hernia.",
+"precaucion": ""
+},
+"SP15": {
+"ubicacion": "A la altura del ombligo, 4 cun lateral a la línea media.",
+"indicaciones": "Estreñimiento, diarrea, dolor abdominal.",
+"precaucion": ""
+},
+"SP16": {
+"ubicacion": "3 cun arriba del ombligo, 4 cun lateral a la línea media.",
+"indicaciones": "Dolor abdominal, indigestión, estreñimiento.",
+"precaucion": ""
+},
+"SP17": {
+"ubicacion": "En el 5.º espacio intercostal, 6 cun lateral a la línea media.",
+"indicaciones": "Dolor y distensión del tórax y del costado, edema.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"SP18": {
+"ubicacion": "En el 4.º espacio intercostal, 6 cun lateral a la línea media.",
+"indicaciones": "Dolor torácico, tos, mastitis, poca leche.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"SP19": {
+"ubicacion": "En el 3.er espacio intercostal, 6 cun lateral a la línea media.",
+"indicaciones": "Dolor y distensión del tórax y del costado.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"SP20": {
+"ubicacion": "En el 2.º espacio intercostal, 6 cun lateral a la línea media.",
+"indicaciones": "Tos, opresión torácica, dolor del costado.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"SP21": {
+"ubicacion": "En la línea axilar media, en el 6.º espacio intercostal.",
+"indicaciones": "Dolor del tórax y del costado, asma, dolor de todo el cuerpo, debilidad de las extremidades.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"HT1": {
+"ubicacion": "En el centro de la axila, donde late la arteria axilar.",
+"indicaciones": "Dolor cardíaco, dolor del costado, frío y dolor del brazo, ganglios axilares.",
+"precaucion": "Evitar la arteria axilar."
+},
+"HT2": {
+"ubicacion": "3 cun arriba del pliegue del codo, en el surco interno del bíceps, en la línea C1–C3.",
+"indicaciones": "Dolor de hombro y brazo, dolor del costado.",
+"precaucion": "Evitar la arteria braquial."
+},
+"HT3": {
+"ubicacion": "Con el codo flexionado, entre el extremo interno del pliegue del codo y el epicóndilo medial.",
+"indicaciones": "Dolor cardíaco, entumecimiento y temblor del brazo, dolor de codo, agitación mental.",
+"precaucion": ""
+},
+"HT4": {
+"ubicacion": "1,5 cun arriba del pliegue de la muñeca, del lado radial del tendón del flexor cubital del carpo.",
+"indicaciones": "Dolor cardíaco, pérdida súbita de la voz, dolor de muñeca.",
+"precaucion": ""
+},
+"HT5": {
+"ubicacion": "1 cun arriba del pliegue de la muñeca, del lado radial del tendón del flexor cubital del carpo.",
+"indicaciones": "Palpitaciones, pérdida súbita de la voz, rigidez de la lengua, dolor de muñeca.",
+"precaucion": ""
+},
+"HT6": {
+"ubicacion": "0,5 cun arriba del pliegue de la muñeca, del lado radial del tendón del flexor cubital del carpo. Punto Xi.",
+"indicaciones": "Dolor cardíaco, palpitaciones, sudor nocturno, sangrado nasal.",
+"precaucion": ""
+},
+"HT7": {
+"ubicacion": "En el pliegue palmar de la muñeca, del lado radial del tendón del flexor cubital del carpo.",
+"indicaciones": "Insomnio, ansiedad, palpitaciones; calma el Shen.",
+"precaucion": ""
+},
+"HT8": {
+"ubicacion": "En la palma, entre el 4.º y el 5.º metacarpiano, donde apoya la punta del meñique al cerrar el puño.",
+"indicaciones": "Palpitaciones, dolor torácico, picazón genital, retención de orina, calor en la palma.",
+"precaucion": ""
+},
+"HT9": {
+"ubicacion": "En el lado radial del meñique, 0,1 cun del ángulo de la uña.",
+"indicaciones": "Palpitaciones, dolor cardíaco, fiebre; en pérdida de conocimiento, en sangría.",
+"precaucion": ""
+},
+"SI1": {
+"ubicacion": "En el lado cubital del meñique, 0,1 cun del ángulo de la uña.",
+"indicaciones": "Fiebre, poca leche, dolor de garganta, cefalea; en pérdida de conocimiento, en sangría.",
+"precaucion": ""
+},
+"SI2": {
+"ubicacion": "En el lado cubital del meñique, en la depresión distal a la 5.ª articulación metacarpofalángica.",
+"indicaciones": "Cefalea, dolor de ojos, acúfenos, dolor de garganta, fiebre, entumecimiento de los dedos.",
+"precaucion": ""
+},
+"SI3": {
+"ubicacion": "Con el puño cerrado, en el borde cubital de la mano, proximal a la 5.ª articulación metacarpofalángica, en el extremo del pliegue.",
+"indicaciones": "Rigidez de nuca, lumbalgia aguda, cefalea occipital. Punto de apertura de Du Mai.",
+"precaucion": ""
+},
+"SI4": {
+"ubicacion": "En el borde cubital de la mano, en la depresión entre la base del 5.º metacarpiano y el hueso de la muñeca.",
+"indicaciones": "Cefalea, rigidez de cuello, acúfenos, dolor de muñeca.",
+"precaucion": ""
+},
+"SI5": {
+"ubicacion": "En el borde cubital de la muñeca, en la depresión entre la apófisis estiloides del cúbito y el hueso piramidal.",
+"indicaciones": "Dolor de cuello y de muñeca, fiebre, acúfenos.",
+"precaucion": ""
+},
+"SI6": {
+"ubicacion": "En el dorso del antebrazo, en la depresión del lado radial de la cabeza del cúbito (con la palma hacia el pecho). Punto Xi.",
+"indicaciones": "Visión borrosa, dolor de hombro, espalda y brazo, tortícolis aguda.",
+"precaucion": ""
+},
+"SI7": {
+"ubicacion": "5 cun arriba de ID5, en la línea ID5–ID8.",
+"indicaciones": "Rigidez de cuello, dolor del codo y del brazo, fiebre, agitación mental.",
+"precaucion": ""
+},
+"SI8": {
+"ubicacion": "Con el codo flexionado, en la depresión entre el olécranon y el epicóndilo medial (surco del nervio cubital).",
+"indicaciones": "Dolor del codo y del brazo.",
+"precaucion": "Está sobre el nervio cubital: si da sensación eléctrica, retirar un poco la aguja."
+},
+"SI9": {
+"ubicacion": "1 cun arriba del extremo del pliegue axilar posterior, con el brazo junto al cuerpo.",
+"indicaciones": "Dolor de hombro, dificultad para mover el brazo.",
+"precaucion": ""
+},
+"SI10": {
+"ubicacion": "Arriba de ID9, en la depresión debajo de la espina de la escápula.",
+"indicaciones": "Dolor e hinchazón del hombro, debilidad del brazo.",
+"precaucion": ""
+},
+"SI11": {
+"ubicacion": "En el centro de la fosa infraespinosa de la escápula, a un tercio entre el punto medio de la espina y el ángulo inferior.",
+"indicaciones": "Dolor de escápula, hombro y brazo, mastitis, asma.",
+"precaucion": ""
+},
+"SI12": {
+"ubicacion": "En el centro de la fosa supraespinosa, arriba de ID11.",
+"indicaciones": "Dolor del hombro y de la escápula, entumecimiento del brazo.",
+"precaucion": ""
+},
+"SI13": {
+"ubicacion": "En el extremo interno de la fosa supraespinosa de la escápula.",
+"indicaciones": "Dolor y rigidez del hombro y de la escápula.",
+"precaucion": ""
+},
+"SI14": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T1.",
+"indicaciones": "Dolor de hombro y espalda, rigidez de cuello.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"SI15": {
+"ubicacion": "2 cun lateral al borde inferior de la apófisis espinosa de C7.",
+"indicaciones": "Tos, asma, dolor de hombro y espalda.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"SI16": {
+"ubicacion": "En la cara lateral del cuello, en el borde posterior del esternocleidomastoideo, a la altura de la nuez.",
+"indicaciones": "Sordera, acúfenos, dolor de garganta, rigidez de cuello, pérdida súbita de la voz.",
+"precaucion": ""
+},
+"SI17": {
+"ubicacion": "Detrás del ángulo de la mandíbula, en el borde anterior del esternocleidomastoideo.",
+"indicaciones": "Sordera, acúfenos, dolor de garganta, hinchazón del cuello.",
+"precaucion": "Evitar los vasos del cuello."
+},
+"SI18": {
+"ubicacion": "Debajo del pómulo, en la vertical del ángulo externo del ojo.",
+"indicaciones": "Parálisis facial, temblor del párpado, dolor dental, dolor facial (trigémino).",
+"precaucion": ""
+},
+"SI19": {
+"ubicacion": "Delante del trago, en la depresión que se forma al abrir la boca.",
+"indicaciones": "Sordera, acúfenos, dolor de oído, dolor de la articulación de la mandíbula.",
+"precaucion": "Punzar con la boca abierta."
+},
+"BL1": {
+"ubicacion": "0,1 cun arriba y hacia adentro del ángulo interno del ojo.",
+"indicaciones": "Ojos rojos y lagrimeo, visión borrosa, ceguera nocturna.",
+"precaucion": "Punción con técnica especial, lenta y sin manipular: riesgo de hematoma. No moxa."
+},
+"BL2": {
+"ubicacion": "En la depresión del extremo medial de la ceja.",
+"indicaciones": "Cefalea frontal, dolor ocular, visión borrosa, sinusitis.",
+"precaucion": ""
+},
+"BL3": {
+"ubicacion": "Directamente arriba de V2, 0,5 cun dentro de la línea anterior del cabello.",
+"indicaciones": "Cefalea, mareo, congestión nasal.",
+"precaucion": ""
+},
+"BL4": {
+"ubicacion": "0,5 cun dentro de la línea anterior del cabello, 1,5 cun lateral a la línea media.",
+"indicaciones": "Cefalea, congestión nasal, sangrado nasal, visión borrosa.",
+"precaucion": ""
+},
+"BL5": {
+"ubicacion": "1 cun dentro de la línea anterior del cabello, 1,5 cun lateral a la línea media.",
+"indicaciones": "Cefalea, mareo, convulsiones.",
+"precaucion": ""
+},
+"BL6": {
+"ubicacion": "2,5 cun dentro de la línea anterior del cabello, 1,5 cun lateral a la línea media.",
+"indicaciones": "Cefalea, mareo, congestión nasal.",
+"precaucion": ""
+},
+"BL7": {
+"ubicacion": "4 cun dentro de la línea anterior del cabello, 1,5 cun lateral a la línea media.",
+"indicaciones": "Cefalea, congestión nasal, sinusitis, pérdida del olfato.",
+"precaucion": ""
+},
+"BL8": {
+"ubicacion": "5,5 cun dentro de la línea anterior del cabello, 1,5 cun lateral a la línea media.",
+"indicaciones": "Mareo, acúfenos, visión borrosa.",
+"precaucion": ""
+},
+"BL9": {
+"ubicacion": "1,3 cun lateral a la línea media, a la altura del borde superior de la protuberancia occipital.",
+"indicaciones": "Cefalea de la nuca, dolor de ojos, congestión nasal.",
+"precaucion": ""
+},
+"BL10": {
+"ubicacion": "En la nuca, 1,3 cun lateral a la línea media, 0,5 cun dentro de la línea posterior del cabello, en el borde externo del trapecio.",
+"indicaciones": "Cefalea, rigidez de cuello, mareo, dolor de hombro, congestión nasal.",
+"precaucion": "No punzar hacia arriba y adentro (bulbo raquídeo)."
+},
+"BL11": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T1.",
+"indicaciones": "Tos, fiebre, rigidez de cuello, dolor de espalda y hombros. Punto de reunión de los huesos.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"BL12": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T2.",
+"indicaciones": "Resfrío, tos, fiebre, cefalea, rigidez de cuello.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"BL13": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T3.",
+"indicaciones": "Tos, asma, trastornos del Pulmón.",
+"precaucion": "Riesgo de neumotórax: inserción oblicua y poco profunda."
+},
+"BL14": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T4. Punto Shu del Pericardio.",
+"indicaciones": "Tos, dolor cardíaco, palpitaciones, opresión torácica, vómitos.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"BL15": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T5.",
+"indicaciones": "Palpitaciones, insomnio, ansiedad.",
+"precaucion": "Riesgo de neumotórax: inserción oblicua y poco profunda."
+},
+"BL16": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T6.",
+"indicaciones": "Dolor cardíaco, dolor abdominal, borborigmos.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"BL17": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T7.",
+"indicaciones": "Trastornos de la Sangre, hipo, estasis.",
+"precaucion": "Riesgo de neumotórax: inserción oblicua y poco profunda."
+},
+"BL18": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T9.",
+"indicaciones": "Trastornos de Hígado y Vesícula, ojos, irritabilidad.",
+"precaucion": "Riesgo de neumotórax: inserción oblicua y poco profunda."
+},
+"BL19": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T10. Punto Shu de la Vesícula Biliar.",
+"indicaciones": "Ictericia, sabor amargo, dolor del costado, fiebre por la tarde.",
+"precaucion": "No punzar profundo."
+},
+"BL20": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T11.",
+"indicaciones": "Deficiencia de Bazo, digestión, cansancio, humedad.",
+"precaucion": ""
+},
+"BL21": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de T12. Punto Shu del Estómago.",
+"indicaciones": "Dolor de estómago, distensión, vómitos, borborigmos, indigestión.",
+"precaucion": "No punzar profundo."
+},
+"BL22": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de L1. Punto Shu del Triple Calentador.",
+"indicaciones": "Borborigmos, distensión, diarrea, edema, retención de orina, lumbalgia.",
+"precaucion": "No punzar profundo (riñón)."
+},
+"BL23": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de L2.",
+"indicaciones": "Riñón: lumbalgia, debilidad de rodillas, acúfenos, trastornos urinarios.",
+"precaucion": "Embarazo: evitar estimulación fuerte."
+},
+"BL24": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de L3.",
+"indicaciones": "Lumbalgia, menstruación irregular, dismenorrea, hemorroides.",
+"precaucion": ""
+},
+"BL25": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de L4. Punto Shu del Intestino Grueso.",
+"indicaciones": "Lumbalgia, borborigmos, distensión, diarrea, estreñimiento, ciática.",
+"precaucion": ""
+},
+"BL26": {
+"ubicacion": "1,5 cun lateral al borde inferior de la apófisis espinosa de L5.",
+"indicaciones": "Lumbalgia, distensión, diarrea, micción frecuente.",
+"precaucion": ""
+},
+"BL27": {
+"ubicacion": "1,5 cun lateral a la línea media, a la altura del 1.er agujero sacro posterior. Punto Shu del Intestino Delgado.",
+"indicaciones": "Dolor del bajo vientre, diarrea, incontinencia de orina, sangre en la orina, dolor sacro.",
+"precaucion": ""
+},
+"BL28": {
+"ubicacion": "1,5 cun lateral a la línea media, a la altura del 2.º agujero sacro posterior. Punto Shu de la Vejiga.",
+"indicaciones": "Retención de orina, incontinencia, diarrea, estreñimiento, dolor lumbar y sacro.",
+"precaucion": ""
+},
+"BL29": {
+"ubicacion": "1,5 cun lateral a la línea media, a la altura del 3.er agujero sacro posterior.",
+"indicaciones": "Disentería, hernia, dolor lumbar y sacro.",
+"precaucion": ""
+},
+"BL30": {
+"ubicacion": "1,5 cun lateral a la línea media, a la altura del 4.º agujero sacro posterior.",
+"indicaciones": "Incontinencia de orina, hernia, flujo, menstruación irregular, dolor lumbar y sacro.",
+"precaucion": ""
+},
+"BL31": {
+"ubicacion": "En el 1.er agujero sacro posterior.",
+"indicaciones": "Lumbalgia, menstruación irregular, flujo, prolapso uterino, dificultad para orinar y evacuar.",
+"precaucion": "Precaución en embarazo."
+},
+"BL32": {
+"ubicacion": "En el 2.º agujero sacro posterior.",
+"indicaciones": "Lumbalgia, dismenorrea, menstruación irregular, flujo, ciática, problemas para orinar.",
+"precaucion": "Precaución en embarazo."
+},
+"BL33": {
+"ubicacion": "En el 3.er agujero sacro posterior.",
+"indicaciones": "Lumbalgia, estreñimiento, diarrea, dificultad para orinar, menstruación irregular, flujo.",
+"precaucion": "Precaución en embarazo."
+},
+"BL34": {
+"ubicacion": "En el 4.º agujero sacro posterior.",
+"indicaciones": "Dolor del bajo vientre, lumbalgia, estreñimiento, dificultad para orinar.",
+"precaucion": "Precaución en embarazo."
+},
+"BL35": {
+"ubicacion": "0,5 cun lateral a la punta del cóccix.",
+"indicaciones": "Diarrea, hemorroides, sangre en las heces, impotencia, flujo.",
+"precaucion": ""
+},
+"BL36": {
+"ubicacion": "En el centro del pliegue del glúteo.",
+"indicaciones": "Dolor lumbar, sacro, del glúteo y del muslo, hemorroides.",
+"precaucion": ""
+},
+"BL37": {
+"ubicacion": "6 cun debajo de V36, en la línea V36–V40, en el centro de la cara posterior del muslo.",
+"indicaciones": "Lumbalgia, dolor y parálisis de la pierna, ciática.",
+"precaucion": ""
+},
+"BL38": {
+"ubicacion": "1 cun arriba de V39, en el borde interno del tendón del bíceps femoral.",
+"indicaciones": "Entumecimiento del glúteo y del muslo, contractura detrás de la rodilla.",
+"precaucion": ""
+},
+"BL39": {
+"ubicacion": "En el extremo externo del pliegue detrás de la rodilla, en el borde interno del tendón del bíceps femoral.",
+"indicaciones": "Rigidez y dolor lumbar, distensión del bajo vientre, retención de orina, calambres de pierna.",
+"precaucion": ""
+},
+"BL40": {
+"ubicacion": "En el punto medio del pliegue de la cara posterior de la rodilla.",
+"indicaciones": "Lumbalgia, dolor de rodilla, calor en la sangre.",
+"precaucion": "Evitar la arteria poplítea."
+},
+"BL41": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T2.",
+"indicaciones": "Rigidez y dolor de hombro, espalda y cuello, entumecimiento del brazo.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"BL42": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T3.",
+"indicaciones": "Tos, asma, rigidez de cuello, dolor de hombro y espalda.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"BL43": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T4.",
+"indicaciones": "Tos, asma, sudor nocturno, mala memoria, agotamiento por enfermedades largas; muy usado con moxa.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"BL44": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T5.",
+"indicaciones": "Tos, asma, dolor torácico, dolor de espalda.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"BL45": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T6.",
+"indicaciones": "Tos, asma, dolor de hombro y espalda, fiebre.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"BL46": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T7.",
+"indicaciones": "Vómitos, hipo, eructos, dificultad para tragar, dolor y rigidez de espalda.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"BL47": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T9.",
+"indicaciones": "Dolor del tórax y del costado, dolor de espalda, vómitos, diarrea.",
+"precaucion": "No punzar profundo."
+},
+"BL48": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T10.",
+"indicaciones": "Borborigmos, dolor abdominal, diarrea, ictericia.",
+"precaucion": "No punzar profundo."
+},
+"BL49": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T11.",
+"indicaciones": "Distensión abdominal, borborigmos, diarrea, vómitos.",
+"precaucion": "No punzar profundo."
+},
+"BL50": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de T12.",
+"indicaciones": "Distensión abdominal, dolor de estómago, dolor de espalda, indigestión en niños.",
+"precaucion": "No punzar profundo."
+},
+"BL51": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de L1.",
+"indicaciones": "Dolor de estómago, masas abdominales, estreñimiento, molestias de las mamas.",
+"precaucion": "No punzar profundo (riñón)."
+},
+"BL52": {
+"ubicacion": "3 cun lateral al borde inferior de la apófisis espinosa de L2.",
+"indicaciones": "Impotencia, eyaculación precoz, dificultad para orinar, edema, lumbalgia con rigidez.",
+"precaucion": "No punzar profundo (riñón)."
+},
+"BL53": {
+"ubicacion": "3 cun lateral a la línea media, a la altura del 2.º agujero sacro posterior.",
+"indicaciones": "Borborigmos, distensión, retención de orina, dolor lumbar.",
+"precaucion": ""
+},
+"BL54": {
+"ubicacion": "3 cun lateral a la línea media, a la altura del 4.º agujero sacro posterior.",
+"indicaciones": "Dolor lumbosacro, parálisis de la pierna, ciática, hemorroides, dificultad para orinar.",
+"precaucion": ""
+},
+"BL55": {
+"ubicacion": "2 cun debajo de V40, entre las dos cabezas del gemelo.",
+"indicaciones": "Lumbalgia, dolor y parálisis de la pierna, hernia, sangrado uterino.",
+"precaucion": ""
+},
+"BL56": {
+"ubicacion": "5 cun debajo de V40, en el centro del vientre del gemelo.",
+"indicaciones": "Calambres de pantorrilla, dolor de pierna, hemorroides, lumbalgia.",
+"precaucion": ""
+},
+"BL57": {
+"ubicacion": "Debajo de los vientres del gemelo, a mitad de camino entre V40 y el talón; al estirar el pie aparece una «V» y el punto está en su vértice.",
+"indicaciones": "Calambres, dolor de pierna y lumbar, hemorroides, estreñimiento.",
+"precaucion": ""
+},
+"BL58": {
+"ubicacion": "7 cun arriba de V60, 1 cun por fuera y debajo de V57, en el borde externo del gemelo.",
+"indicaciones": "Cefalea, mareo, congestión nasal, lumbalgia, debilidad de piernas, hemorroides.",
+"precaucion": ""
+},
+"BL59": {
+"ubicacion": "3 cun arriba de V60, entre el peroné y el tendón de Aquiles.",
+"indicaciones": "Pesadez de cabeza, cefalea, lumbalgia, dolor de tobillo.",
+"precaucion": ""
+},
+"BL60": {
+"ubicacion": "En la depresión entre el maléolo lateral y el tendón de Aquiles.",
+"indicaciones": "Cefalea, rigidez de nuca, lumbalgia, dolor de tobillo.",
+"precaucion": "Contraindicado en el embarazo."
+},
+"BL61": {
+"ubicacion": "Debajo de V60, en la depresión del calcáneo, en el límite de la piel de la planta y del dorso.",
+"indicaciones": "Debilidad y atrofia de piernas, dolor de talón.",
+"precaucion": ""
+},
+"BL62": {
+"ubicacion": "En la depresión directamente debajo del maléolo externo.",
+"indicaciones": "Cefalea, mareo, insomnio, epilepsia, dolor lumbar y de piernas, rigidez de cuello.",
+"precaucion": ""
+},
+"BL63": {
+"ubicacion": "Por delante y debajo de V62, en la depresión al lado del hueso cuboides. Punto Xi.",
+"indicaciones": "Epilepsia, convulsiones en niños, lumbalgia, dolor de tobillo.",
+"precaucion": ""
+},
+"BL64": {
+"ubicacion": "En el borde externo del pie, debajo de la tuberosidad del 5.º metatarsiano, en el límite de la piel de la planta y del dorso.",
+"indicaciones": "Cefalea, rigidez de cuello, lumbalgia, epilepsia.",
+"precaucion": ""
+},
+"BL65": {
+"ubicacion": "En el borde externo del pie, por detrás de la cabeza del 5.º metatarsiano.",
+"indicaciones": "Cefalea, rigidez de cuello, visión borrosa, lumbalgia, dolor de pierna.",
+"precaucion": ""
+},
+"BL66": {
+"ubicacion": "En el borde externo del pie, por delante de la 5.ª articulación metatarsofalángica.",
+"indicaciones": "Cefalea, rigidez de cuello, sangrado nasal, agitación mental.",
+"precaucion": ""
+},
+"BL67": {
+"ubicacion": "En el lado externo del 5.º dedo del pie, 0,1 cun del ángulo de la uña.",
+"indicaciones": "Mala posición del bebé en el embarazo (con moxa), parto difícil, cefalea, congestión nasal, dolor de ojos.",
+"precaucion": "En embarazo, solo con indicación y control profesional."
+},
+"KI1": {
+"ubicacion": "En la planta del pie, en la depresión que se forma al flexionar los dedos, a un tercio de la distancia entre la base del 2.º y 3.er dedo y el talón.",
+"indicaciones": "Pérdida de conocimiento, cefalea en la coronilla, mareo, insomnio, dolor de garganta, convulsiones en niños, calor en las plantas.",
+"precaucion": "La punción es dolorosa."
+},
+"KI2": {
+"ubicacion": "En el borde interno del pie, debajo de la tuberosidad del hueso navicular.",
+"indicaciones": "Menstruación irregular, picazón genital, sudor nocturno, sed, diarrea, dolor de garganta.",
+"precaucion": ""
+},
+"KI3": {
+"ubicacion": "En la depresión entre el maléolo medial y el tendón de Aquiles.",
+"indicaciones": "Deficiencia de Riñón (Yin o Yang), acúfenos, lumbalgia, insomnio.",
+"precaucion": ""
+},
+"KI4": {
+"ubicacion": "Detrás y debajo del maléolo interno, en la depresión por dentro de la inserción del tendón de Aquiles.",
+"indicaciones": "Sangre en la orina, asma, dolor de talón, somnolencia, retención de orina.",
+"precaucion": ""
+},
+"KI5": {
+"ubicacion": "1 cun debajo de R3, en la depresión de la cara interna del calcáneo. Punto Xi.",
+"indicaciones": "Falta de menstruación, menstruación irregular, dismenorrea, prolapso uterino, dificultad para orinar.",
+"precaucion": ""
+},
+"KI6": {
+"ubicacion": "1 cun por debajo del maléolo medial, en la depresión.",
+"indicaciones": "Garganta seca, insomnio, deficiencia de Yin. Punto de apertura de Yin Qiao.",
+"precaucion": ""
+},
+"KI7": {
+"ubicacion": "2 cun arriba de R3, en el borde anterior del tendón de Aquiles.",
+"indicaciones": "Edema, sudor nocturno, sudor espontáneo, diarrea, distensión abdominal, lumbalgia.",
+"precaucion": ""
+},
+"KI8": {
+"ubicacion": "2 cun arriba de R3, 0,5 cun por delante de R7, detrás del borde interno de la tibia.",
+"indicaciones": "Menstruación irregular, sangrado uterino, prolapso uterino, diarrea, estreñimiento.",
+"precaucion": ""
+},
+"KI9": {
+"ubicacion": "5 cun arriba de R3, en la línea R3–R10, en el borde inferior del gemelo.",
+"indicaciones": "Agitación mental, vómitos, dolor de pantorrilla, hernia.",
+"precaucion": ""
+},
+"KI10": {
+"ubicacion": "En el extremo interno del pliegue detrás de la rodilla, entre los tendones del semitendinoso y del semimembranoso.",
+"indicaciones": "Impotencia, sangrado uterino, dificultad para orinar, dolor de rodilla.",
+"precaucion": ""
+},
+"KI11": {
+"ubicacion": "5 cun debajo del ombligo, en el borde superior del pubis, 0,5 cun lateral a la línea media.",
+"indicaciones": "Dolor de genitales, retención de orina, incontinencia, impotencia.",
+"precaucion": "Vaciar la vejiga antes. Precaución en embarazo."
+},
+"KI12": {
+"ubicacion": "4 cun debajo del ombligo, 0,5 cun lateral a la línea media.",
+"indicaciones": "Impotencia, eyaculación precoz, dolor genital, flujo, prolapso uterino.",
+"precaucion": "Precaución en embarazo."
+},
+"KI13": {
+"ubicacion": "3 cun debajo del ombligo, 0,5 cun lateral a la línea media.",
+"indicaciones": "Menstruación irregular, infertilidad, diarrea, dificultad para orinar.",
+"precaucion": "Precaución en embarazo."
+},
+"KI14": {
+"ubicacion": "2 cun debajo del ombligo, 0,5 cun lateral a la línea media.",
+"indicaciones": "Dolor abdominal, diarrea, menstruación irregular, edema, infertilidad.",
+"precaucion": "Precaución en embarazo."
+},
+"KI15": {
+"ubicacion": "1 cun debajo del ombligo, 0,5 cun lateral a la línea media.",
+"indicaciones": "Menstruación irregular, dolor abdominal, estreñimiento.",
+"precaucion": "Precaución en embarazo."
+},
+"KI16": {
+"ubicacion": "0,5 cun lateral al centro del ombligo.",
+"indicaciones": "Dolor abdominal, distensión, vómitos, estreñimiento, diarrea.",
+"precaucion": ""
+},
+"KI17": {
+"ubicacion": "2 cun arriba del ombligo, 0,5 cun lateral a la línea media.",
+"indicaciones": "Dolor abdominal, diarrea, estreñimiento.",
+"precaucion": ""
+},
+"KI18": {
+"ubicacion": "3 cun arriba del ombligo, 0,5 cun lateral a la línea media.",
+"indicaciones": "Vómitos, dolor abdominal, estreñimiento, infertilidad.",
+"precaucion": ""
+},
+"KI19": {
+"ubicacion": "4 cun arriba del ombligo, 0,5 cun lateral a la línea media.",
+"indicaciones": "Borborigmos, dolor abdominal, distensión, estreñimiento.",
+"precaucion": ""
+},
+"KI20": {
+"ubicacion": "5 cun arriba del ombligo, 0,5 cun lateral a la línea media.",
+"indicaciones": "Dolor y distensión abdominal, vómitos, indigestión.",
+"precaucion": ""
+},
+"KI21": {
+"ubicacion": "6 cun arriba del ombligo, 0,5 cun lateral a la línea media.",
+"indicaciones": "Dolor abdominal, vómitos, náuseas, diarrea.",
+"precaucion": "No punzar profundo (hígado)."
+},
+"KI22": {
+"ubicacion": "En el 5.º espacio intercostal, 2 cun lateral a la línea media.",
+"indicaciones": "Tos, asma, dolor del tórax y del costado, vómitos.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"KI23": {
+"ubicacion": "En el 4.º espacio intercostal, 2 cun lateral a la línea media.",
+"indicaciones": "Tos, asma, mastitis, dolor torácico.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"KI24": {
+"ubicacion": "En el 3.er espacio intercostal, 2 cun lateral a la línea media.",
+"indicaciones": "Tos, asma, dolor torácico, mastitis, vómitos.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"KI25": {
+"ubicacion": "En el 2.º espacio intercostal, 2 cun lateral a la línea media.",
+"indicaciones": "Tos, asma, dolor torácico.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"KI26": {
+"ubicacion": "En el 1.er espacio intercostal, 2 cun lateral a la línea media.",
+"indicaciones": "Tos, asma, flema abundante, opresión torácica.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"KI27": {
+"ubicacion": "En el borde inferior de la clavícula, 2 cun lateral a la línea media.",
+"indicaciones": "Tos, asma, dolor torácico, vómitos.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"PC1": {
+"ubicacion": "En el 4.º espacio intercostal, 1 cun por fuera del pezón (5 cun lateral a la línea media).",
+"indicaciones": "Tos, opresión torácica, dolor del costado, mastitis, ganglios axilares.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"PC2": {
+"ubicacion": "2 cun debajo del pliegue axilar anterior, entre las dos cabezas del bíceps.",
+"indicaciones": "Dolor cardíaco, tos, dolor del pecho, la espalda y el brazo.",
+"precaucion": ""
+},
+"PC3": {
+"ubicacion": "En el pliegue del codo, del lado cubital del tendón del bíceps.",
+"indicaciones": "Dolor cardíaco, palpitaciones, dolor de estómago, vómitos, fiebre, dolor de codo.",
+"precaucion": "Evitar la arteria braquial."
+},
+"PC4": {
+"ubicacion": "5 cun arriba del pliegue de la muñeca, entre los tendones del palmar largo y del flexor radial del carpo. Punto Xi.",
+"indicaciones": "Dolor cardíaco agudo, palpitaciones, sangre al toser, sangrado nasal.",
+"precaucion": ""
+},
+"PC5": {
+"ubicacion": "3 cun arriba del pliegue de la muñeca, entre los tendones del palmar largo y del flexor radial del carpo.",
+"indicaciones": "Dolor cardíaco, palpitaciones, dolor de estómago, vómitos, fiebre intermitente, agitación mental.",
+"precaucion": ""
+},
+"PC6": {
+"ubicacion": "2 cun proximal al pliegue de la muñeca, entre los tendones del palmar largo y del flexor radial del carpo.",
+"indicaciones": "Náuseas y vómitos, palpitaciones, opresión torácica, ansiedad.",
+"precaucion": "Cerca del nervio mediano: si aparece una sensación eléctrica intensa, retirar un poco la aguja."
+},
+"PC7": {
+"ubicacion": "En el centro del pliegue de la muñeca, entre los tendones del palmar largo y del flexor radial del carpo.",
+"indicaciones": "Dolor cardíaco, palpitaciones, dolor de estómago, insomnio, ansiedad, dolor de muñeca (túnel carpiano).",
+"precaucion": "Está sobre el nervio mediano: si da sensación eléctrica, retirar un poco la aguja."
+},
+"PC8": {
+"ubicacion": "En la palma, entre el 2.º y el 3.er metacarpiano, donde apoya la punta del dedo mayor al cerrar el puño.",
+"indicaciones": "Dolor cardíaco, agitación mental, aftas, mal aliento, hongos en las manos.",
+"precaucion": "La punción es dolorosa."
+},
+"PC9": {
+"ubicacion": "En la punta del dedo mayor.",
+"indicaciones": "Dolor cardíaco, fiebre, rigidez de la lengua; en pérdida de conocimiento, en sangría.",
+"precaucion": ""
+},
+"TE1": {
+"ubicacion": "En el lado cubital del dedo anular, 0,1 cun del ángulo de la uña.",
+"indicaciones": "Cefalea, ojos rojos, dolor de garganta, fiebre, rigidez de la lengua.",
+"precaucion": ""
+},
+"TE2": {
+"ubicacion": "En el dorso de la mano, entre el 4.º y el 5.º dedo, en el borde de la membrana entre los dedos.",
+"indicaciones": "Cefalea, ojos rojos, sordera, dolor de garganta, dolor de la mano y el brazo.",
+"precaucion": ""
+},
+"TE3": {
+"ubicacion": "En el dorso de la mano, en la depresión entre el 4.º y el 5.º metacarpiano, antes de la articulación con los dedos.",
+"indicaciones": "Cefalea, ojos rojos, sordera, acúfenos, dolor de garganta, dolor del codo y de los dedos.",
+"precaucion": ""
+},
+"TE4": {
+"ubicacion": "En el pliegue dorsal de la muñeca, en la depresión del lado cubital del tendón del extensor común de los dedos.",
+"indicaciones": "Dolor de muñeca y hombro, sed, sordera.",
+"precaucion": ""
+},
+"TE5": {
+"ubicacion": "2 cun proximal al pliegue dorsal de la muñeca, entre el radio y el cúbito.",
+"indicaciones": "Resfrío por viento-calor, dolor lateral de la cabeza, oídos. Punto de apertura de Yang Wei.",
+"precaucion": ""
+},
+"TE6": {
+"ubicacion": "3 cun arriba del pliegue dorsal de la muñeca, entre el radio y el cúbito.",
+"indicaciones": "Estreñimiento, dolor del costado, acúfenos, sordera, pérdida súbita de la voz, fiebre.",
+"precaucion": ""
+},
+"TE7": {
+"ubicacion": "3 cun arriba del pliegue dorsal de la muñeca, en el borde radial del cúbito, por fuera de TC6. Punto Xi.",
+"indicaciones": "Sordera, epilepsia, dolor del brazo.",
+"precaucion": ""
+},
+"TE8": {
+"ubicacion": "4 cun arriba del pliegue dorsal de la muñeca, entre el radio y el cúbito.",
+"indicaciones": "Sordera, pérdida súbita de la voz, dolor dental, dolor del brazo.",
+"precaucion": ""
+},
+"TE9": {
+"ubicacion": "5 cun debajo de la punta del codo (olécranon), entre el radio y el cúbito.",
+"indicaciones": "Sordera, pérdida súbita de la voz, dolor dental, dolor del antebrazo.",
+"precaucion": ""
+},
+"TE10": {
+"ubicacion": "Con el codo flexionado, en la depresión 1 cun arriba del olécranon.",
+"indicaciones": "Migraña, dolor de cuello, hombro y brazo, sordera, ganglios del cuello.",
+"precaucion": ""
+},
+"TE11": {
+"ubicacion": "2 cun arriba del olécranon (1 cun arriba de TC10).",
+"indicaciones": "Dolor y frío del hombro y del brazo, cefalea.",
+"precaucion": ""
+},
+"TE12": {
+"ubicacion": "En la cara posterior del brazo, a mitad de camino entre TC11 y TC13.",
+"indicaciones": "Cefalea, rigidez de cuello, dolor del brazo, dolor dental.",
+"precaucion": ""
+},
+"TE13": {
+"ubicacion": "En el borde posterior del deltoides, 3 cun debajo de TC14.",
+"indicaciones": "Dolor de hombro y brazo, bocio, ganglios del cuello.",
+"precaucion": ""
+},
+"TE14": {
+"ubicacion": "Detrás y debajo del acromion, en la depresión posterior que se forma al levantar el brazo.",
+"indicaciones": "Dolor, rigidez y dificultad para mover el hombro.",
+"precaucion": ""
+},
+"TE15": {
+"ubicacion": "En la fosa supraespinosa, a mitad de camino entre VB21 e ID13.",
+"indicaciones": "Dolor de hombro y codo, rigidez de cuello.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"TE16": {
+"ubicacion": "Detrás y debajo de la apófisis mastoides, en el borde posterior del esternocleidomastoideo, a la altura del ángulo de la mandíbula.",
+"indicaciones": "Cefalea, mareo, rigidez de cuello, sordera, visión borrosa.",
+"precaucion": ""
+},
+"TE17": {
+"ubicacion": "Detrás del lóbulo de la oreja, en la depresión entre la mastoides y la mandíbula.",
+"indicaciones": "Acúfenos, sordera, parálisis facial, dolor dental, dificultad para abrir la boca, hinchazón de la mejilla.",
+"precaucion": ""
+},
+"TE18": {
+"ubicacion": "En la mastoides, detrás de la oreja, a un tercio de la curva que va de TC17 a TC20 (desde abajo).",
+"indicaciones": "Cefalea, acúfenos, sordera, convulsiones en niños.",
+"precaucion": ""
+},
+"TE19": {
+"ubicacion": "Detrás de la oreja, a dos tercios de la curva que va de TC17 a TC20 (desde abajo).",
+"indicaciones": "Cefalea, acúfenos, sordera, dolor de oído.",
+"precaucion": ""
+},
+"TE20": {
+"ubicacion": "En la cabeza, justo arriba del vértice de la oreja (doblando la oreja hacia adelante).",
+"indicaciones": "Dolor dental, inflamación de encías, ojos rojos, rigidez de cuello, paperas.",
+"precaucion": ""
+},
+"TE21": {
+"ubicacion": "Delante de la escotadura de arriba del trago, en la depresión que se forma al abrir la boca (arriba de ID19).",
+"indicaciones": "Sordera, acúfenos, dolor de oído, dolor dental, dolor de la articulación de la mandíbula.",
+"precaucion": "Punzar con la boca abierta."
+},
+"TE22": {
+"ubicacion": "Delante de la raíz de la oreja, en la línea del cabello de la sien, detrás de la arteria temporal.",
+"indicaciones": "Cefalea, acúfenos, dificultad para abrir la boca, parálisis facial.",
+"precaucion": "Evitar la arteria temporal."
+},
+"TE23": {
+"ubicacion": "En la depresión del extremo externo de la ceja.",
+"indicaciones": "Cefalea, ojos rojos, visión borrosa, temblor del párpado, dolor dental, parálisis facial.",
+"precaucion": "No moxa directa."
+},
+"GB1": {
+"ubicacion": "0,5 cun por fuera del ángulo externo del ojo, en la depresión del borde de la órbita.",
+"indicaciones": "Cefalea, ojos rojos y dolorosos, visión borrosa, lagrimeo.",
+"precaucion": ""
+},
+"GB2": {
+"ubicacion": "Delante de la escotadura de debajo del trago, en la depresión que se forma al abrir la boca (debajo de ID19).",
+"indicaciones": "Sordera, acúfenos, dolor dental, dolor de la articulación de la mandíbula, parálisis facial.",
+"precaucion": "Punzar con la boca abierta."
+},
+"GB3": {
+"ubicacion": "Delante de la oreja, en la depresión arriba del borde superior del arco cigomático (arriba de E7).",
+"indicaciones": "Cefalea, sordera, acúfenos, dolor dental, parálisis facial.",
+"precaucion": "Evitar la arteria temporal."
+},
+"GB4": {
+"ubicacion": "En la sien, dentro de la línea del cabello, a un cuarto de la curva que va de E8 a VB7 (desde arriba).",
+"indicaciones": "Migraña, mareo, acúfenos, dolor del ángulo externo del ojo.",
+"precaucion": ""
+},
+"GB5": {
+"ubicacion": "En la sien, dentro de la línea del cabello, en el punto medio de la curva entre E8 y VB7.",
+"indicaciones": "Migraña, dolor del ángulo externo del ojo, hinchazón de la cara, dolor dental.",
+"precaucion": ""
+},
+"GB6": {
+"ubicacion": "En la sien, dentro de la línea del cabello, a tres cuartos de la curva entre E8 y VB7 (desde arriba).",
+"indicaciones": "Migraña, dolor del ángulo externo del ojo, acúfenos.",
+"precaucion": ""
+},
+"GB7": {
+"ubicacion": "En la línea del cabello de la sien, a la altura del vértice de la oreja, un dedo por delante de TC20.",
+"indicaciones": "Cefalea, hinchazón de la mejilla, dificultad para abrir la boca, pérdida súbita de la voz.",
+"precaucion": ""
+},
+"GB8": {
+"ubicacion": "1,5 cun arriba del vértice de la oreja, dentro de la línea del cabello.",
+"indicaciones": "Migraña, mareo, vómitos, convulsiones en niños.",
+"precaucion": ""
+},
+"GB9": {
+"ubicacion": "Detrás de la oreja, 2 cun dentro de la línea del cabello, 0,5 cun detrás de VB8.",
+"indicaciones": "Cefalea, epilepsia, inflamación de encías.",
+"precaucion": ""
+},
+"GB10": {
+"ubicacion": "Detrás de la oreja, a un tercio de la curva que va de VB9 a VB12 (desde arriba).",
+"indicaciones": "Cefalea, acúfenos, sordera, dolor de cuello.",
+"precaucion": ""
+},
+"GB11": {
+"ubicacion": "Detrás de la oreja, a dos tercios de la curva que va de VB9 a VB12 (desde arriba).",
+"indicaciones": "Cefalea, dolor de oído, acúfenos, sordera, rigidez de cuello.",
+"precaucion": ""
+},
+"GB12": {
+"ubicacion": "En la depresión detrás y debajo de la apófisis mastoides.",
+"indicaciones": "Cefalea, insomnio, rigidez de cuello, dolor dental, parálisis facial.",
+"precaucion": ""
+},
+"GB13": {
+"ubicacion": "0,5 cun dentro de la línea anterior del cabello, 3 cun lateral a la línea media.",
+"indicaciones": "Cefalea, mareo, epilepsia, convulsiones en niños.",
+"precaucion": ""
+},
+"GB14": {
+"ubicacion": "En la frente, 1 cun arriba del centro de la ceja, sobre la pupila.",
+"indicaciones": "Cefalea frontal, dolor de ojos, temblor y caída del párpado, parálisis facial.",
+"precaucion": ""
+},
+"GB15": {
+"ubicacion": "Arriba de la pupila, 0,5 cun dentro de la línea anterior del cabello.",
+"indicaciones": "Cefalea, mareo, lagrimeo, congestión nasal.",
+"precaucion": ""
+},
+"GB16": {
+"ubicacion": "1,5 cun detrás de VB15, en la línea arriba de la pupila.",
+"indicaciones": "Cefalea, mareo, ojos rojos, visión borrosa, congestión nasal.",
+"precaucion": ""
+},
+"GB17": {
+"ubicacion": "2,5 cun dentro de la línea anterior del cabello, en la línea arriba de la pupila (1 cun detrás de VB16).",
+"indicaciones": "Migraña, mareo.",
+"precaucion": ""
+},
+"GB18": {
+"ubicacion": "4 cun dentro de la línea anterior del cabello, en la línea arriba de la pupila (1,5 cun detrás de VB17).",
+"indicaciones": "Cefalea, mareo, sangrado nasal, congestión nasal.",
+"precaucion": ""
+},
+"GB19": {
+"ubicacion": "A la altura del borde superior de la protuberancia occipital, directamente arriba de VB20.",
+"indicaciones": "Cefalea, rigidez de cuello, mareo, palpitaciones.",
+"precaucion": ""
+},
+"GB20": {
+"ubicacion": "Debajo del hueso occipital, en la depresión entre el esternocleidomastoideo y el trapecio.",
+"indicaciones": "Cefalea, mareo, rigidez de nuca, resfrío, viento.",
+"precaucion": "Dirigir la aguja hacia la punta de la nariz o el ojo opuesto, sin profundidad: cerca del bulbo raquídeo y de la arteria vertebral."
+},
+"GB21": {
+"ubicacion": "En el punto medio entre C7 y el acromion, en el punto más alto del trapecio.",
+"indicaciones": "Tensión de cuello y hombros, cefalea.",
+"precaucion": "Riesgo de neumotórax: no profundizar. Contraindicado en el embarazo."
+},
+"GB22": {
+"ubicacion": "En la línea axilar media, en el 4.º espacio intercostal (3 cun debajo de la axila).",
+"indicaciones": "Dolor y distensión del tórax y del costado, dolor del brazo, ganglios axilares.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"GB23": {
+"ubicacion": "En el 4.º espacio intercostal, 1 cun por delante de VB22.",
+"indicaciones": "Dolor del tórax y del costado, asma, vómitos, acidez.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"GB24": {
+"ubicacion": "Debajo del pezón, en el 7.º espacio intercostal, 4 cun lateral a la línea media. Punto Mu de la Vesícula Biliar.",
+"indicaciones": "Dolor del costado, ictericia, vómitos, acidez, hipo.",
+"precaucion": "No punzar profundo (pulmón, hígado)."
+},
+"GB25": {
+"ubicacion": "En el borde inferior del extremo libre de la 12.ª costilla. Punto Mu del Riñón.",
+"indicaciones": "Dificultad para orinar, edema, lumbalgia, dolor del costado, distensión, diarrea.",
+"precaucion": "No punzar profundo (riñón)."
+},
+"GB26": {
+"ubicacion": "Debajo del extremo libre de la 11.ª costilla, a la altura del ombligo.",
+"indicaciones": "Menstruación irregular, flujo, falta de menstruación, dolor lumbar y del costado, hernia.",
+"precaucion": ""
+},
+"GB27": {
+"ubicacion": "3 cun debajo del ombligo, por delante de la espina ilíaca anterosuperior.",
+"indicaciones": "Flujo, dolor del bajo vientre, hernia, estreñimiento, lumbalgia.",
+"precaucion": ""
+},
+"GB28": {
+"ubicacion": "0,5 cun por delante y debajo de VB27.",
+"indicaciones": "Flujo, prolapso uterino, dolor del bajo vientre, hernia.",
+"precaucion": ""
+},
+"GB29": {
+"ubicacion": "En el punto medio entre la espina ilíaca anterosuperior y el trocánter mayor del fémur.",
+"indicaciones": "Dolor de cadera y lumbar, parálisis de la pierna.",
+"precaucion": ""
+},
+"GB30": {
+"ubicacion": "En la unión del tercio lateral con los dos tercios mediales de la línea entre el trocánter mayor y el hiato sacro.",
+"indicaciones": "Ciática, dolor de cadera y de la pierna.",
+"precaucion": "Zona del nervio ciático."
+},
+"GB31": {
+"ubicacion": "En la cara externa del muslo, 7 cun arriba del pliegue detrás de la rodilla; parado, con el brazo al costado, donde toca la punta del dedo mayor.",
+"indicaciones": "Picazón en todo el cuerpo, dolor y debilidad de la pierna, ciática, entumecimiento.",
+"precaucion": ""
+},
+"GB32": {
+"ubicacion": "En la cara externa del muslo, 5 cun arriba del pliegue detrás de la rodilla (2 cun debajo de VB31).",
+"indicaciones": "Dolor, entumecimiento y debilidad de la pierna, ciática.",
+"precaucion": ""
+},
+"GB33": {
+"ubicacion": "En la depresión arriba del epicóndilo externo del fémur, 3 cun arriba de VB34.",
+"indicaciones": "Dolor, hinchazón y entumecimiento de rodilla, calambres de pantorrilla.",
+"precaucion": ""
+},
+"GB34": {
+"ubicacion": "En la depresión anterior e inferior a la cabeza del peroné.",
+"indicaciones": "Tendones y músculos, dolor del hipocondrio, Vesícula Biliar, dolor de rodilla.",
+"precaucion": "Cerca del nervio peroneo común."
+},
+"GB35": {
+"ubicacion": "7 cun arriba del maléolo externo, en el borde posterior del peroné.",
+"indicaciones": "Dolor y plenitud del costado, debilidad de la pierna, agitación mental.",
+"precaucion": ""
+},
+"GB36": {
+"ubicacion": "7 cun arriba del maléolo externo, en el borde anterior del peroné. Punto Xi.",
+"indicaciones": "Dolor de cuello, dolor del tórax y del costado, dolor de pierna.",
+"precaucion": ""
+},
+"GB37": {
+"ubicacion": "5 cun arriba del maléolo externo, en el borde anterior del peroné.",
+"indicaciones": "Dolor de ojos, visión borrosa, ceguera nocturna, dolor de mamas, debilidad de la pierna.",
+"precaucion": ""
+},
+"GB38": {
+"ubicacion": "4 cun arriba del maléolo externo, en el borde anterior del peroné.",
+"indicaciones": "Migraña, dolor del ángulo externo del ojo, dolor de la axila y del costado, dolor de la cara externa de la pierna.",
+"precaucion": ""
+},
+"GB39": {
+"ubicacion": "3 cun arriba del maléolo externo, en el borde anterior del peroné. Punto de reunión de la médula.",
+"indicaciones": "Rigidez de cuello, dolor del costado, debilidad de piernas, lumbalgia.",
+"precaucion": ""
+},
+"GB40": {
+"ubicacion": "Por delante y debajo del maléolo externo, en la depresión por fuera del tendón del extensor largo de los dedos.",
+"indicaciones": "Dolor de cuello, dolor del costado, dolor e hinchazón de tobillo, debilidad de la pierna.",
+"precaucion": ""
+},
+"GB41": {
+"ubicacion": "En el dorso del pie, en la depresión por delante de la unión del 4.º y 5.º metatarsiano, por fuera del tendón del extensor del 5.º dedo.",
+"indicaciones": "Migraña, dolor de ojos, dolor de mamas, menstruación irregular, dolor e hinchazón del dorso del pie.",
+"precaucion": ""
+},
+"GB42": {
+"ubicacion": "En el dorso del pie, entre el 4.º y el 5.º metatarsiano, antes de la 4.ª articulación con los dedos, por dentro del tendón del extensor del 5.º dedo.",
+"indicaciones": "Cefalea, ojos rojos, acúfenos, mastitis, hinchazón del dorso del pie.",
+"precaucion": ""
+},
+"GB43": {
+"ubicacion": "En el dorso del pie, entre el 4.º y el 5.º dedo, en el borde de la membrana entre los dedos.",
+"indicaciones": "Cefalea, mareo, acúfenos, dolor del costado, mastitis, fiebre.",
+"precaucion": ""
+},
+"GB44": {
+"ubicacion": "En el lado externo del 4.º dedo del pie, 0,1 cun del ángulo de la uña.",
+"indicaciones": "Migraña, ojos rojos, sordera, dolor de garganta, insomnio, sueños abundantes.",
+"precaucion": ""
+},
+"LR1": {
+"ubicacion": "En el lado externo del dedo gordo del pie, 0,1 cun del ángulo de la uña.",
+"indicaciones": "Hernia, sangrado uterino, incontinencia de orina, prolapso uterino, epilepsia.",
+"precaucion": ""
+},
+"LR2": {
+"ubicacion": "En el dorso del pie, entre el 1.er y el 2.º dedo, en el borde de la membrana entre los dedos.",
+"indicaciones": "Cefalea, mareo, ojos rojos, insomnio, irritabilidad, menstruación abundante, dolor del costado, ardor al orinar.",
+"precaucion": ""
+},
+"LR3": {
+"ubicacion": "Dorso del pie, entre el 1.º y el 2.º metatarsiano, en la depresión distal a la unión de sus bases.",
+"indicaciones": "Mueve el Qi de Hígado: cefalea, irritabilidad, dismenorrea, hipertensión.",
+"precaucion": ""
+},
+"LR4": {
+"ubicacion": "Por delante del maléolo interno, en la depresión por dentro del tendón del tibial anterior (entre B5 y E41).",
+"indicaciones": "Hernia, dolor genital, retención de orina, dolor de tobillo.",
+"precaucion": ""
+},
+"LR5": {
+"ubicacion": "5 cun arriba del maléolo interno, en el centro de la cara interna de la tibia.",
+"indicaciones": "Menstruación irregular, flujo, picazón genital, retención de orina, hernia, dolor de pierna.",
+"precaucion": ""
+},
+"LR6": {
+"ubicacion": "7 cun arriba del maléolo interno, en el centro de la cara interna de la tibia. Punto Xi.",
+"indicaciones": "Dolor abdominal, diarrea, hernia, sangrado uterino.",
+"precaucion": ""
+},
+"LR7": {
+"ubicacion": "Detrás y debajo del cóndilo interno de la tibia, 1 cun por detrás de B9.",
+"indicaciones": "Dolor e hinchazón de la cara interna de la rodilla, debilidad de la pierna.",
+"precaucion": ""
+},
+"LR8": {
+"ubicacion": "Con la rodilla flexionada, en el extremo interno del pliegue detrás de la rodilla, en la depresión por delante de los tendones semitendinoso y semimembranoso.",
+"indicaciones": "Dolor y picazón genital, prolapso uterino, dificultad para orinar, dolor de rodilla.",
+"precaucion": ""
+},
+"LR9": {
+"ubicacion": "4 cun arriba del epicóndilo interno del fémur, entre el vasto interno y el sartorio.",
+"indicaciones": "Menstruación irregular, dolor lumbosacro, dolor del bajo vientre, retención de orina.",
+"precaucion": ""
+},
+"LR10": {
+"ubicacion": "3 cun debajo de E30, en el borde externo del aductor largo.",
+"indicaciones": "Distensión del bajo vientre, retención de orina, prolapso uterino, dolor de testículos.",
+"precaucion": "Evitar los vasos femorales."
+},
+"LR11": {
+"ubicacion": "2 cun debajo de E30, en el borde externo del aductor largo.",
+"indicaciones": "Menstruación irregular, infertilidad, dolor del muslo.",
+"precaucion": "Evitar los vasos femorales."
+},
+"LR12": {
+"ubicacion": "A la altura del borde superior del pubis, 2,5 cun lateral a la línea media, en la ingle.",
+"indicaciones": "Hernia, dolor genital, prolapso uterino.",
+"precaucion": "Evitar la arteria y la vena femorales; en general se prefiere la moxa."
+},
+"LR13": {
+"ubicacion": "Debajo del extremo libre de la 11.ª costilla. Punto Mu del Bazo y punto de reunión de los órganos.",
+"indicaciones": "Distensión abdominal, borborigmos, diarrea, dolor del costado, vómitos.",
+"precaucion": "No punzar profundo (hígado y bazo)."
+},
+"LR14": {
+"ubicacion": "En el 6.º espacio intercostal, debajo del pezón, 4 cun lateral a la línea media. Punto Mu del Hígado.",
+"indicaciones": "Dolor y distensión del costado, vómitos, acidez, hipo, mastitis.",
+"precaucion": "No punzar profundo: riesgo de neumotórax."
+},
+"GV1": {
+"ubicacion": "Entre la punta del cóccix y el ano.",
+"indicaciones": "Diarrea, sangre en las heces, hemorroides, prolapso rectal, estreñimiento, lumbalgia.",
+"precaucion": "Punzar paralelo al cóccix, sin perforar el recto."
+},
+"GV2": {
+"ubicacion": "En el hiato del sacro, en la línea media.",
+"indicaciones": "Menstruación irregular, hemorroides, lumbalgia, debilidad de piernas, epilepsia.",
+"precaucion": ""
+},
+"GV3": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de L4.",
+"indicaciones": "Dolor lumbosacro, debilidad de piernas, menstruación irregular, impotencia.",
+"precaucion": ""
+},
+"GV4": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de L2.",
+"indicaciones": "Lumbalgia, impotencia, eyaculación precoz, flujo, incontinencia de orina, diarrea crónica, frío en las extremidades.",
+"precaucion": ""
+},
+"GV5": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de L1.",
+"indicaciones": "Lumbalgia y rigidez, diarrea, indigestión.",
+"precaucion": ""
+},
+"GV6": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de T11.",
+"indicaciones": "Diarrea, ictericia, hemorroides, epilepsia, dolor lumbar.",
+"precaucion": ""
+},
+"GV7": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de T10.",
+"indicaciones": "Ictericia, vómitos, dolor de estómago, dolor de espalda.",
+"precaucion": ""
+},
+"GV8": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de T9.",
+"indicaciones": "Epilepsia, espasmos, rigidez de espalda, dolor de estómago.",
+"precaucion": ""
+},
+"GV9": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de T7.",
+"indicaciones": "Ictericia, tos, asma, dolor del tórax y del costado, rigidez de espalda.",
+"precaucion": ""
+},
+"GV10": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de T6.",
+"indicaciones": "Tos, asma, forúnculos, dolor de espalda, rigidez de cuello.",
+"precaucion": ""
+},
+"GV11": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de T5.",
+"indicaciones": "Palpitaciones, mala memoria, ansiedad, tos, rigidez de espalda.",
+"precaucion": ""
+},
+"GV12": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de T3.",
+"indicaciones": "Tos, asma, fiebre, epilepsia, rigidez y dolor de espalda.",
+"precaucion": ""
+},
+"GV13": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de T1.",
+"indicaciones": "Cefalea, rigidez de cuello, fiebre, fiebre intermitente, dolor de espalda.",
+"precaucion": ""
+},
+"GV14": {
+"ubicacion": "En la línea media, debajo de la apófisis espinosa de C7.",
+"indicaciones": "Fiebre, calor, resfrío, rigidez de nuca.",
+"precaucion": "No profundizar: médula espinal."
+},
+"GV15": {
+"ubicacion": "En la nuca, en la línea media, 0,5 cun dentro de la línea posterior del cabello, entre la 1.ª y la 2.ª vértebra cervical.",
+"indicaciones": "Pérdida súbita de la voz, rigidez de la lengua, cefalea, rigidez de cuello, epilepsia.",
+"precaucion": "ZONA DE RIESGO: no punzar hacia arriba ni profundo (bulbo raquídeo). Solo con formación específica."
+},
+"GV16": {
+"ubicacion": "En la nuca, en la línea media, 1 cun dentro de la línea posterior del cabello, debajo de la protuberancia occipital.",
+"indicaciones": "Cefalea, rigidez de cuello, mareo, dolor de garganta, pérdida de la voz, secuelas de accidente cerebrovascular.",
+"precaucion": "ZONA DE RIESGO: no punzar hacia arriba ni profundo (bulbo raquídeo). Solo con formación específica."
+},
+"GV17": {
+"ubicacion": "En la línea media, 1,5 cun arriba de DM16, en la depresión arriba de la protuberancia occipital.",
+"indicaciones": "Cefalea, mareo, rigidez de cuello, epilepsia.",
+"precaucion": ""
+},
+"GV18": {
+"ubicacion": "En la línea media, 1,5 cun arriba de DM17 (4 cun dentro de la línea posterior del cabello).",
+"indicaciones": "Cefalea, mareo, rigidez de cuello, insomnio, agitación.",
+"precaucion": ""
+},
+"GV19": {
+"ubicacion": "En la línea media, 1,5 cun arriba de DM18 (1,5 cun detrás de DM20).",
+"indicaciones": "Cefalea, mareo, insomnio, epilepsia.",
+"precaucion": ""
+},
+"GV20": {
+"ubicacion": "En la línea media de la cabeza, 5 cun por detrás de la línea anterior del cabello, en la línea que une los vértices de las orejas.",
+"indicaciones": "Mareo, cefalea del vértex, prolapsos, calma el Shen.",
+"precaucion": ""
+},
+"GV21": {
+"ubicacion": "En la línea media, 1,5 cun delante de DM20 (3,5 cun dentro de la línea anterior del cabello).",
+"indicaciones": "Cefalea, mareo, rinitis, convulsiones en niños.",
+"precaucion": ""
+},
+"GV22": {
+"ubicacion": "En la línea media, 2 cun dentro de la línea anterior del cabello.",
+"indicaciones": "Cefalea, mareo, rinitis, sangrado nasal.",
+"precaucion": "No punzar en bebés (fontanela abierta)."
+},
+"GV23": {
+"ubicacion": "En la línea media, 1 cun dentro de la línea anterior del cabello.",
+"indicaciones": "Cefalea, dolor de ojos, congestión nasal, sangrado nasal, sinusitis.",
+"precaucion": ""
+},
+"GV24": {
+"ubicacion": "En la línea media, 0,5 cun dentro de la línea anterior del cabello.",
+"indicaciones": "Insomnio, ansiedad, mareo, cefalea frontal, rinitis, epilepsia.",
+"precaucion": ""
+},
+"GV25": {
+"ubicacion": "En la punta de la nariz.",
+"indicaciones": "Congestión nasal, sangrado nasal, rinitis, pérdida de conocimiento, nariz roja.",
+"precaucion": ""
+},
+"GV26": {
+"ubicacion": "En el surco entre la nariz y el labio superior (filtrum); tradicionalmente entre su tercio superior y su tercio medio.",
+"indicaciones": "Pérdida de conocimiento, desmayo, convulsiones, lumbalgia aguda, parálisis facial.",
+"precaucion": "La punción es dolorosa; en urgencias, derivar siempre."
+},
+"GV27": {
+"ubicacion": "En el centro del borde del labio superior, donde el filtrum se une con el labio.",
+"indicaciones": "Dolor de encías, dolor dental, rigidez de labios, pérdida de conocimiento.",
+"precaucion": ""
+},
+"GV28": {
+"ubicacion": "Dentro de la boca, en la unión del frenillo del labio superior con la encía.",
+"indicaciones": "Dolor e inflamación de encías, hemorroides, agitación mental, lumbalgia aguda.",
+"precaucion": ""
+},
+"CV1": {
+"ubicacion": "En el periné, entre el ano y los genitales.",
+"indicaciones": "Retención de orina, incontinencia, prolapsos, hemorroides, menstruación irregular.",
+"precaucion": "Zona íntima: pedir consentimiento expreso. Precaución en embarazo."
+},
+"CV2": {
+"ubicacion": "En la línea media, en el borde superior del pubis (5 cun debajo del ombligo).",
+"indicaciones": "Retención de orina, incontinencia, impotencia, flujo, dismenorrea.",
+"precaucion": "Vaciar la vejiga antes. Precaución en embarazo."
+},
+"CV3": {
+"ubicacion": "En la línea media, 4 cun debajo del ombligo. Punto Mu de la Vejiga.",
+"indicaciones": "Incontinencia, retención de orina, micción frecuente, menstruación irregular, dismenorrea, flujo, impotencia.",
+"precaucion": "Vaciar la vejiga antes. Precaución en embarazo."
+},
+"CV4": {
+"ubicacion": "En la línea media, 3 cun por debajo del ombligo.",
+"indicaciones": "Tonifica el Qi original y el Riñón, ginecología, trastornos urinarios.",
+"precaucion": "Pedir que vacíen la vejiga antes. Embarazo: evitar."
+},
+"CV5": {
+"ubicacion": "En la línea media, 2 cun debajo del ombligo. Punto Mu del Triple Calentador.",
+"indicaciones": "Dolor abdominal, diarrea, edema, sangrado uterino, falta de menstruación.",
+"precaucion": "Precaución en embarazo; los textos clásicos lo evitaban en mujeres que buscan embarazo."
+},
+"CV6": {
+"ubicacion": "En la línea media, 1,5 cun por debajo del ombligo.",
+"indicaciones": "Deficiencia de Qi, cansancio, distensión abdominal.",
+"precaucion": "Embarazo: evitar."
+},
+"CV7": {
+"ubicacion": "En la línea media, 1 cun debajo del ombligo.",
+"indicaciones": "Dolor abdominal, edema, menstruación irregular, flujo, picazón genital.",
+"precaucion": "Precaución en embarazo."
+},
+"CV8": {
+"ubicacion": "En el centro del ombligo.",
+"indicaciones": "Dolor abdominal, diarrea crónica, prolapso rectal, agotamiento con frío.",
+"precaucion": "NO se punza. Solo moxa indirecta (sobre sal o jengibre)."
+},
+"CV9": {
+"ubicacion": "En la línea media, 1 cun arriba del ombligo.",
+"indicaciones": "Edema, dificultad para orinar, dolor abdominal, borborigmos, diarrea.",
+"precaucion": ""
+},
+"CV10": {
+"ubicacion": "En la línea media, 2 cun arriba del ombligo.",
+"indicaciones": "Dolor de estómago, distensión, indigestión, vómitos, diarrea.",
+"precaucion": ""
+},
+"CV11": {
+"ubicacion": "En la línea media, 3 cun arriba del ombligo.",
+"indicaciones": "Dolor de estómago, vómitos, falta de apetito, distensión, edema.",
+"precaucion": ""
+},
+"CV12": {
+"ubicacion": "En la línea media, 4 cun por encima del ombligo.",
+"indicaciones": "Estómago y Bazo: digestión, náuseas, distensión, reflujo.",
+"precaucion": ""
+},
+"CV13": {
+"ubicacion": "En la línea media, 5 cun arriba del ombligo.",
+"indicaciones": "Dolor de estómago, vómitos, hipo, distensión, epilepsia.",
+"precaucion": ""
+},
+"CV14": {
+"ubicacion": "En la línea media, 6 cun arriba del ombligo. Punto Mu del Corazón.",
+"indicaciones": "Dolor cardíaco y de estómago, palpitaciones, vómitos, ansiedad, epilepsia.",
+"precaucion": "No punzar profundo (hígado, corazón)."
+},
+"CV15": {
+"ubicacion": "En la línea media, 1 cun debajo de la base del apéndice xifoides (7 cun arriba del ombligo).",
+"indicaciones": "Dolor torácico, palpitaciones, ansiedad, epilepsia, hipo.",
+"precaucion": "No punzar profundo."
+},
+"CV16": {
+"ubicacion": "En la línea media, a la altura de la unión del esternón con el apéndice xifoides (5.º espacio intercostal).",
+"indicaciones": "Opresión torácica, dolor del costado, vómitos, dificultad para tragar.",
+"precaucion": "Punción superficial (sobre hueso)."
+},
+"CV17": {
+"ubicacion": "En la línea media del esternón, a la altura del 4.º espacio intercostal.",
+"indicaciones": "Opresión torácica, respiración, emociones, lactancia.",
+"precaucion": "Inserción transversa, superficial (esternón)."
+},
+"CV18": {
+"ubicacion": "En la línea media del esternón, a la altura del 3.er espacio intercostal.",
+"indicaciones": "Tos, asma, dolor torácico, vómitos.",
+"precaucion": "Punción superficial (sobre hueso)."
+},
+"CV19": {
+"ubicacion": "En la línea media del esternón, a la altura del 2.º espacio intercostal.",
+"indicaciones": "Tos, asma, dolor torácico.",
+"precaucion": "Punción superficial (sobre hueso)."
+},
+"CV20": {
+"ubicacion": "En la línea media del esternón, a la altura del 1.er espacio intercostal.",
+"indicaciones": "Tos, asma, dolor torácico y de garganta.",
+"precaucion": "Punción superficial (sobre hueso)."
+},
+"CV21": {
+"ubicacion": "En la línea media, en el manubrio del esternón, 1 cun debajo de RM22.",
+"indicaciones": "Tos, asma, dolor torácico, dolor de garganta.",
+"precaucion": "Punción superficial (sobre hueso)."
+},
+"CV22": {
+"ubicacion": "En el centro de la fosa que está arriba del esternón (fosa supraesternal).",
+"indicaciones": "Tos, asma, dolor de garganta, pérdida súbita de la voz, sensación de nudo en la garganta, hipo.",
+"precaucion": "Técnica especial: bajar la aguja por detrás del esternón, sin profundizar ni ir hacia los costados (vasos, tráquea). Solo con formación específica."
+},
+"CV23": {
+"ubicacion": "En la línea media del cuello, arriba de la nuez, en la depresión del borde superior del hueso hioides.",
+"indicaciones": "Rigidez de la lengua, babeo, dificultad para hablar o tragar, pérdida súbita de la voz.",
+"precaucion": ""
+},
+"CV24": {
+"ubicacion": "En la depresión del centro del surco entre el labio inferior y el mentón.",
+"indicaciones": "Parálisis facial, dolor dental, inflamación de encías, babeo, pérdida súbita de la voz.",
+"precaucion": ""
+}
+}
