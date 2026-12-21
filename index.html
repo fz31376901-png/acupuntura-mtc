@@ -185,6 +185,15 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 .leyenda3d .ley.on { border-color: var(--ink); background: var(--jade-2); font-weight: 700; }
 .mer-cab { border-top: 5px solid var(--c); }
 .tabla .cats { display: flex; flex-wrap: wrap; gap: 3px; } .tabla .cats span { font-size: 0.7rem; padding: 2px 6px; border-radius: 999px; background: var(--jade-2); white-space: nowrap; }
+.lienzo-oreja { background: radial-gradient(circle at 50% 45%, var(--panel), var(--jade-2)); border-radius: 12px; padding: 6px; }
+svg.oreja { width: 100%; max-width: 380px; display: block; margin: 0 auto; touch-action: manipulation; }
+svg.oreja .piel { fill: #f3d2bd; stroke: #b98a72; stroke-width: 2; } svg.oreja .borde, svg.oreja .pliegue { fill: none; stroke: #b98a72; stroke-width: 2.2; stroke-linecap: round; }
+svg.oreja .suave { fill: none; stroke: #b98a72; stroke-width: 1; stroke-dasharray: 3 4; }
+svg.oreja .zona { font: 600 9px var(--font); fill: #7a5a4a; text-anchor: middle; }
+svg.oreja .pt-oreja { cursor: pointer; } svg.oreja .pt-oreja circle { stroke: #fff; stroke-width: 1.6; }
+svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.oreja .pt-oreja.on circle { stroke: #00d5ff; stroke-width: 4; }
+.sel-cra { outline: 3px solid var(--jade); }
+.grupo3d .chip.on { background: var(--jade); color: #fff; border-color: var(--jade); }
 .guardar-fijo { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 -4px 14px rgb(0 0 0 / 0.08); }
 </style>
 </head>
@@ -192,7 +201,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v11</small>
+  <small>v12</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -738,7 +747,8 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       for (const a of l) lista.append(el("a", { class: "item", href: "#articulo/" + a.id }, el("div", null, el("div", { class: "t" }, a.t), el("div", { class: "s" }, a.cat)), el("span", { "aria-hidden": "true" }, "›")));
     };
     buscar.addEventListener("input", dibujar);
-    vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#protocolos" }, "Protocolos por síntoma"), el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"), el("a", { class: "boton prim", href: "#bagang" }, "8 principios (Ba Gang)"), el("a", { class: "boton prim", href: "#cinco" }, "5 elementos"),
+    vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#protocolos" }, "Protocolos por síntoma"),
+        el("a", { class: "boton prim", href: "#oreja" }, "Auriculoterapia"), el("a", { class: "boton prim", href: "#craneo" }, "Craneopuntura"), el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"), el("a", { class: "boton prim", href: "#bagang" }, "8 principios (Ba Gang)"), el("a", { class: "boton prim", href: "#cinco" }, "5 elementos"),
         el("a", { class: "boton", href: "#tablas" }, "Tablas de puntos")),
       el("div", { class: "panel" }, buscar, lista),
       el("p", { class: "nota" }, "Textos propios de la app con conocimiento general de MTC y acupuntura. Lo de sus cursos y libros cárguelo en la Biblioteca."));
@@ -1645,7 +1655,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
   }
 
   async function pantallaProtocolo(id) {
-    await cargarProts; await cargarPuntos; await cargarPats;
+    await cargarProts; await cargarPuntos; await cargarPats; await cargarAur; await cargarCra;
     const p = PROTS.find(x => x.id === id); if (!p) { location.hash = "#protocolos"; return; }
     titulo(p.t, true);
     const color = COLOR_CAT[p.cat] || "var(--jade)";
@@ -1665,6 +1675,12 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       el("div", { class: "panel tarj" }, el("h3", null, "Técnica"), el("p", null, ...enlazarES(p.tecnica))),
       p.variantes.length ? el("div", { class: "panel tarj" }, el("h3", null, "Según el caso"),
         ...p.variantes.map(([si, que]) => el("div", { class: "conf" }, el("b", null, si), el("p", null, ...enlazarES(que))))) : null,
+      (p.aur || []).length && AUR ? el("div", { class: "panel tarj" }, el("h3", null, "Anexo · Auriculoterapia"),
+        el("div", { class: "chips" }, p.aur.filter(audPunto).map(id => el("a", { class: "chip", href: "#oreja/" + id }, audPunto(id).n))),
+        el("a", { class: "boton", href: "#oreja/" + p.aur.join(",") }, "Ver en el mapa de la oreja")) : null,
+      (p.cra || []).length && CRA.length ? el("div", { class: "panel tarj" }, el("h3", null, "Anexo · Craneopuntura"),
+        ...p.cra.map(id => { const c = CRA.find(x => x.id === id); return c ? el("div", { class: "conf" }, el("a", { href: "#craneo/" + id }, id + " · " + c.n), el("p", null, c.sirve)) : null; }),
+        el("a", { class: "boton", href: "#mapa3d/cr:" + p.cra[0] }, "Ver en 3D")) : null,
       p.casa ? el("div", { class: "panel tarj" }, el("h3", null, "Para hacer en casa"), el("p", null, ...enlazarES(p.casa))) : null,
       p.precaucion ? el("div", { class: "alerta" }, "⚠ Precaución: ", ...enlazarES(p.precaucion)) : null,
       p.derivar ? el("div", { class: "alerta-amarilla" }, el("b", null, "Cuándo derivar"), el("p", null, p.derivar)) : null,
@@ -1675,6 +1691,92 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
           try { await DB.poner("notasPuntos", { c: "PROT:" + p.id, texto: mis.value, editado: Date.now() }); msg.className = "msg ok"; msg.textContent = "Guardado ✓"; }
           catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar."; }
         } }, "Guardar notas"), msg)));
+  }
+
+  // ================= auriculoterapia (mapa esquemático propio) y craneopuntura (14 líneas OMS)
+  let AUR = null, CRA = [];
+  const cargarAur = fetch("auriculo.json").then(r => r.json()).then(d => { AUR = d; }).catch(() => {});
+  const cargarCra = fetch("craneo.json").then(r => r.json()).then(d => { CRA = d; }).catch(() => {});
+  const audPunto = id => AUR && AUR.puntos.find(p => p.id === id);
+
+  function dibujoOreja() {                                   // oreja derecha vista de costado (la cara queda a la izquierda)
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 300 440"); svg.setAttribute("class", "oreja"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Mapa de la oreja");
+    const pth = (d, cls) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", cls); svg.append(p); return p; };
+    pth("M92 180 C70 110 100 30 175 22 C250 14 292 75 284 160 C278 225 252 262 244 305 C238 345 236 382 210 412 C186 440 140 436 126 404 C118 384 120 362 128 346 C118 330 104 300 106 270 C108 240 98 210 92 180 Z", "piel");
+    pth("M110 192 C96 126 120 52 178 45 C240 38 268 92 262 162 C257 222 232 258 226 300 C222 330 222 352 214 372", "borde");
+    pth("M200 338 C222 292 240 232 233 172 C230 140 222 100 212 62", "pliegue");                 // antihélix y pilar superior
+    pth("M231 168 C200 150 160 140 122 138", "pliegue");                                      // pilar inferior
+    pth("M92 188 C115 200 142 200 168 216", "pliegue");                                       // raíz del hélix
+    pth("M108 228 C132 240 134 276 112 292", "pliegue");                                      // trago
+    pth("M146 322 C168 302 202 302 214 330", "pliegue");                                      // antitrago
+    pth("M132 346 C152 340 196 342 218 350", "suave");                                        // límite del lóbulo
+    const zonas = [["Hélix", 150, 18], ["Escafa", 272, 120], ["Antihélix", 240, 300], ["Fosa triangular", 168, 92], ["Concha", 170, 240], ["Trago", 84, 250], ["Antitrago", 220, 316], ["Lóbulo", 222, 425]];
+    for (const [t, x, y] of zonas) { const tx = document.createElementNS(NS, "text"); tx.setAttribute("x", x); tx.setAttribute("y", y); tx.setAttribute("class", "zona"); tx.textContent = t; svg.append(tx); }
+    return svg;
+  }
+
+  async function pantallaOreja(sel) {
+    await cargarAur;
+    titulo("Auriculoterapia", true);
+    if (!AUR) { vista.append(el("p", { class: "msg mal" }, "No se pudo cargar el mapa. Revise la conexión.")); return; }
+    const svg = dibujoOreja(), NS = "http://www.w3.org/2000/svg";
+    let grupo = new Set();
+    const nodos = {};
+    for (const p of AUR.puntos) {
+      const g = document.createElementNS(NS, "g"); g.setAttribute("class", "pt-oreja"); g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", p.n);
+      const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", 6.5); c.style.fill = AUR.sistemas[p.sis][1];
+      g.append(c); svg.append(g); nodos[p.id] = g;
+      g.addEventListener("click", () => elegir(p.id)); g.addEventListener("keydown", e => { if (e.key === "Enter") elegir(p.id); });
+    }
+    const info = el("div", { class: "panel tarj" }, el("p", { class: "nota" }, "Tocá un punto de la oreja para ver para qué sirve."));
+    function elegir(id) {
+      const p = audPunto(id); if (!p) return;
+      for (const [k, g] of Object.entries(nodos)) { g.classList.toggle("on", k === id); g.classList.toggle("grupo", grupo.has(k)); }
+      info.textContent = "";
+      info.append(el("div", { class: "fila-top" }, el("span", { class: "punto3d", style: "background:" + AUR.sistemas[p.sis][1] }), el("h3", { style: "margin:0;flex:1" }, p.n)),
+        el("div", { class: "nota" }, p.zona + " · " + AUR.sistemas[p.sis][0]), el("p", null, p.sirve));
+    }
+    function verGrupo(ids, tit, nota) {
+      grupo = new Set(ids);
+      for (const [k, g] of Object.entries(nodos)) { g.classList.toggle("grupo", grupo.has(k)); g.classList.remove("on"); }
+      info.textContent = "";
+      info.append(el("h3", { style: "margin:0" }, tit), el("p", null, nota), el("div", { class: "chips" }, ids.map(id => el("button", { type: "button", class: "chip", onclick: () => elegir(id) }, audPunto(id).n))));
+      svg.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    const leyenda = el("div", { class: "leyenda3d" }, Object.entries(AUR.sistemas).map(([k, [n, c]]) => el("span", { class: "ley boton" }, el("span", { class: "punto3d", style: "background:" + c }), n)));
+    const lista = el("div", { style: "display:grid;gap:8px" }, Object.entries(AUR.sistemas).map(([k, [n, c]]) => el("details", null, el("summary", null, n),
+      el("div", { class: "chips" }, AUR.puntos.filter(p => p.sis === k).map(p => el("button", { type: "button", class: "chip", onclick: () => { elegir(p.id); svg.scrollIntoView({ behavior: "smooth", block: "center" }); } }, p.n))))));
+    vista.append(
+      el("div", { class: "panel" }, el("p", { class: "nota", style: "margin:0" }, "Mapa esquemático de la oreja derecha (la cara queda a la izquierda). La ubicación es orientativa: busque el punto sensible a la presión."),
+        leyenda, el("div", { class: "lienzo-oreja" }, svg), info),
+      el("div", { class: "panel tarj" }, el("h3", null, "Protocolos de oreja"), ...AUR.protocolos.map((pr, i) =>
+        el("button", { type: "button", class: "opcion", onclick: () => verGrupo(pr.puntos, pr.n, pr.nota) }, el("span", null, el("b", null, pr.n), el("br"), el("span", { class: "nota" }, pr.puntos.map(id => audPunto(id).n).join(" · ")))))),
+      el("div", { class: "panel tarj" }, el("h3", null, "Todos los puntos por sistema"), lista),
+      el("div", { class: "panel tarj" }, el("h3", null, "Técnica"), el("p", null, "Buscar el punto más sensible con un palpador. Semillas (vaccaria) o balines con tela adhesiva: el paciente presiona 1 minuto, 3 a 4 veces por día; cambiar cada 3–7 días alternando la oreja. Agujas finas cortas: 20–30 min. Limpiar bien la piel con alcohol."),
+        el("div", { class: "alerta" }, "⚠ Precaución: embarazo (evitar Útero, Endocrino, Abdomen y estimulación fuerte), oreja inflamada o con heridas, trastornos de la coagulación. Una infección del cartílago es seria: higiene estricta.")),
+      el("p", { class: "nota" }, "Dibujo y textos propios de la app, con las zonas de la auriculoterapia clásica. Es una referencia orientativa."));
+    if (sel && sel.startsWith("p:")) { const pr = AUR.protocolos[+sel.slice(2)]; if (pr) verGrupo(pr.puntos, pr.n, pr.nota); }
+    else if (sel && sel.includes(",")) verGrupo(sel.split(",").filter(audPunto), "Puntos de oreja del protocolo", "Puntos sugeridos para sumar al tratamiento.");
+    else if (sel && audPunto(sel)) elegir(sel);
+  }
+
+  async function pantallaCraneo(sel) {
+    await cargarCra;
+    titulo("Craneopuntura", true);
+    if (!CRA.length) { vista.append(el("p", { class: "msg mal" }, "No se pudieron cargar las líneas. Revise la conexión.")); return; }
+    const lista = el("div", { style: "display:grid;gap:10px" }, CRA.map(c => el("div", { class: "panel tarj" + (c.id === sel ? " sel-cra" : ""), id: "cra-" + c.id },
+      el("div", { class: "fila-top" }, el("span", { class: "pt" }, c.id), el("b", { style: "flex:1" }, c.n)),
+      el("div", { class: "nota" }, c.py), el("p", null, el("b", null, "Ubicación: "), ...enlazarES(c.ubic)), el("p", null, el("b", null, "Para qué sirve: "), c.sirve),
+      el("a", { class: "boton", href: "#mapa3d/cr:" + c.id }, "Ver en 3D"))));
+    vista.append(
+      el("div", { class: "panel" }, el("p", { style: "margin:0" }, "Craneopuntura: 14 líneas del cuero cabelludo según la nomenclatura internacional (OMS). Las líneas laterales se usan del lado opuesto a los síntomas en las parálisis y los dolores de un solo lado."),
+        el("a", { class: "boton prim", href: "#mapa3d/cr:todas" }, "Ver todas las líneas en 3D")),
+      el("div", { class: "panel tarj" }, el("h3", null, "Técnica"), el("p", null, "Aguja de 1–1,5 cun, oblicua a 15–30°, por debajo de la galea, a lo largo de la línea. Rotación rápida 1–2 min o electroacupuntura; retener 30 min (se puede mover la zona afectada mientras tanto)."),
+        el("div", { class: "alerta" }, "⚠ Precaución: no en bebés con la fontanela abierta, ni en la fase aguda de un ACV hemorrágico (esperar estabilidad y autorización médica). Evitar cicatrices, heridas o infección del cuero cabelludo. Presión alta no controlada: con cuidado; sangra fácil, presionar al retirar.")),
+      lista,
+      el("p", { class: "nota" }, "Textos propios de la app basados en la nomenclatura estándar internacional de craneopuntura (OMS, 1984). Otras escuelas (Jiao Shunfa, Zhu Mingqing, Yamamoto) usan zonas parecidas con otros nombres."));
+    if (sel) { const d = $("cra-" + sel); if (d) d.scrollIntoView({ block: "start" }); }
   }
 
   // ================= mapa 3D (Acu361: 361 puntos OMS sobre el cuerpo de Z-Anatomy; origen y licencias en 3d/LEEME.md)
@@ -1704,7 +1806,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
   };
 
   async function pantallaMapa3d(sel) {
-    await cargarPuntos; await cargarGuia;
+    await cargarPuntos; await cargarGuia; await cargarCra;
     titulo("Mapa 3D de puntos", true);
     const estado = el("p", { class: "nota", style: "padding:12px" }, "Cargando el cuerpo 3D…");
     const lienzo = el("div", { class: "lienzo3d" }, estado);
@@ -1899,6 +2001,62 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       const tam = Math.max(max[1] - min[1], max[0] - min[0], 220);
       mirar(centro, dir.normalize().add(new V(0, 0.08, 0)), Math.min(4200, tam * 2.1 + 250));
     }
+    // craneopuntura: las 14 líneas, proyectadas sobre una esfera que aproxima la cabeza
+    const cranGrupo = new THREE.Group(); escena.add(cranGrupo);
+    const C0 = new V(0, 1595, -5), MEDIAS = new Set(["MS1", "MS5", "MS12"]);
+    const posP = (c, lado) => { const q = P.find(x => x[0] === c && (x[1] === lado || x[1] === "M")); return q ? new V(q[2], q[3], q[4]) : null; };
+    function extremos(id, s) {
+      const g = c => posP(c, s), m = c => posP(c, "M");
+      const baja = () => m("GV24").sub(m("GV23")).multiplyScalar(2);               // 1 cun hacia abajo, siguiendo la frente
+      switch (id) {
+        case "MS1": { const a = m("GV24"); return [a, a.clone().add(baja())]; }
+        case "MS2": { const a = g("BL3"); return [a, a.clone().add(baja())]; }
+        case "MS3": { const a = g("GB15"); return [a, a.clone().add(baja())]; }
+        case "MS4": { const a = g("ST8").lerp(g("GB15"), 1 / 3); return [a, a.clone().add(baja())]; }
+        case "MS5": return [m("GV20"), m("GV21")];
+        case "MS6": return [m("EX-HN1"), g("GB6")];
+        case "MS7": return [m("GV20"), g("GB7")];
+        case "MS8": return [g("BL7"), g("BL8")];
+        case "MS9": return [g("GB17"), g("GB18")];
+        case "MS10": return [g("GB4"), g("GB6")];
+        case "MS11": return [g("GB8"), g("GB9")];
+        case "MS12": return [m("GV18"), m("GV17")];
+        case "MS13": { const off = new V(s === "L" ? 10 : -10, 0, 0); return [m("GV18").add(off), m("GV17").add(off)]; }
+        case "MS14": return [g("BL9"), g("BL10")];
+      }
+      return [null, null];
+    }
+    function sobreCabeza(a, b) {
+      const ra = a.distanceTo(C0), rb = b.distanceTo(C0), out = [];
+      for (let k = 0; k <= 24; k++) { const t = k / 24, p = a.clone().lerp(b, t); out.push(C0.clone().add(p.sub(C0).normalize().multiplyScalar(ra + (rb - ra) * t + 3))); }
+      return out;
+    }
+    const PALETA = ["#e6194b", "#f58231", "#ffe119", "#bfef45", "#3cb44b", "#42d4f4", "#4363d8", "#911eb4", "#f032e6", "#a9a9a9", "#9a6324", "#800000", "#469990", "#000075"];
+    function dibujarCraneo(sel) {
+      cranGrupo.children.slice().forEach(o => { o.geometry.dispose(); o.material.dispose(); cranGrupo.remove(o); });
+      let foco = null;
+      CRA.forEach((c, i) => {
+        for (const s of MEDIAS.has(c.id) ? ["M"] : ["L", "R"]) {
+          const [a, b] = extremos(c.id, s); if (!a || !b) continue;
+          const pts = sobreCabeza(a, b), elegida = sel === c.id;
+          const color = elegida ? COLOR_ELEGIDO : sel === "todas" ? PALETA[i] : "#9aa4ab";
+          cranGrupo.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, elegida ? 2.8 : 1.6, 6, false), new THREE.MeshBasicMaterial({ color })));
+          if (elegida && s !== "R") foco = pts[12];
+        }
+      });
+      document.querySelectorAll(".grupo3d [data-cr]").forEach(b => b.classList.toggle("on", b.dataset.cr === sel));
+      info.textContent = "";
+      const c = CRA.find(x => x.id === sel);
+      if (c) {
+        info.append(el("div", { class: "fila-top" }, el("span", { class: "punto3d", style: "background:" + COLOR_ELEGIDO }),
+          el("div", { style: "flex:1;min-width:160px" }, el("div", { class: "t" }, el("span", { class: "cod" }, c.id), " · " + c.n), el("div", { class: "nota" }, c.sirve)),
+          el("a", { class: "boton prim", href: "#craneo/" + c.id }, "Ficha de la línea")));
+        mirar(foco || C0.clone(), (foco || C0.clone().add(new V(0, 1, 1))).clone().sub(C0).add(new V(0, 0, 0.001)), 420);
+      } else {
+        info.append(el("p", { class: "nota" }, "Las 14 líneas, cada una de un color. Tocá un código para verla sola."));
+        mirar(C0.clone(), new V(0.4, 1, 0.9), 720);
+      }
+    }
     function verMeridiano(m) { filtroM = m; selMer.value = m; pintar(); marcarLeyenda(); if (m) enfocarMer(m); else mirar(...VISTAS.frente); }
     leyenda.addEventListener("click", ev => { const b = ev.target.closest(".ley"); if (!b || !listo) return; verMeridiano(filtroM === b.dataset.m ? "" : b.dataset.m); });
     selMer.addEventListener("change", () => { if (listo) verMeridiano(selMer.value); });
@@ -1920,6 +2078,13 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       lienzo.before(el("div", { class: "grupo3d" }, el("span", { class: "punto3d", style: "background:" + COLOR_GRUPO }), el("span", { class: "nota" }, "Resaltados (tocá uno para ir):"),
         [...grupo].map(c => el("button", { type: "button", class: "chip", onclick: () => elegir(c, true) }, textoCod(c)))));
       elegir([...grupo][0], true);
+    } else if (sel && /^cr:/.test(sel) && CRA.length) {
+      const chipsCr = el("div", { class: "grupo3d" }, el("span", { class: "nota" }, "Líneas de craneopuntura:"),
+        el("button", { type: "button", class: "chip", onclick: () => dibujarCraneo("todas") }, "Todas"),
+        CRA.map(c => el("button", { type: "button", class: "chip", "data-cr": c.id, onclick: () => dibujarCraneo(c.id) }, c.id)));
+      lienzo.before(chipsCr);
+      verLineas.checked = false; pintar();
+      dibujarCraneo(CRA.some(c => c.id === sel.slice(3)) ? sel.slice(3) : "todas");
     } else if (sel && /^m:/.test(sel) && (MER[sel.slice(2)] || sel.slice(2) === "EX")) verMeridiano(sel.slice(2));
     else if (sel && (PUNTO[sel] || EXTRAS[sel])) elegir(sel, true); else mirar(...VISTAS.frente);
     listo = true;
@@ -1955,7 +2120,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     if (cerrar3d) { try { cerrar3d(); } catch (e) {} cerrar3d = null; }
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { meridiano: "puntos", protocolos: "guia", protocolo: "guia", cinco: "guia", bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
+    const tab = { oreja: "guia", craneo: "guia", meridiano: "puntos", protocolos: "guia", protocolo: "guia", cinco: "guia", bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
       if (r === "consulta") await pantallaConsulta(a);
@@ -1966,6 +2131,8 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       else if (r === "mapa3d") await pantallaMapa3d(a);
       else if (r === "tablas") await pantallaTablas(a);
       else if (r === "meridiano") await pantallaMeridiano(a);
+      else if (r === "oreja") await pantallaOreja(a);
+      else if (r === "craneo") await pantallaCraneo(a);
       else if (r === "patrones") await pantallaPatrones(a);
       else if (r === "patron") await pantallaPatron(a);
       else if (r === "reloj") await pantallaReloj(a);
