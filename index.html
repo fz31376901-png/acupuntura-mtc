@@ -179,6 +179,12 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 .tarjeta-prot b { font-size: 1.15rem; } .tarjeta-prot span { line-height: 1.4; } .tarjeta-prot .meta { font-size: 0.8rem; opacity: 0.9; font-weight: 600; margin-top: 4px; }
 .fila-punto { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .fila-punto:last-child { border-bottom: 0; } .fila-punto .pt { text-align: center; }
+.leyenda3d { display: flex; flex-wrap: wrap; gap: 5px; }
+.leyenda3d .ley { padding: 5px 9px; font-size: 0.78rem; border-radius: 999px; gap: 6px; }
+.leyenda3d .ley .punto3d { width: 12px; height: 12px; }
+.leyenda3d .ley.on { border-color: var(--ink); background: var(--jade-2); font-weight: 700; }
+.mer-cab { border-top: 5px solid var(--c); }
+.tabla .cats { display: flex; flex-wrap: wrap; gap: 3px; } .tabla .cats span { font-size: 0.7rem; padding: 2px 6px; border-radius: 999px; background: var(--jade-2); white-space: nowrap; }
 .guardar-fijo { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 -4px 14px rgb(0 0 0 / 0.08); }
 </style>
 </head>
@@ -186,7 +192,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v10</small>
+  <small>v11</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -686,7 +692,10 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     };
     buscar.addEventListener("input", dibujar);
     vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#mapa3d" }, "Mapa 3D"),
-        el("a", { class: "boton", href: "#tablas" }, "Tablas: antiguos, tonificar y dispersar, vasos maravillosos, distintos")), el("div", { class: "panel" }, buscar, chips, lista), el("p", { class: "nota" }, "Lista de 361 puntos (códigos OMS, nombres chinos y pinyin) tomada de Wikipedia, «List of acupuncture points», licencia CC BY-SA 4.0. Ubicación, funciones e indicaciones las cargás vos en cada punto."));
+        el("a", { class: "boton", href: "#tablas" }, "Tablas: antiguos, tonificar y dispersar, vasos maravillosos, distintos")),
+      el("div", { class: "panel" }, el("h2", null, "Meridianos"), el("p", { class: "nota" }, "Ficha de cada meridiano: recorrido, puntos especiales y todos sus puntos, y verlo solo en 3D."),
+        el("div", { class: "leyenda3d" }, Object.keys(MER).map(m => el("a", { class: "boton ley", href: "#meridiano/" + m },
+          el("span", { class: "punto3d", style: "background:" + COLOR_MER[m] }), MER[m][1] + " · " + MER[m][0].split(" ·")[0].replace("Bazo-Páncreas", "Bazo"))))), el("div", { class: "panel" }, buscar, chips, lista), el("p", { class: "nota" }, "Lista de 361 puntos (códigos OMS, nombres chinos y pinyin) tomada de Wikipedia, «List of acupuncture points», licencia CC BY-SA 4.0. Ubicación, funciones e indicaciones las cargás vos en cada punto."));
     dibujar();
   }
 
@@ -1190,6 +1199,63 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     if (sec) { const d = $("t-" + sec); if (d) d.scrollIntoView({ block: "start" }); }
   }
 
+  // ================= ficha de cada meridiano (textos propios; recorrido resumido)
+  const RECORRIDO = {
+    LU: "Nace en el estómago medio, sale al pecho debajo de la clavícula (P1), baja por la cara anterior y externa del brazo y termina en el borde del pulgar (P11).",
+    LI: "Empieza en el índice (IG1), sube por el borde externo del antebrazo y el brazo hasta el hombro, cruza el cuello y termina al costado de la nariz (IG20).",
+    ST: "Empieza debajo del ojo, baja por la cara, el cuello y el pecho por la línea del pezón, el abdomen a 2 cun de la línea media, el frente del muslo y de la pierna, y termina en el 2.º dedo del pie (E45).",
+    SP: "Empieza en el dedo gordo (B1), sube por el borde interno del pie y la cara interna de la pierna y del muslo, el abdomen a 4 cun y termina en el costado del tórax (B21).",
+    HT: "Empieza en el centro de la axila (C1) y baja por el borde interno del brazo y del antebrazo hasta el meñique (C9).",
+    SI: "Empieza en el meñique (ID1), sube por el borde cubital del brazo, zigzaguea por la escápula, sube por el cuello y termina delante de la oreja (ID19).",
+    BL: "Empieza en el ángulo interno del ojo (V1), sube por la cabeza, baja por la espalda en dos líneas (a 1,5 y 3 cun de la columna), sigue por la parte posterior de la pierna y termina en el 5.º dedo del pie (V67).",
+    KI: "Empieza en la planta del pie (R1), rodea el tobillo interno, sube por la cara interna de la pierna, el abdomen a 0,5 cun y el pecho a 2 cun hasta debajo de la clavícula (R27).",
+    PC: "Empieza al lado del pezón (PC1), baja por el centro de la cara interna del brazo y del antebrazo, entre los tendones, hasta la punta del dedo mayor (PC9).",
+    TE: "Empieza en el anular (TC1), sube por el centro del dorso del antebrazo y del brazo al hombro, rodea la oreja por detrás y termina en el extremo de la ceja (TC23).",
+    GB: "Empieza en el ángulo externo del ojo (VB1), zigzaguea por el costado de la cabeza, baja por el costado del tronco y de la pierna y termina en el 4.º dedo del pie (VB44).",
+    LR: "Empieza en el dedo gordo (H1), sube por el dorso del pie y la cara interna de la pierna y del muslo, rodea los genitales y termina en el tórax debajo del pezón (H14).",
+    GV: "Empieza entre el cóccix y el ano (DM1), sube por la línea media de la espalda, la nuca y la cabeza y termina en la encía superior (DM28). Gobierna el Yang del cuerpo.",
+    CV: "Empieza en el periné (RM1), sube por la línea media del abdomen, el pecho y el cuello y termina en el mentón (RM24). Gobierna el Yin del cuerpo."
+  };
+  const PAREJA = { LU: "LI", LI: "LU", ST: "SP", SP: "ST", HT: "SI", SI: "HT", BL: "KI", KI: "BL", PC: "TE", TE: "PC", GB: "LR", LR: "GB", GV: "CV", CV: "GV" };
+
+  async function pantallaMeridiano(m) {
+    await cargarPuntos; await cargarGuia; await cargarPats;
+    if (!MER[m]) { location.hash = "#puntos"; return; }
+    const nombre = MER[m][0].split(" ·")[0], ab = MER[m][1], color = COLOR_MER[m] || "var(--jade)";
+    titulo("Meridiano " + ab + " · " + nombre, true);
+    const fila = CANALES.find(c => c[0] === m), hora = RELOJ.find(r => r[0] === m);
+    const elem = fila ? fila[2] : "", yy = fila ? (fila[1] === "yin" ? "Yin" : "Yang") : (m === "GV" ? "Vaso extraordinario (Yang)" : "Vaso extraordinario (Yin)");
+    const pts = PUNTOS.filter(p => p.m === m);
+    const org = { LU: "P", LI: "IG", ST: "E", SP: "B", HT: "C", SI: "ID", BL: "V", KI: "R", GB: "VB", LR: "H" }[m];
+    const pats = org ? PATS.filter(p => p.org === org) : [];
+    const esp = fila ? [["Tonificar (madre)", fila[4]], ["Dispersar (hijo)", fila[5]], ["Propio elemento", fila[6]], ["Yuan", fila[7]], ["Luo", fila[8]], ["Xi", fila[9]], ["Shu de espalda", fila[10]], ["Mu (alarma)", fila[11]]]
+      : [["Luo", m === "GV" ? "GV1" : "CV15"]];
+    const buscar = el("input", { type: "search", placeholder: "Filtrar puntos (código, nombre, síntoma)", "aria-label": "Filtrar puntos del meridiano" });
+    const cuerpo = el("tbody");
+    const dibujar = () => {
+      const q = buscar.value.trim().toLowerCase(); cuerpo.textContent = "";
+      for (const p of pts) {
+        const r = REF[p.c] || {}, cats = CATEG[p.c] || [];
+        if (q && !(p.c + " " + ab + p.n + " " + p.pinyin + " " + (r.indicaciones || "") + " " + cats.join(" ")).toLowerCase().includes(q)) continue;
+        cuerpo.append(el("tr", null, el("th", { scope: "row" }, enlaceP(p.c), el("div", { class: "nota" }, p.pinyin)),
+          el("td", null, cats.length ? el("div", { class: "cats" }, cats.map(x => el("span", null, x))) : "–"),
+          el("td", null, r.indicaciones || "")));
+      }
+    };
+    buscar.addEventListener("input", dibujar);
+    vista.append(
+      el("div", { class: "panel mer-cab", style: "--c:" + color }, el("div", { class: "fila-top" }, el("span", { class: "insignia grande", style: "background:" + color }, ab),
+        el("div", { style: "flex:1;min-width:0" }, el("h2", { class: "tit-pat" }, nombre), el("div", { class: "nota" }, [yy, elem && "Elemento " + elem, hora && "Horario " + hora[1] + "–" + ((hora[1] + 2) % 24) + " h", PAREJA[m] && "Pareja: " + MER[PAREJA[m]][1] + " " + MER[PAREJA[m]][0].split(" ·")[0], pts.length + " puntos"].filter(Boolean).join(" · ")))),
+        el("p", { style: "margin:0" }, RECORRIDO[m]),
+        el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#mapa3d/m:" + m }, "Ver solo este meridiano en 3D"), PAREJA[m] ? el("a", { class: "boton", href: "#meridiano/" + PAREJA[m] }, "Pareja: " + MER[PAREJA[m]][1] + " ›") : null)),
+      el("div", { class: "panel tarj" }, el("h3", null, "Puntos especiales"), el("div", { class: "tabla-scroll" }, el("table", { class: "tabla" },
+        el("tbody", null, esp.map(([t, c]) => el("tr", null, el("th", { scope: "row" }, t), el("td", null, enlaceP(c), " " + (PUNTO[c] ? PUNTO[c].pinyin : "")))))))),
+      el("div", { class: "panel tarj" }, el("h3", null, "Todos los puntos"), buscar,
+        el("div", { class: "tabla-scroll" }, el("table", { class: "tabla" }, el("thead", null, el("tr", null, ["Punto", "Tipo de punto", "Para qué sirve"].map(h => el("th", null, h)))), cuerpo))),
+      pats.length ? el("div", { class: "panel tarj" }, el("h3", null, "Patrones de " + nombre), el("div", { class: "lista" }, pats.map(p => el("a", { class: "item", href: "#patron/" + p.id }, el("div", { class: "t" }, p.n), el("span", { "aria-hidden": "true" }, "›"))))) : null);
+    dibujar();
+  }
+
   // ================= patrones (síndromes) por órgano — textos propios en patrones.json (fuente: datos/patrones_*.txt)
   let PATS = [];
   const cargarPats = fetch("patrones.json").then(r => r.json()).then(l => {
@@ -1649,9 +1715,16 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     const verLineas = el("input", { type: "checkbox", checked: true });
     const vistas = el("div", { class: "seg vistas3d" }, [["frente", "Frente"], ["espalda", "Espalda"], ["izq", "Izq."], ["der", "Der."], ["cabeza", "Cabeza"]]
       .map(([k, t]) => el("button", { type: "button", "data-v": k }, t)));
+    let listo = false;
+    const nomCorto = m => m === "GV" ? "Du Mai" : m === "CV" ? "Ren Mai" : MER[m][0].replace("Bazo-Páncreas", "Bazo");
+    const leyenda = el("div", { class: "leyenda3d", role: "group", "aria-label": "Colores de los meridianos: tocá uno para verlo solo" },
+      Object.keys(MER).concat("EX").map(m => el("button", { type: "button", class: "ley", "data-m": m, "aria-pressed": "false" },
+        el("span", { class: "punto3d", style: "background:" + COLOR_MER[m] }), m === "EX" ? "Extra" : MER[m][1] + " · " + nomCorto(m))));
+    const enlaceMer = el("a", { class: "boton prim", hidden: true }, "");
     vista.append(
       el("div", { class: "panel" }, el("div", { class: "fila-top" }, buscar, selMer),
-        el("div", { class: "fila-top" }, vistas, el("label", { class: "chk" }, verLineas, "Meridianos")), lienzo, info),
+        el("div", { class: "fila-top" }, vistas, el("label", { class: "chk" }, verLineas, "Meridianos")),
+        el("p", { class: "nota", style: "margin:0" }, "Colores de los meridianos (tocá uno para verlo solo):"), leyenda, enlaceMer, lienzo, info),
       el("p", { class: "nota" }, "Puntos extra (gris oscuro): ubicación aproximada calculada por esta app. Cuerpo y ubicación de los 361 puntos: Acu361 (CC BY-SA 4.0), por consenso de 7 acupuntores, sobre el cuerpo de Z-Anatomy (CC BY-SA 4.0), basado en BodyParts3D (CC BY-SA 2.1 JP). Códigos OMS 2008. Es una referencia: confirme siempre la ubicación con su formación."));
 
     let THREE, OrbitControls;
@@ -1812,7 +1885,23 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       if (mejor) elegir(mejor, false, mejorQ[5] || "", mejorQ);
     });
 
-    selMer.addEventListener("change", () => { filtroM = selMer.value; pintar(); });
+    function marcarLeyenda() {
+      [...leyenda.children].forEach(b => { const on = b.dataset.m === filtroM; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+      enlaceMer.hidden = !MER[filtroM];
+      if (MER[filtroM]) { enlaceMer.href = "#meridiano/" + filtroM; enlaceMer.textContent = "Ficha del meridiano " + MER[filtroM][1] + " · " + nomCorto(filtroM) + " ›"; }
+    }
+    function enfocarMer(m) {                               // encuadra el recorrido completo del meridiano
+      const qs = P.filter(q => merDe(q[0]) === m && q[1] !== "R"); if (!qs.length) return;
+      const min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9], cen = [0, 0, 0];
+      for (const q of qs) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], q[2 + k]); max[k] = Math.max(max[k], q[2 + k]); cen[k] += q[2 + k] / qs.length; }
+      const centro = new V((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
+      const dir = new V(cen[0], 0, cen[2]); if (dir.length() < 25) dir.set(0, 0, cen[2] < 0 ? -1 : 1);
+      const tam = Math.max(max[1] - min[1], max[0] - min[0], 220);
+      mirar(centro, dir.normalize().add(new V(0, 0.08, 0)), Math.min(4200, tam * 2.1 + 250));
+    }
+    function verMeridiano(m) { filtroM = m; selMer.value = m; pintar(); marcarLeyenda(); if (m) enfocarMer(m); else mirar(...VISTAS.frente); }
+    leyenda.addEventListener("click", ev => { const b = ev.target.closest(".ley"); if (!b || !listo) return; verMeridiano(filtroM === b.dataset.m ? "" : b.dataset.m); });
+    selMer.addEventListener("change", () => { if (listo) verMeridiano(selMer.value); });
     verLineas.addEventListener("change", pintar);
     const buscarPunto = () => {
       const q = buscar.value.trim().toLowerCase(), qc = q.replace(/[-\s]/g, ""); if (!q) return;
@@ -1831,7 +1920,9 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       lienzo.before(el("div", { class: "grupo3d" }, el("span", { class: "punto3d", style: "background:" + COLOR_GRUPO }), el("span", { class: "nota" }, "Resaltados (tocá uno para ir):"),
         [...grupo].map(c => el("button", { type: "button", class: "chip", onclick: () => elegir(c, true) }, textoCod(c)))));
       elegir([...grupo][0], true);
-    } else if (sel && (PUNTO[sel] || EXTRAS[sel])) elegir(sel, true); else mirar(...VISTAS.frente);
+    } else if (sel && /^m:/.test(sel) && (MER[sel.slice(2)] || sel.slice(2) === "EX")) verMeridiano(sel.slice(2));
+    else if (sel && (PUNTO[sel] || EXTRAS[sel])) elegir(sel, true); else mirar(...VISTAS.frente);
+    listo = true;
     let vivo = true;
     const ajustar = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     const ve = new V();
@@ -1864,7 +1955,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
     if (cerrar3d) { try { cerrar3d(); } catch (e) {} cerrar3d = null; }
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { protocolos: "guia", protocolo: "guia", cinco: "guia", bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
+    const tab = { meridiano: "puntos", protocolos: "guia", protocolo: "guia", cinco: "guia", bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
       if (r === "consulta") await pantallaConsulta(a);
@@ -1874,6 +1965,7 @@ button.opcion.on { border-color: var(--jade); background: var(--jade-2); } butto
       else if (r === "punto") await pantallaPunto(a);
       else if (r === "mapa3d") await pantallaMapa3d(a);
       else if (r === "tablas") await pantallaTablas(a);
+      else if (r === "meridiano") await pantallaMeridiano(a);
       else if (r === "patrones") await pantallaPatrones(a);
       else if (r === "patron") await pantallaPatron(a);
       else if (r === "reloj") await pantallaReloj(a);
