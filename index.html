@@ -728,7 +728,8 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
     const usos = (await DB.todos("sesiones")).filter(s => (s.puntos || []).includes(c)).length;
     await cargarProts;
     const enProts = PROTS.map(pr => [pr, (pr.puntos.find(x => x[0] === c) || [])[1]]).filter(x => x[1]);
-    vista.append(
+    vista.append(...[ // los bloques que no corresponden quedan en null y se descartan
+
       el("div", { class: "panel cab-punto" }, el("div", { class: "big" }, c + "  ·  " + MER[p.m][1] + p.n),
         el("div", { class: "zh" }, p.zh + "  " + p.pinyin + (p.py ? " (" + p.py + ")" : "")), el("div", { class: "nota" }, MER[p.m][0] + (p.en ? " · «" + p.en + "»" : "")),
         el("div", { class: "nota" }, "Usado en " + usos + " sesiones."),
@@ -753,7 +754,7 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
           try { await DB.poner("notasPuntos", { c, ubicacion: ubic.value, texto: texto.value, fotos, editado: Date.now() }); msg.className = "msg ok"; msg.textContent = "Guardado ✓"; }
           catch (e) { msg.className = "msg mal"; msg.textContent = "No se pudo guardar."; }
         } }, "Guardar notas"), msg))
-    );
+    ].filter(Boolean));
   }
 
   async function pantallaGuia() {
@@ -1630,7 +1631,7 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
         el("div", { class: "panel" }, el("h3", null, "Cómo se manifiesta"), el("div", { style: "display:grid;gap:8px" }, o.formas.map(([t, x]) => el("div", { class: "tec" }, el("b", null, t), el("div", { class: "nota", style: "margin-top:2px" }, x))))),
         el("div", { class: "panel" }, el("h3", null, "En lo mental"), el("p", null, o.mente), el("h3", null, "En lo físico"), el("p", null, o.cuerpo)),
         el("div", { class: "panel" }, el("h3", null, "Puntos que ayudan"), el("p", null, ...enlazarES(o.puntos)), el("h3", null, "Consejos para el paciente"), el("p", null, o.consejos)),
-        o.extra ? el("div", { class: "panel" }, el("h3", null, o.extra[0]), el("p", null, ...enlazarES(o.extra[1]))) : null);
+        o.extra ? el("div", { class: "panel" }, el("h3", null, o.extra[0]), el("p", null, ...enlazarES(o.extra[1]))) : "");
       history.replaceState(null, "", "#emociones/" + o.id);
     };
     chips.addEventListener("click", ev => { const b = ev.target.closest(".chip"); if (b) { ver(b.dataset.id); window.scrollTo(0, 0); } });
