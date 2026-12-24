@@ -144,6 +144,12 @@ input[type=range] { accent-color: var(--jade); width: 100%; }
 .tabla td:nth-child(n+2) { min-width: 56px; }
 .pt { font: 700 0.86rem var(--mono); color: var(--jade); text-decoration: none; padding: 2px 6px; border-radius: 6px; background: var(--jade-2); display: inline-block; margin: 1px 0; }
 .chip.tipo { cursor: default; background: var(--jade-2); border-color: transparent; font-size: 0.78rem; }
+.chip.indic { cursor: default; background: transparent; font-size: 0.92rem; }
+.tec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 10px; }
+.tec { border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+.tec.ancho { grid-column: 1 / -1; }
+.tec-t { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.tec-v { font-size: 1.05rem; margin-top: 2px; }
 .insignia { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font: 700 0.78rem var(--font); flex: none; }
 .insignia.grande { width: 52px; height: 52px; font-size: 1.05rem; }
 .item.item-pat { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
@@ -204,7 +210,7 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
 <header class="barra">
   <button id="atras" type="button" hidden aria-label="Volver">◀</button>
   <h1 id="titulo">Acupuntura y MTC</h1>
-  <small>v13</small>
+  <small>v14</small>
 </header>
 <main id="vista" aria-live="polite"></main>
 <nav class="tabs" aria-label="Secciones">
@@ -332,10 +338,11 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
   let PUNTOS = [];
   const PUNTO = {};
   const cargarPuntos = fetch("puntos.json").then(r => r.json()).then(l => { PUNTOS = l; for (const p of l) PUNTO[p.c] = p; }).catch(() => {});
-  let GUIA = [], REF = {};
+  let GUIA = [], REF = {}, TEC = {};
   const cargarGuia = Promise.all([
     fetch("guia.json").then(r => r.json()).then(g => { GUIA = g; }).catch(() => {}),
-    fetch("puntos_ref.json").then(r => r.json()).then(x => { REF = x; }).catch(() => {})
+    fetch("puntos_ref.json").then(r => r.json()).then(x => { REF = x; }).catch(() => {}),
+    fetch("tecnica.json").then(r => r.json()).then(x => { TEC = x; }).catch(() => {})
   ]);
   const nombrePunto = c => { const p = PUNTO[c]; return p ? c + " " + p.pinyin : c; };
 
@@ -719,16 +726,27 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
     const ubic = el("textarea", { rows: 3 }, n.ubicacion || ""), texto = el("textarea", { rows: 8 }, n.texto || "");
     const fotos = (n.fotos || []).slice(), msg = el("span", { class: "msg", role: "status" });
     const usos = (await DB.todos("sesiones")).filter(s => (s.puntos || []).includes(c)).length;
+    await cargarProts;
+    const enProts = PROTS.map(pr => [pr, (pr.puntos.find(x => x[0] === c) || [])[1]]).filter(x => x[1]);
     vista.append(
       el("div", { class: "panel cab-punto" }, el("div", { class: "big" }, c + "  ·  " + MER[p.m][1] + p.n),
         el("div", { class: "zh" }, p.zh + "  " + p.pinyin + (p.py ? " (" + p.py + ")" : "")), el("div", { class: "nota" }, MER[p.m][0] + (p.en ? " · «" + p.en + "»" : "")),
         el("div", { class: "nota" }, "Usado en " + usos + " sesiones."),
         (CATEG[c] || []).length ? el("div", { class: "chips" }, CATEG[c].map(x => el("span", { class: "chip tipo" }, x))) : null,
         el("div", null, el("a", { class: "boton", href: "#mapa3d/" + c }, "Ver en el mapa 3D"))),
-      REF[c] ? el("div", { class: "panel" }, el("h2", null, "Referencia"), el("div", { class: "ref" },
-        el("div", null, el("b", null, "Ubicación: "), REF[c].ubicacion), el("div", null, el("b", null, "Indicaciones: "), REF[c].indicaciones),
-        REF[c].precaucion ? el("div", { class: "aviso" }, el("b", null, "Precaución: "), REF[c].precaucion) : null),
-        el("p", { class: "nota" }, "Resumen general de MTC. Verifíquelo y amplíelo con su formación en «Mis notas».")) : null,
+      REF[c] ? el("div", { class: "panel" }, el("h2", null, "Dónde está"), el("p", { class: "ref" }, REF[c].ubicacion),
+        el("h2", null, "Para qué sirve"), el("div", { class: "chips" }, REF[c].indicaciones.replace(/\.\s*$/, "").split(/[,;.]\s+/).filter(Boolean)
+          .map(x => el("span", { class: "chip indic" }, x.charAt(0).toUpperCase() + x.slice(1))))) : null,
+      TEC[c] ? el("div", { class: "panel" }, el("h2", null, "Cómo se trabaja"),
+        el("div", { class: "tec-grid" }, el("div", { class: "tec" }, el("div", { class: "tec-t" }, "Profundidad"), el("div", { class: "tec-v" }, TEC[c][0])),
+          el("div", { class: "tec" }, el("div", { class: "tec-t" }, "Ángulo"), el("div", { class: "tec-v" }, TEC[c][1])),
+          (CATEG[c] || []).length ? el("div", { class: "tec ancho" }, el("div", { class: "tec-t" }, "Categoría"), el("div", { class: "tec-v" }, CATEG[c].join(" · "))) : null),
+        TEC[c][2] ? el("p", null, ...enlazarES(TEC[c][2])) : null,
+        REF[c] && REF[c].precaucion ? el("div", { class: "aviso" }, el("b", null, "⚠ Precaución: "), ...enlazarES(REF[c].precaucion)) : null,
+        el("p", { class: "nota" }, "Valores habituales en adultos; ajústelos a la contextura del paciente y a la zona.")) : null,
+      enProts.length ? el("div", { class: "panel" }, el("h2", null, "En los protocolos"), el("div", { style: "display:grid;gap:6px" }, enProts.map(([pr, rol]) =>
+        el("a", { class: "item", href: "#protocolo/" + pr.id }, el("div", null, el("div", { class: "t" }, pr.t), el("div", { class: "s" }, rol)), el("span", { "aria-hidden": "true" }, "›"))))) : null,
+      REF[c] ? el("p", { class: "nota" }, "Resumen general de MTC. Verifíquelo y amplíelo con su formación en «Mis notas».") : null,
       el("div", { class: "panel" }, el("h2", null, "Mis notas"), campo("Ubicación", ubic), campo("Funciones, indicaciones, técnica, combinaciones…", texto),
         el("h3", null, "Fotos / esquemas"), galeria(fotos),
         el("div", { class: "acciones" }, el("button", { type: "button", class: "prim", onclick: async () => {
@@ -751,7 +769,7 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
     };
     buscar.addEventListener("input", dibujar);
     vista.append(el("div", { class: "acciones" }, el("a", { class: "boton prim", href: "#protocolos" }, "Protocolos por síntoma"),
-        el("a", { class: "boton prim", href: "#oreja" }, "Auriculoterapia"), el("a", { class: "boton prim", href: "#craneo" }, "Craneopuntura"), el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"), el("a", { class: "boton prim", href: "#bagang" }, "8 principios (Ba Gang)"), el("a", { class: "boton prim", href: "#cinco" }, "5 elementos"),
+        el("a", { class: "boton prim", href: "#oreja" }, "Auriculoterapia"), el("a", { class: "boton prim", href: "#craneo" }, "Craneopuntura"), el("a", { class: "boton prim", href: "#patrones" }, "Patrones por órgano"), el("a", { class: "boton prim", href: "#reloj" }, "Reloj de órganos"), el("a", { class: "boton prim", href: "#bagang" }, "8 principios (Ba Gang)"), el("a", { class: "boton prim", href: "#cinco" }, "5 elementos"), el("a", { class: "boton prim", href: "#emociones" }, "Emociones y órganos"),
         el("a", { class: "boton", href: "#tablas" }, "Tablas de puntos")),
       el("div", { class: "panel" }, buscar, lista),
       el("p", { class: "nota" }, "Textos propios de la app con conocimiento general de MTC y acupuntura. Lo de sus cursos y libros cárguelo en la Biblioteca."));
@@ -1555,6 +1573,72 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
   const GENERA = { Madera: "Fuego", Fuego: "Tierra", Tierra: "Metal", Metal: "Agua", Agua: "Madera" };
   const CONTROLA = { Madera: "Tierra", Tierra: "Agua", Agua: "Fuego", Fuego: "Metal", Metal: "Madera" };
 
+  // ================= emociones y órganos (textos propios de la app)
+  const EMOC = [
+    { id: "bazo", n: "Bazo-Páncreas", el: "Tierra", c: "#c9962a", emo: "Preocupación y pensamiento excesivo",
+      idea: "El Bazo transforma lo que comemos y también lo que pensamos. Cuando la mente no para de dar vueltas, el Bazo se debilita; y un Bazo débil hace que cueste más ordenar las ideas.",
+      formas: [["Preocupación excesiva", "Anticipar problemas, querer tener todo bajo control, no poder dejar de pensar en lo que puede salir mal."],
+        ["Rumia y obsesión", "La misma idea vuelve una y otra vez, como un círculo que no se cierra."],
+        ["Duda e inseguridad", "Le cuesta decidir, busca la aprobación de otros, cambia de opinión."],
+        ["Exceso de empatía y sobreprotección", "Cuida y alimenta a todos y se olvida de sí misma o de sí mismo; se agota «sosteniendo» a los demás."],
+        ["Nostalgia y apego al pasado", "Vuelve a lo que fue, le cuesta soltar etapas, lugares o personas."]],
+      mente: "Niebla mental, distracción, dificultad para concentrarse y estudiar, cabeza pesada, pensamientos repetitivos.",
+      cuerpo: "Cansancio sobre todo después de comer, pesadez en brazos y piernas, músculos flojos, falta de energía, panza hinchada, heces blandas, antojo de dulces, tendencia a retener líquidos.",
+      puntos: "B3 (fuente del Bazo), E36, B6, V20 (Shu del Bazo), RM12, B1 con moxa (preocupación con sueño inquieto), C7 y Yintang para calmar la mente, DM20 para despejar la cabeza.",
+      consejos: "Comer a horario y sentado, masticar bien; comidas tibias y cocidas (zapallo, batata, arroz, avena, legumbres bien cocidas); menos crudos, fríos, azúcar y harinas. Caminar después de comer. Escribir las preocupaciones para «sacarlas» de la cabeza. Aprender a decir que no y a recibir cuidado.",
+      extra: ["En la menopausia", "Con los años baja la fuerza del Bazo y el Yin del Riñón. Cuidar el centro (la Tierra) da estabilidad: comidas tibias y regulares, rutinas, descanso y actividad suave. Combinación útil: B6, R3, E36 y RM4. B6 no se usa en el embarazo."] },
+    { id: "pulmon", n: "Pulmón", el: "Metal", c: "#8a9bb0", emo: "Tristeza y duelo",
+      idea: "El Pulmón recibe y suelta, como la respiración. La tristeza prolongada o un duelo no resuelto «aprietan» el pecho y debilitan el Qi.",
+      formas: [["Tristeza que no se va", "Pena que dura meses, llanto fácil o, al revés, no poder llorar."], ["No poder soltar", "Aferrarse a personas, objetos o recuerdos; dificultad para cerrar etapas."], ["Vacío y desánimo", "Sensación de que falta algo, poca motivación."]],
+      mente: "Desánimo, apatía, sensación de vacío, perfeccionismo y rigidez.",
+      cuerpo: "Respiración corta, suspiros, voz débil, opresión en el pecho, resfríos frecuentes, piel seca, cansancio.",
+      puntos: "P7 (ayuda a soltar), P9 (fuente del Pulmón), V13 (Shu del Pulmón), RM17 (abre el pecho), IG4, E36.",
+      consejos: "Respirar lento y profundo, estar al aire libre, darse permiso para el duelo, hablarlo o escribirlo, ordenar y soltar lo que ya no sirve." },
+    { id: "higado", n: "Hígado", el: "Madera", c: "#3f9a6b", emo: "Ira, frustración e irritabilidad",
+      idea: "El Hígado hace circular el Qi. La bronca guardada, la frustración y el estrés lo estancan; también puede aparecer un ánimo bajo «trabado».",
+      formas: [["Ira y bronca", "Explosiones o enojo contenido."], ["Frustración", "Sentir que las cosas no salen como uno quiere, impaciencia."], ["Estrés y tensión", "Vivir apurado, con el cuerpo tenso."]],
+      mente: "Irritabilidad, cambios de humor, impaciencia, tensión, ánimo bajo con suspiros.",
+      cuerpo: "Contractura de cuello y hombros, cefalea, nudo en la garganta, dolor en los costados, síndrome premenstrual, pechos sensibles, ojos rojos.",
+      puntos: "H3 con IG4 (las «Cuatro Puertas»), VB34, H14, PC6, VB20.",
+      consejos: "Moverse todos los días (caminar, bailar, deporte), expresar lo que molesta, menos alcohol y comidas pesadas, dormir antes de la 1 h." },
+    { id: "corazon", n: "Corazón", el: "Fuego", c: "#d0574b", emo: "Ansiedad, sobreexcitación o falta de alegría",
+      idea: "El Corazón aloja la mente (Shen). El exceso de estímulos, el susto o la ansiedad la «desalojan»; la falta de alegría también lo apaga.",
+      formas: [["Ansiedad e inquietud", "Nerviosismo, sobresaltos, no poder parar."], ["Sobreexcitación", "Euforia, hablar rápido, risa nerviosa."], ["Falta de alegría", "Nada entusiasma, poca conexión con los demás."]],
+      mente: "Inquietud, ansiedad, insomnio con muchos sueños, mala memoria, dificultad para relajarse.",
+      cuerpo: "Palpitaciones, rubor, llagas en la punta de la lengua, sueño liviano, sudor con los nervios.",
+      puntos: "C7 (calma la mente), PC6, RM17, RM14, V15 (Shu del Corazón), Yintang.",
+      consejos: "Bajar los estímulos a la noche (pantallas, café), rutina de sueño, momentos de calma y de encuentro con otros, actividades que den alegría simple." },
+    { id: "rinon", n: "Riñón", el: "Agua", c: "#3e5f8a", emo: "Miedo e inseguridad profunda",
+      idea: "El Riñón guarda la reserva y la voluntad. El miedo constante o un gran susto lo agotan; y un Riñón débil da más miedo y menos fuerza para seguir.",
+      formas: [["Miedo", "Temor a lo que viene, sobresaltos, ataques de pánico."], ["Inseguridad profunda", "Falta de confianza en la propia fuerza."], ["Falta de voluntad", "Cuesta empezar y sostener las cosas."]],
+      mente: "Miedo, desconfianza, poca voluntad, sobresaltos, olvidos.",
+      cuerpo: "Dolor lumbar, rodillas débiles, ganas de orinar seguido, pies fríos, cansancio profundo, zumbido de oídos, caída del cabello.",
+      puntos: "R3 (fuente del Riñón), V23 (Shu del Riñón), RM4, DM4 con moxa, R1 (enraíza), B6.",
+      consejos: "Descansar lo suficiente, no sobreexigirse, abrigar cintura y pies, comidas tibias y caldos, actividades que den seguridad y raíz." }
+  ];
+  async function pantallaEmociones(sel) {
+    await cargarPuntos;
+    titulo("Emociones y órganos", true);
+    const caja = el("div", { style: "display:grid;gap:12px" });
+    const chips = el("div", { class: "chips" }, EMOC.map(o => el("button", { type: "button", class: "chip", "data-id": o.id, style: "border-color:" + o.c }, o.n)));
+    const ver = id => {
+      const o = EMOC.find(x => x.id === id) || EMOC[0];
+      [...chips.children].forEach(b => b.classList.toggle("on", b.dataset.id === o.id));
+      caja.textContent = "";
+      caja.append(
+        el("div", { class: "panel", style: "border-top:5px solid " + o.c }, el("div", { class: "nota" }, o.n + " · elemento " + o.el), el("h2", { style: "margin:4px 0" }, o.emo), el("p", null, o.idea)),
+        el("div", { class: "panel" }, el("h3", null, "Cómo se manifiesta"), el("div", { style: "display:grid;gap:8px" }, o.formas.map(([t, x]) => el("div", { class: "tec" }, el("b", null, t), el("div", { class: "nota", style: "margin-top:2px" }, x))))),
+        el("div", { class: "panel" }, el("h3", null, "En lo mental"), el("p", null, o.mente), el("h3", null, "En lo físico"), el("p", null, o.cuerpo)),
+        el("div", { class: "panel" }, el("h3", null, "Puntos que ayudan"), el("p", null, ...enlazarES(o.puntos)), el("h3", null, "Consejos para el paciente"), el("p", null, o.consejos)),
+        o.extra ? el("div", { class: "panel" }, el("h3", null, o.extra[0]), el("p", null, ...enlazarES(o.extra[1]))) : null);
+      history.replaceState(null, "", "#emociones/" + o.id);
+    };
+    chips.addEventListener("click", ev => { const b = ev.target.closest(".chip"); if (b) { ver(b.dataset.id); window.scrollTo(0, 0); } });
+    vista.append(el("div", { class: "panel" }, el("p", { class: "nota", style: "margin:0 0 8px" }, "En MTC cada órgano se relaciona con una emoción. En exceso, la emoción daña al órgano, y un órgano débil hace que esa emoción aparezca con más facilidad."), chips),
+      caja, el("p", { class: "nota" }, "Textos propios de la app con conocimiento general de MTC. Orientativo: no reemplaza la atención en salud mental cuando hace falta."));
+    ver(sel);
+  }
+
   async function pantallaCinco(pacId) {
     await cargarPats; await cargarPuntos;
     const pac = pacId ? await DB.get("pacientes", pacId) : null;
@@ -2166,7 +2250,7 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
     if (cerrar3d) { try { cerrar3d(); } catch (e) {} cerrar3d = null; }
     liberarUrls(); vista.textContent = ""; window.scrollTo(0, 0);
     const [r, a, b] = (location.hash.slice(1) || "pacientes").split("/");
-    const tab = { oreja: "guia", craneo: "guia", meridiano: "puntos", protocolos: "guia", protocolo: "guia", cinco: "guia", bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
+    const tab = { oreja: "guia", craneo: "guia", meridiano: "puntos", protocolos: "guia", protocolo: "guia", cinco: "guia", emociones: "guia", bagang: "guia", patrones: "guia", patron: "guia", reloj: "guia", tablas: "puntos", mapa3d: "puntos", consulta: "pacientes", paciente: "pacientes", sesion: "pacientes", punto: "puntos", item: "biblioteca", articulo: "guia" }[r] || r;
     document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     try {
       if (r === "consulta") await pantallaConsulta(a);
@@ -2184,6 +2268,7 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
       else if (r === "reloj") await pantallaReloj(a);
       else if (r === "bagang") await pantallaBagang(a);
       else if (r === "cinco") await pantallaCinco(a);
+      else if (r === "emociones") await pantallaEmociones(a);
       else if (r === "protocolos") await pantallaProtocolos(a);
       else if (r === "protocolo") await pantallaProtocolo(a);
       else if (r === "guia") await pantallaGuia();
