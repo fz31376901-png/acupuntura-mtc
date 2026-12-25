@@ -1195,6 +1195,7 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
     out.push(txt.slice(ult)); return out;
   };
 
+  const ORDEN_RELOJ = ["GB", "LR", "LU", "LI", "ST", "SP", "HT", "SI", "BL", "KI", "PC", "TE"];   // desde las 23 h, de a 2 horas
   async function pantallaTablas(sec) {
     await cargarPuntos;
     titulo("Tablas de puntos", true);
@@ -1220,6 +1221,12 @@ svg.oreja .pt-oreja.grupo circle { stroke: #ffb000; stroke-width: 3.5; } svg.ore
         tabla(["Canal", "Yuan", "Luo", "Xi", "Shu de espalda", "Mu"], CANALES.map(c => [canalTxt(c[0]), enlaceP(c[7]), enlaceP(c[8]), enlaceP(c[9]), enlaceP(c[10]), enlaceP(c[11])])),
         el("h3", null, "Otros Luo"), tabla(["Canal", "Punto"], LUO_EXTRA.map(([t, c]) => [t, enlaceP(c)])),
         el("h3", null, "Ocho puntos de reunión (Hui)"), tabla(["Reúne", "Punto"], REUNION.map(([t, c]) => [t, enlaceP(c)]))),
+      bloque("granpuntura", "Gran puntura (mediodía-medianoche)",
+        "Cada canal tiene su opuesto en el reloj de órganos, a 12 horas de distancia. Se combina el Luo del canal afectado con el Luo de su opuesto (por ejemplo, para el Hígado H5 + ID7) para equilibrar el exceso de uno con el vacío del otro.",
+        tabla(["Canal afectado", "Horario", "Luo del canal", "Opuesto (12 h)", "Luo del opuesto"], ORDEN_RELOJ.map((m, i) => {
+          const o = ORDEN_RELOJ[(i + 6) % 12], luo = x => (CANALES.find(c => c[0] === x) || [])[8], h = (23 + 2 * i) % 24;
+          return [canalTxt(m), h + " a " + (h + 2) % 24 + " h", enlaceP(luo(m)), canalTxt(o), enlaceP(luo(o))];
+        }))),
       bloque("maravillosos", "Vasos maravillosos (8 vasos extraordinarios)",
         "Se abren con el punto de apertura y se combinan con el de su pareja (por ejemplo ID3 + V62 para Du Mai y Yang Qiao).",
         tabla(["Vaso", "Apertura", "Pareja", "Xi", "Puntos del trayecto", "Para qué se usa"],
